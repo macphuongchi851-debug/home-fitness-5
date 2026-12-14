@@ -1,0 +1,26 @@
+{
+  "name": "居家五练 · 白纸与琉璃",
+  "short_name": "居家五练",
+  "description": "40岁居家减脂与力量全动图跟练卡：白纸清单浅色 × 紫烟琉璃深色双模式，19动作高清动图、智能大屏语音倒计时、数据逐轮叠加、100%离线可用。",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FFFFFF",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

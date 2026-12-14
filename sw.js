@@ -1,0 +1,108 @@
+// Hardened Offline-First Service Worker for 居家五练 (白纸与琉璃 v5)
+const CACHE_NAME = 'fitness-cards-dual-698da1ab45';
+const CORE_ASSETS = [
+  "./index.html",
+  "./manifest.webmanifest",
+  "./apple-touch-icon.png",
+  "./icon-192.png",
+  "./icon-512.png",
+  "./assets/c1_e1.jpg",
+  "./assets/c1_e1.webp",
+  "./assets/c1_e2.jpg",
+  "./assets/c1_e2.webp",
+  "./assets/c1_e3.jpg",
+  "./assets/c1_e3.webp",
+  "./assets/c1_e4.jpg",
+  "./assets/c1_e4.webp",
+  "./assets/c2_e1.jpg",
+  "./assets/c2_e1.webp",
+  "./assets/c2_e2.jpg",
+  "./assets/c2_e2.webp",
+  "./assets/c2_e3.jpg",
+  "./assets/c2_e3.webp",
+  "./assets/c3_e1.jpg",
+  "./assets/c3_e1.webp",
+  "./assets/c3_e2.jpg",
+  "./assets/c3_e2.webp",
+  "./assets/c3_e3.jpg",
+  "./assets/c3_e3.webp",
+  "./assets/c3_e4a.jpg",
+  "./assets/c3_e4a.webp",
+  "./assets/c3_e4b.jpg",
+  "./assets/c3_e4b.webp",
+  "./assets/c4_e1.jpg",
+  "./assets/c4_e1.webp",
+  "./assets/c4_e2.jpg",
+  "./assets/c4_e2.webp",
+  "./assets/c4_e3.jpg",
+  "./assets/c4_e3.webp",
+  "./assets/c4_e4.jpg",
+  "./assets/c4_e4.webp",
+  "./assets/c5_e1.jpg",
+  "./assets/c5_e1.webp",
+  "./assets/c5_e2.jpg",
+  "./assets/c5_e2.webp",
+  "./assets/c5_e3.jpg",
+  "./assets/c5_e3.webp",
+  "./assets/s_biceps.jpg",
+  "./assets/s_calf.jpg",
+  "./assets/s_chest.jpg",
+  "./assets/s_glute.jpg",
+  "./assets/s_hamstring.jpg",
+  "./assets/s_hipflexor.jpg",
+  "./assets/s_lat.jpg",
+  "./assets/s_quad.jpg",
+  "./assets/s_rear_delt.jpg",
+  "./assets/w_arm_chest.jpg",
+  "./assets/w_ext_rot.jpg",
+  "./assets/w_knee_bridge.jpg",
+  "./assets/w_scap.jpg",
+  "./assets/w_squat_swing.jpg",
+  "./assets/w_wrist.jpg"
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    ).then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+  if (event.request.mode === 'navigate') {
+    // Network-First for HTML so updates apply on 1st online open, instant cache when offline
+    event.respondWith(
+      fetch(event.request)
+        .then((resp) => {
+          if (resp && resp.ok && resp.type === 'basic') {
+            const copy = resp.clone();
+            caches.open(CACHE_NAME).then((c) => c.put('./index.html', copy));
+          }
+          return resp;
+        })
+        .catch(() => caches.match('./index.html'))
+    );
+    return;
+  }
+  // Cache-First for immutable visual assets & icons
+  event.respondWith(
+    caches.match(event.request).then((cached) => {
+      if (cached) return cached;
+      return fetch(event.request).then((resp) => {
+        if (resp && resp.ok && resp.type === 'basic') {
+          const copy = resp.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(event.request, copy));
+        }
+        return resp;
+      });
+    })
+  );
+});
