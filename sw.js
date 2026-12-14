@@ -1,11 +1,12 @@
-// Hardened Offline-First Service Worker for 居家五练 (白纸与琉璃 v5)
-const CACHE_NAME = 'fitness-cards-dual-698da1ab45';
+// Hardened Offline-First Service Worker for 开练 (白纸与琉璃 v5.1)
+const CACHE_NAME = 'kailian-dual-5b4e8c381c';
 const CORE_ASSETS = [
   "./index.html",
   "./manifest.webmanifest",
   "./apple-touch-icon.png",
   "./icon-192.png",
   "./icon-512.png",
+  "./favicon-32.png",
   "./assets/c1_e1.jpg",
   "./assets/c1_e1.webp",
   "./assets/c1_e2.jpg",
@@ -92,9 +93,9 @@ self.addEventListener('fetch', (event) => {
     );
     return;
   }
-  // Cache-First for immutable visual assets & icons
+  // Cache-First for immutable visual assets & icons (ignoreSearch bridges ?v= query cache-busters offline)
   event.respondWith(
-    caches.match(event.request).then((cached) => {
+    caches.match(event.request, { ignoreSearch: true }).then((cached) => {
       if (cached) return cached;
       return fetch(event.request).then((resp) => {
         if (resp && resp.ok && resp.type === 'basic') {
