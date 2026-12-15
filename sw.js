@@ -1,5 +1,5 @@
-// Hardened Offline-First Service Worker for 较劲 (白纸与琉璃 v5.4)
-const CACHE_NAME = 'jiaojin-dual-09468582d5';
+// Hardened Offline-First Service Worker for 较劲 (白纸与琉璃 v5.5)
+const CACHE_NAME = 'jiaojin-dual-df3d6e6533';
 const CORE_ASSETS = [
   "./index.html",
   "./manifest.webmanifest",
@@ -79,9 +79,9 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   if (event.request.mode === 'navigate') {
-    // Network-First for HTML so updates apply on 1st online open, instant cache when offline
+    // Network-First with cache: 'no-cache' so GitHub Pages 10-min HTTP cache never blocks updates!
     event.respondWith(
-      fetch(event.request)
+      fetch(event.request, { cache: 'no-cache' })
         .then((resp) => {
           if (resp && resp.ok && resp.type === 'basic') {
             const copy = resp.clone();
