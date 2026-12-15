@@ -7,11 +7,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" id="metaStatusStyle" content="default" />
 <meta name="apple-mobile-web-app-title" content="较劲" />
-<link rel="manifest" href="./manifest.webmanifest?v=jiaojin7" />
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=jiaojin7" />
-<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=jiaojin7" />
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=jiaojin7" />
-<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=jiaojin7" />
+<link rel="manifest" href="./manifest.webmanifest?v=jiaojin8" />
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=jiaojin8" />
+<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=jiaojin8" />
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=jiaojin8" />
+<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=jiaojin8" />
 <title>较劲</title>
 <script>
 /* Zero-FOUC synchronous pre-paint theme bootstrap */
@@ -803,6 +803,7 @@
   </dialog>
 
   <div class="toast" id="toast"></div>
+  <audio id="sfxPlayer" playsinline preload="auto" x-webkit-airplay="deny" aria-hidden="true"></audio>
 
 <script>
 const EX_IMAGES = {"c1_e1": "./assets/c1_e1.webp", "c1_e2": "./assets/c1_e2.webp", "c1_e3": "./assets/c1_e3.webp", "c1_e4": "./assets/c1_e4.webp", "c2_e1": "./assets/c2_e1.webp", "c2_e2": "./assets/c2_e2.webp", "c2_e3": "./assets/c2_e3.webp", "c3_e1": "./assets/c3_e1.webp", "c3_e2": "./assets/c3_e2.webp", "c3_e3": "./assets/c3_e3.webp", "c3_e4a": "./assets/c3_e4a.webp", "c3_e4b": "./assets/c3_e4b.webp", "c4_e1": "./assets/c4_e1.webp", "c4_e2": "./assets/c4_e2.webp", "c4_e3": "./assets/c4_e3.webp", "c4_e4": "./assets/c4_e4.webp", "c5_e1": "./assets/c5_e1.webp", "c5_e2": "./assets/c5_e2.webp", "c5_e3": "./assets/c5_e3.webp", "s_biceps": "./assets/s_biceps.jpg", "s_calf": "./assets/s_calf.jpg", "s_chest": "./assets/s_chest.jpg", "s_glute": "./assets/s_glute.jpg", "s_hamstring": "./assets/s_hamstring.jpg", "s_hipflexor": "./assets/s_hipflexor.jpg", "s_lat": "./assets/s_lat.jpg", "s_quad": "./assets/s_quad.jpg", "s_rear_delt": "./assets/s_rear_delt.jpg", "w_arm_chest": "./assets/w_arm_chest.webp", "w_ext_rot": "./assets/w_ext_rot.webp", "w_knee_bridge": "./assets/w_knee_bridge.webp", "w_scap": "./assets/w_scap.webp", "w_squat_swing": "./assets/w_squat_swing.webp", "w_wrist": "./assets/w_wrist.webp"};
@@ -1216,22 +1217,169 @@ function computeDeltaInfo(card, ex, rows, last, nSets, nextW) {
   return { text: `较上次少 ${Math.abs(diff)}${unit}`, cls: 'delta-tag down' };
 }
 
-/* Audio + Speech + WakeLock + Battery-Safe 250ms Timer (Hardened for iOS Safari & Standalone PWA) */
+/* Dual-Engine iOS Silent-Switch-Proof Audio + Speech + WakeLock (v6.1)
+   1. Sets navigator.audioSession.type = 'playback' (bypasses iPhone silent switch!)
+   2. Primary engine: pre-unlocked <audio id="sfxPlayer"> with in-memory 16-bit PCM WAVs
+      (uses native iOS AVAudioSessionCategoryPlayback, audible even when Silent Mode is ON!)
+   3. Fallback engine: synchronous Web Audio API AudioContext */
 let audioCtx = null, wakeLockSentinel = null, speechPrimed = false;
+let sfxUnlocked = false, sfxCurrentKind = '', sfxWavCache = null, sfxPlaySeq = 0;
 let timer = {
   baseTotal: 90, total: 90, remaining: 90, endAt: 0, running: false, paused: false, minimized: false,
   lastTickSec: -1, label: '组间休整', nextHint: '准备进入下一组',
   endSpeech: '休息结束，开始下一组', doneStatus: '休整完毕，可以开练',
   autoAdvanceExId: null, intervalId: null
 };
-function primeAudioAndSpeech() {
-  if (!state.soundOn) return;
-  try { if (navigator.audioSession) navigator.audioSession.type = 'transient'; } catch {}
+function buildToneWavUri(segments, sampleRate = 22050) {
+  let totalSec = 0;
+  for (const s of segments) totalSec = Math.max(totalSec, s.start + s.dur);
+  const numSamples = Math.max(256, Math.ceil((totalSec + 0.02) * sampleRate));
+  const dataLen = numSamples * 2;
+  const buf = new ArrayBuffer(44 + dataLen);
+  const dv = new DataView(buf);
+  const putStr = (off, str) => { for (let i = 0; i < str.length; i++) dv.setUint8(off + i, str.charCodeAt(i)); };
+  putStr(0, 'RIFF'); dv.setUint32(4, 36 + dataLen, true); putStr(8, 'WAVE');
+  putStr(12, 'fmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true);
+  dv.setUint16(22, 1, true); dv.setUint32(24, sampleRate, true);
+  dv.setUint32(28, sampleRate * 2, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
+  putStr(36, 'data'); dv.setUint32(40, dataLen, true);
+  const samples = new Float32Array(numSamples);
+  for (const seg of segments) {
+    if (!seg.freq || !seg.vol) continue;
+    const i0 = Math.max(0, Math.floor(seg.start * sampleRate));
+    const n = Math.min(numSamples - i0, Math.floor(seg.dur * sampleRate));
+    const attackN = Math.max(1, Math.floor(0.006 * sampleRate));
+    for (let i = 0; i < n; i++) {
+      const t = i / sampleRate;
+      const env = i < attackN ? (i / attackN) : Math.pow(Math.max(0, 1 - i / n), 1.6);
+      const wave = 0.72 * Math.sin(2 * Math.PI * seg.freq * t) + 0.28 * Math.sin(2 * Math.PI * seg.freq * 2 * t);
+      samples[i0 + i] += wave * env * seg.vol;
+    }
+  }
+  for (let i = 0; i < numSamples; i++) {
+    const c = Math.max(-0.98, Math.min(0.98, samples[i]));
+    dv.setInt16(44 + i * 2, Math.round(c * 32767), true);
+  }
+  const bytes = new Uint8Array(buf);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 4096) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 4096));
+  }
+  return 'data:audio/wav;base64,' + btoa(bin);
+}
+function getSfxWavs() {
+  if (!sfxWavCache) {
+    sfxWavCache = {
+      silent: buildToneWavUri([{ start: 0, dur: 0.04, freq: 0, vol: 0 }]),
+      tick: buildToneWavUri([{ start: 0, dur: 0.12, freq: 740, vol: 0.90 }]),
+      urgent: buildToneWavUri([{ start: 0, dur: 0.16, freq: 988, vol: 0.92 }]),
+      finish: buildToneWavUri([
+        { start: 0.00, dur: 0.22, freq: 880, vol: 0.90 },
+        { start: 0.16, dur: 0.22, freq: 1174.66, vol: 0.90 },
+        { start: 0.32, dur: 0.30, freq: 1567.98, vol: 0.94 }
+      ])
+    };
+  }
+  return sfxWavCache;
+}
+function setPlaybackSession() {
   try {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (AC) {
-      if (!audioCtx) audioCtx = new AC();
-      if (audioCtx.state !== 'running') audioCtx.resume().catch?.(() => {});
+    if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
+      navigator.audioSession.type = 'playback';
+    }
+  } catch {}
+}
+function ensureAudioSync() {
+  setPlaybackSession();
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return null;
+  if (!audioCtx) audioCtx = new AC();
+  if (audioCtx.state !== 'running') {
+    try { audioCtx.resume().catch?.(() => {}); } catch {}
+  }
+  return audioCtx;
+}
+function playWebAudioFallback(kind) {
+  try {
+    const ctx = ensureAudioSync();
+    if (!ctx) return;
+    const notes = kind === 'finish'
+      ? [[880, 0, 0.24, 0.55], [1174.66, 0.16, 0.24, 0.55], [1567.98, 0.32, 0.30, 0.60]]
+      : (kind === 'urgent' ? [[988, 0, 0.16, 0.52]] : [[740, 0, 0.12, 0.44]]);
+    const t0 = ctx.currentTime;
+    for (const [freq, off, dur, vol] of notes) {
+      const start = t0 + off;
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'triangle'; o.frequency.setValueAtTime(freq, start);
+      g.gain.setValueAtTime(0.001, start);
+      g.gain.exponentialRampToValueAtTime(vol, start + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.001, start + dur);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(start); o.stop(start + dur + 0.02);
+    }
+  } catch {}
+}
+function playSfx(kind = 'tick', fromGesture = false) {
+  if (state.soundOn === false) return;
+  if (!Array.isArray(window.__audioEvents)) window.__audioEvents = [];
+  window.__audioEvents.push(kind);
+  setPlaybackSession();
+  const seq = ++sfxPlaySeq;
+  try {
+    const el = document.getElementById('sfxPlayer');
+    const wavs = getSfxWavs();
+    const uri = wavs[kind] || wavs.tick;
+    if (el && (sfxUnlocked || fromGesture)) {
+      el.muted = false;
+      el.volume = 1;
+      if (sfxCurrentKind !== kind || !el.src) {
+        el.src = uri;
+        sfxCurrentKind = kind;
+      } else {
+        try { el.pause(); el.currentTime = 0; } catch {}
+      }
+      const p = el.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => { sfxUnlocked = true; }).catch(() => { if (seq === sfxPlaySeq) playWebAudioFallback(kind); });
+      } else {
+        sfxUnlocked = true;
+      }
+      return;
+    }
+  } catch {}
+  playWebAudioFallback(kind);
+}
+function primeAudioAndSpeech(playCueKind = '') {
+  if (state.soundOn === false) return;
+  setPlaybackSession();
+  try {
+    const ctx = ensureAudioSync();
+    if (ctx) {
+      const b = ctx.createBuffer(1, 1, 22050);
+      const src = ctx.createBufferSource();
+      src.buffer = b; src.connect(ctx.destination); src.start(0);
+    }
+  } catch {}
+  try {
+    const el = document.getElementById('sfxPlayer');
+    const wavs = getSfxWavs();
+    if (playCueKind) {
+      playSfx(playCueKind, true);
+    } else if (el && !sfxUnlocked) {
+      const seq = ++sfxPlaySeq;
+      el.muted = false;
+      el.volume = 0.01;
+      el.src = wavs.silent;
+      sfxCurrentKind = 'silent';
+      const p = el.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => {
+          sfxUnlocked = true;
+          if (seq === sfxPlaySeq) {
+            try { el.pause(); el.currentTime = 0; el.volume = 1; } catch {}
+          }
+        }).catch(() => {});
+      }
     }
   } catch {}
   if (!speechPrimed && 'speechSynthesis' in window) {
@@ -1243,49 +1391,16 @@ function primeAudioAndSpeech() {
     } catch {}
   }
 }
-async function ensureAudio() {
-  if (navigator.audioSession) { try { navigator.audioSession.type = 'transient'; } catch {} }
-  const AC = window.AudioContext || window.webkitAudioContext;
-  if (!AC) return null;
-  if (!audioCtx) audioCtx = new AC();
-  if (audioCtx.state !== 'running') { try { await audioCtx.resume(); } catch {} }
-  return audioCtx;
+function playBeep(freq = 880, dur = 0.12, count = 1, gap = 0.12, vol = 0.34) {
+  if (state.soundOn === false) return;
+  const kind = count >= 2 ? 'finish' : (freq >= 860 ? 'urgent' : 'tick');
+  playSfx(kind, false);
 }
-async function playBeep(freq = 880, dur = 0.12, count = 1, gap = 0.12, vol = 0.34) {
-  if (!state.soundOn) return;
-  try {
-    const ctx = await ensureAudio(); if (!ctx) return;
-    const t0 = ctx.currentTime;
-    for (let i = 0; i < count; i++) {
-      const start = t0 + i * (dur + gap);
-      const o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = 'triangle'; o.frequency.setValueAtTime(freq, start);
-      g.gain.setValueAtTime(0.001, start);
-      g.gain.exponentialRampToValueAtTime(vol, start + 0.012);
-      g.gain.exponentialRampToValueAtTime(0.001, start + dur);
-      o.connect(g); g.connect(ctx.destination);
-      o.start(start); o.stop(start + dur + 0.02);
-    }
-  } catch {}
-}
-async function playFinishChime(speechText) {
+function playFinishChime(speechText) {
   if (navigator.vibrate) { try { navigator.vibrate([160, 80, 160]); } catch {} }
-  if (!state.soundOn) return;
+  if (state.soundOn === false) return;
+  playSfx('finish', false);
   try {
-    const ctx = await ensureAudio();
-    if (ctx) {
-      const t0 = ctx.currentTime;
-      [880, 1174.66, 1567.98].forEach((f, idx) => {
-        const start = t0 + idx * 0.14;
-        const o = ctx.createOscillator(), g = ctx.createGain();
-        o.type = 'triangle'; o.frequency.setValueAtTime(f, start);
-        g.gain.setValueAtTime(0.001, start);
-        g.gain.exponentialRampToValueAtTime(0.48, start + 0.015);
-        g.gain.exponentialRampToValueAtTime(0.001, start + 0.28);
-        o.connect(g); g.connect(ctx.destination);
-        o.start(start); o.stop(start + 0.30);
-      });
-    }
     if ('speechSynthesis' in window && speechText) {
       const speakNow = () => {
         try {
@@ -1293,12 +1408,16 @@ async function playFinishChime(speechText) {
           u.lang = 'zh-CN'; u.rate = 1.05; window.speechSynthesis.speak(u);
         } catch {}
       };
-      if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
-        window.speechSynthesis.cancel();
-        setTimeout(speakNow, 65);
-      } else {
-        speakNow();
-      }
+      setTimeout(() => {
+        try {
+          if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+            window.speechSynthesis.cancel();
+            setTimeout(speakNow, 65);
+          } else {
+            speakNow();
+          }
+        } catch {}
+      }, 420);
     }
   } catch {}
 }
@@ -1505,14 +1624,14 @@ function tickTimer() {
     timer.lastTickSec = s;
     if (!Array.isArray(window.__last10Ticks)) window.__last10Ticks = [];
     window.__last10Ticks.push(s);
-    if (s <= 3) playBeep(880, 0.095, 1, 0, 0.42);
-    else playBeep(660, 0.055, 1, 0, 0.24);
+    playSfx(s <= 3 ? 'urgent' : 'tick', false);
   }
   timer.remaining = left; renderTimer();
 }
 function startTimer(sec, label, nextHint = '准备进入下一组', opts = {}) {
   stopTimerLoop();
   window.__last10Ticks = [];
+  window.__audioEvents = [];
   timer.baseTotal = opts.keepBase ? timer.baseTotal : sec;
   timer.total = sec; timer.remaining = sec; timer.label = label; timer.nextHint = nextHint;
   timer.endSpeech = opts.endSpeech || '休息结束，开始下一组';
@@ -1528,8 +1647,7 @@ function startTimer(sec, label, nextHint = '准备进入下一组', opts = {}) {
   // Show overlay FIRST before audio/speech/wakeLock so nothing can block modal visibility on iOS PWA!
   safeShowModal(document.getElementById('timerModal'));
   renderTimer();
-  try { primeAudioAndSpeech(); } catch {}
-  try { playBeep(660, 0.06, 1, 0, 0.25); } catch {}
+  try { primeAudioAndSpeech('tick'); } catch {}
   try { acquireWakeLock(); } catch {}
   timer.intervalId = setInterval(tickTimer, 250);
 }
@@ -1589,11 +1707,20 @@ function closeTimer(allowAdvance = false) {
   }
 }
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && timer.running) {
-    tickTimer();
-    if (timer.running) acquireWakeLock();
+  if (document.visibilityState === 'visible') {
+    if (state.soundOn !== false) { try { ensureAudioSync(); } catch {} }
+    if (timer.running) {
+      tickTimer();
+      if (timer.running) acquireWakeLock();
+    }
   }
 });
+// First-touch global silent unlock so iOS Safari/PWA audio channel is ready before any countdown!
+const _unlockOnce = () => {
+  if (!sfxUnlocked && state.soundOn !== false) { try { primeAudioAndSpeech(''); } catch {} }
+};
+document.addEventListener('touchend', _unlockOnce, { capture: true, passive: true });
+document.addEventListener('click', _unlockOnce, { capture: true, passive: true });
 
 function syncChrome() {
   applyTheme();
@@ -1708,7 +1835,7 @@ function renderFold(title, items, card, prefix, draft) {
       if (!draft.startedAt) draft.startedAt = Date.now();
       draft.checks[ck] = !draft.checks[ck]; saveState(); cb.classList.toggle('done', !!draft.checks[ck]);
       document.getElementById(`fc_${k}`).textContent = `${items.filter((_, i) => draft.checks[`${prefix}_${i}`]).length}/${items.length}`;
-      if (draft.checks[ck]) playBeep(740, 0.05, 1);
+      if (draft.checks[ck]) playSfx('tick', true);
     });
     const tb = document.createElement('button'); tb.type = 'button'; tb.className = 'mini-time num'; tb.textContent = `${it.timerSec}s`;
     tb.addEventListener('click', () => startTimer(it.timerSec, getLiveTxt(), prefix === 'warm' ? '热身完进入主练清单' : '拉伸完记得归档', { endSpeech: prefix === 'warm' ? '热身结束' : '拉伸结束', doneStatus: '计时完成' }));
@@ -1931,7 +2058,10 @@ function renderCardView(card) {
         if (!draft.startedAt) draft.startedAt = Date.now();
         const next = !draft.sets[ex.id][sIdx].done; draft.sets[ex.id][sIdx].done = next;
         saveState(); syncExerciseUI(card, ex);
-        if (next) { playBeep(820, 0.06, 1); triggerSetCheckedTimer(card, ex, sIdx, draft); }
+        if (next) {
+          if (state.autoRest && !ex.isDurationCardio) triggerSetCheckedTimer(card, ex, sIdx, draft);
+          else playSfx('tick', true);
+        }
       });
       row.append(ix, sel, st, chk); setList.appendChild(row);
     });
@@ -2335,7 +2465,7 @@ document.getElementById('themeBtn').addEventListener('click', () => {
 });
 const toggleSound = () => {
   state.soundOn = state.soundOn === false; saveState(); syncChrome();
-  if (state.soundOn) { primeAudioAndSpeech(); playBeep(1046, 0.1, 1, 0, 0.35); showToast('提示音已开', 1600); }
+  if (state.soundOn) { primeAudioAndSpeech('urgent'); showToast('提示音已开（已试响，静音模式也可响）', 2000); }
   else showToast('已静音', 1600);
 };
 ['soundBtn', 'tmSoundBtn'].forEach(id => document.getElementById(id).addEventListener('click', toggleSound));
