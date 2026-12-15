@@ -7,11 +7,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" id="metaStatusStyle" content="default" />
 <meta name="apple-mobile-web-app-title" content="较劲" />
-<link rel="manifest" href="./manifest.webmanifest?v=jiaojin8" />
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=jiaojin8" />
-<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=jiaojin8" />
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=jiaojin8" />
-<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=jiaojin8" />
+<link rel="manifest" href="./manifest.webmanifest?v=jiaojin9" />
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=jiaojin9" />
+<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=jiaojin9" />
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=jiaojin9" />
+<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=jiaojin9" />
 <title>较劲</title>
 <script>
 /* Zero-FOUC synchronous pre-paint theme bootstrap */
@@ -591,8 +591,14 @@
   .tm-body { padding: 24px 22px 22px; display: flex; flex-direction: column; align-items: center; text-align: center; }
   .dial-box { position: relative; width: 222px; height: 222px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; }
   .dial-box svg { position: absolute; inset: 0; transform: rotate(-90deg); }
-  .tm-clock { font-family: var(--font-display); font-size: 4rem; font-weight: var(--clock-weight); line-height: 1; letter-spacing: -0.03em; color: var(--ink); }
+  .tm-clock { font-family: var(--font-display); font-size: 4rem; font-weight: var(--clock-weight); line-height: 1; letter-spacing: -0.03em; color: var(--ink); transition: color 180ms ease; }
   [data-theme="dark"] .tm-clock { font-family: var(--font-serif); letter-spacing: -0.01em; }
+  #timerModal.last10 .tm-clock { color: var(--accent-text); }
+  .timer-dock.last10 .dock-clk { color: #FBD3B8; }
+  .haptic-proxy {
+    position: fixed; top: 0; left: 0; width: 1px; height: 1px;
+    opacity: 0.001; pointer-events: none; overflow: hidden; margin: 0; padding: 0;
+  }
   .tm-status { margin-top: 8px; font-size: 0.875rem; color: var(--accent-text); font-weight: 600; }
   .tm-next { width: 100%; padding: 10px 14px; border-radius: 14px; background: var(--surface-soft); font-size: 0.875rem; color: var(--ink-2); margin-bottom: 16px; }
   .tm-ctrl { width: 100%; display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: 8px; margin-bottom: 10px; }
@@ -804,6 +810,7 @@
 
   <div class="toast" id="toast"></div>
   <audio id="sfxPlayer" playsinline preload="auto" x-webkit-airplay="deny" aria-hidden="true"></audio>
+  <label id="hapticSwitchLbl" for="hapticSwitch" class="haptic-proxy" aria-hidden="true"><input id="hapticSwitch" type="checkbox" switch tabindex="-1" aria-hidden="true" /></label>
 
 <script>
 const EX_IMAGES = {"c1_e1": "./assets/c1_e1.webp", "c1_e2": "./assets/c1_e2.webp", "c1_e3": "./assets/c1_e3.webp", "c1_e4": "./assets/c1_e4.webp", "c2_e1": "./assets/c2_e1.webp", "c2_e2": "./assets/c2_e2.webp", "c2_e3": "./assets/c2_e3.webp", "c3_e1": "./assets/c3_e1.webp", "c3_e2": "./assets/c3_e2.webp", "c3_e3": "./assets/c3_e3.webp", "c3_e4a": "./assets/c3_e4a.webp", "c3_e4b": "./assets/c3_e4b.webp", "c4_e1": "./assets/c4_e1.webp", "c4_e2": "./assets/c4_e2.webp", "c4_e3": "./assets/c4_e3.webp", "c4_e4": "./assets/c4_e4.webp", "c5_e1": "./assets/c5_e1.webp", "c5_e2": "./assets/c5_e2.webp", "c5_e3": "./assets/c5_e3.webp", "s_biceps": "./assets/s_biceps.jpg", "s_calf": "./assets/s_calf.jpg", "s_chest": "./assets/s_chest.jpg", "s_glute": "./assets/s_glute.jpg", "s_hamstring": "./assets/s_hamstring.jpg", "s_hipflexor": "./assets/s_hipflexor.jpg", "s_lat": "./assets/s_lat.jpg", "s_quad": "./assets/s_quad.jpg", "s_rear_delt": "./assets/s_rear_delt.jpg", "w_arm_chest": "./assets/w_arm_chest.webp", "w_ext_rot": "./assets/w_ext_rot.webp", "w_knee_bridge": "./assets/w_knee_bridge.webp", "w_scap": "./assets/w_scap.webp", "w_squat_swing": "./assets/w_squat_swing.webp", "w_wrist": "./assets/w_wrist.webp"};
@@ -1396,8 +1403,26 @@ function playBeep(freq = 880, dur = 0.12, count = 1, gap = 0.12, vol = 0.34) {
   const kind = count >= 2 ? 'finish' : (freq >= 860 ? 'urgent' : 'tick');
   playSfx(kind, false);
 }
+function triggerHaptic(pattern = 28, fromGesture = false) {
+  if (!Array.isArray(window.__hapticEvents)) window.__hapticEvents = [];
+  window.__hapticEvents.push({ pattern, fromGesture });
+  try {
+    if (typeof navigator.vibrate === 'function') {
+      navigator.vibrate(pattern);
+      return;
+    }
+  } catch {}
+  // iOS 17.4+/18+/26 Safari native Taptic Engine via hidden <input type="checkbox" switch>
+  // Note: WebKit fires Taptic Engine inside direct user gestures; non-gesture calls are safely attempted without error.
+  if (fromGesture) {
+    try {
+      const lbl = document.getElementById('hapticSwitchLbl');
+      if (lbl) lbl.click();
+    } catch {}
+  }
+}
 function playFinishChime(speechText) {
-  if (navigator.vibrate) { try { navigator.vibrate([160, 80, 160]); } catch {} }
+  triggerHaptic([180, 80, 180, 80, 260], false);
   if (state.soundOn === false) return;
   playSfx('finish', false);
   try {
@@ -1595,7 +1620,10 @@ function renderTimer() {
   document.getElementById('tmRing').style.strokeDashoffset = String(BIG_C * (1 - ratio));
   document.getElementById('tmPause').textContent = timer.paused ? '继续' : (isDone ? '重计' : '暂停');
   document.getElementById('tmClose').textContent = isDone ? '继续训练' : '提前继续';
+  const isLast10 = timer.running && timer.remaining > 0 && Math.ceil(timer.remaining) <= 10;
   document.getElementById('timerModal').classList.toggle('finished', isDone);
+  document.getElementById('timerModal').classList.toggle('last10', isLast10);
+  document.getElementById('timerDock').classList.toggle('last10', isLast10);
   const islandBtn = document.getElementById('tmIslandBtn');
   if (islandBtn) islandBtn.disabled = isDone;
   document.getElementById('dockLbl').textContent = timer.label;
@@ -1624,6 +1652,7 @@ function tickTimer() {
     timer.lastTickSec = s;
     if (!Array.isArray(window.__last10Ticks)) window.__last10Ticks = [];
     window.__last10Ticks.push(s);
+    triggerHaptic(s <= 3 ? 65 : 28, false);
     playSfx(s <= 3 ? 'urgent' : 'tick', false);
   }
   timer.remaining = left; renderTimer();
@@ -1647,6 +1676,7 @@ function startTimer(sec, label, nextHint = '准备进入下一组', opts = {}) {
   // Show overlay FIRST before audio/speech/wakeLock so nothing can block modal visibility on iOS PWA!
   safeShowModal(document.getElementById('timerModal'));
   renderTimer();
+  try { triggerHaptic(22, true); } catch {}
   try { primeAudioAndSpeech('tick'); } catch {}
   try { acquireWakeLock(); } catch {}
   timer.intervalId = setInterval(tickTimer, 250);
@@ -2012,7 +2042,7 @@ function renderCardView(card) {
           draft.sets[ex.id][j].weight = src.weight;
           draft.sets[ex.id][j].reps = src.reps;
         }
-        saveState(); syncExerciseUI(card, ex); refreshEffortPreview();
+        saveState(); syncExerciseUI(card, ex); refreshEffortPreview(); triggerHaptic(22, true);
         showToast(`已按 S${anchorIdx + 1}（${shortWeightLabel(src.weight)} × ${src.reps}${unitTxt}）填充至后续各组`, 1800);
       });
       tools.append(lbl, fillBtn);
@@ -2041,15 +2071,16 @@ function renderCardView(card) {
       inp.setAttribute('aria-label', `${ex.name} 第${sIdx+1}组${unitTxt}数`);
       const un = document.createElement('span'); un.className = 's-unit'; un.textContent = unitTxt;
       const pb = document.createElement('button'); pb.type = 'button'; pb.className = 's-btn'; pb.textContent = '+'; pb.setAttribute('aria-label', '增加');
-      const commit = (v) => {
+      const commit = (v, withHaptic = false) => {
         const p = parseInt(v, 10), cl = Number.isFinite(p) ? Math.max(1, Math.min(maxVal, p)) : ex.repMin;
         draft.sets[ex.id][sIdx].reps = cl; inp.value = String(cl);
         if (sIdx < nSets - 1) { anchorIdx = sIdx; syncFillLabel(); }
         saveState(); syncExerciseUI(card, ex); refreshEffortPreview();
+        if (withHaptic) triggerHaptic(14, true);
         if (ex.isDurationCardio) { const ts = tB.querySelector('span'); if (ts) ts.textContent = `${cl}分`; }
       };
-      mb.addEventListener('click', () => commit(Number(draft.sets[ex.id][sIdx].reps) - stepDelta));
-      pb.addEventListener('click', () => commit(Number(draft.sets[ex.id][sIdx].reps) + stepDelta));
+      mb.addEventListener('click', () => commit(Number(draft.sets[ex.id][sIdx].reps) - stepDelta, true));
+      pb.addEventListener('click', () => commit(Number(draft.sets[ex.id][sIdx].reps) + stepDelta, true));
       inp.addEventListener('change', () => commit(inp.value)); inp.addEventListener('blur', () => commit(inp.value));
       st.append(mb, inp, un, pb);
       const chk = document.createElement('button'); chk.type = 'button'; chk.className = 'chk-btn'; chk.innerHTML = ICONS.check;
@@ -2060,7 +2091,7 @@ function renderCardView(card) {
         saveState(); syncExerciseUI(card, ex);
         if (next) {
           if (state.autoRest && !ex.isDurationCardio) triggerSetCheckedTimer(card, ex, sIdx, draft);
-          else playSfx('tick', true);
+          else { triggerHaptic(24, true); playSfx('tick', true); }
         }
       });
       row.append(ix, sel, st, chk); setList.appendChild(row);
@@ -2098,6 +2129,7 @@ function renderCardView(card) {
       b.type = 'button'; b.className = `rpe-btn ${val}`; b.dataset.effort = val; b.textContent = txt;
       b.addEventListener('click', () => {
         draft.efforts[ex.id] = (draft.efforts[ex.id] === val) ? '' : val;
+        triggerHaptic(18, true);
         saveState(); refreshEffortPreview();
       });
       rpeButtons[val] = b;
@@ -2496,11 +2528,11 @@ document.getElementById('tmIslandHelpBtn').addEventListener('click', () => {
   btn.setAttribute('aria-expanded', String(open));
   btn.textContent = open ? '收起' : '首次配置';
 });
-document.getElementById('tmMinus').addEventListener('click', () => adjustTimer(-15));
-document.getElementById('tmPlus').addEventListener('click', () => adjustTimer(15));
-document.getElementById('tmPause').addEventListener('click', togglePause);
-document.getElementById('tmClose').addEventListener('click', () => closeTimer(true));
-document.getElementById('tmMinBtn').addEventListener('click', minimizeTimer);
+document.getElementById('tmMinus').addEventListener('click', () => { triggerHaptic(16, true); adjustTimer(-15); });
+document.getElementById('tmPlus').addEventListener('click', () => { triggerHaptic(16, true); adjustTimer(15); });
+document.getElementById('tmPause').addEventListener('click', () => { triggerHaptic(18, true); togglePause(); });
+document.getElementById('tmClose').addEventListener('click', () => { triggerHaptic(18, true); closeTimer(true); });
+document.getElementById('tmMinBtn').addEventListener('click', () => { triggerHaptic(16, true); minimizeTimer(); });
 document.getElementById('dockExpand').addEventListener('click', expandTimer);
 document.getElementById('dockIsland').addEventListener('click', sendToDynamicIsland);
 document.getElementById('dockPause').addEventListener('click', togglePause);
