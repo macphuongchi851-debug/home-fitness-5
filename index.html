@@ -6,13 +6,13 @@
 <meta name="theme-color" id="metaThemeColor" content="#FFFFFF" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" id="metaStatusStyle" content="default" />
-<meta name="apple-mobile-web-app-title" content="开练" />
-<link rel="manifest" href="./manifest.webmanifest?v=kailian2" />
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=kailian2" />
-<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=kailian2" />
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=kailian2" />
-<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=kailian2" />
-<title>开练</title>
+<meta name="apple-mobile-web-app-title" content="轮廓" />
+<link rel="manifest" href="./manifest.webmanifest?v=lunkuo3" />
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=lunkuo3" />
+<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=lunkuo3" />
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=lunkuo3" />
+<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=lunkuo3" />
+<title>轮廓</title>
 <script>
 /* Zero-FOUC synchronous pre-paint theme bootstrap */
 (function(){try{var r=localStorage.getItem('fitness_cards_40yo_v4');if(r){var p=JSON.parse(r);if(p&&p.theme==='dark'){document.documentElement.setAttribute('data-theme','dark');var m=document.getElementById('metaThemeColor');if(m)m.setAttribute('content','#18121B');var s=document.getElementById('metaStatusStyle');if(s)s.setAttribute('content','black-translucent');}}}catch(e){}})();
@@ -1719,13 +1719,13 @@ function copyViaTextarea(txt) {
 }
 
 async function exportBackupSafely() {
-  const fname = `开练备份_${getTodayStr()}.json`;
+  const fname = `轮廓备份_${getTodayStr()}.json`;
   const payload = JSON.stringify(state, null, 2);
   try {
     if (navigator.share && navigator.canShare) {
       const f = new File([payload], fname, { type: 'application/json' });
       if (navigator.canShare({ files: [f] })) {
-        await navigator.share({ files: [f], title: '开练数据备份' });
+        await navigator.share({ files: [f], title: '轮廓数据备份' });
         showToast('已调起系统分享保存备份');
         return;
       }
@@ -1750,7 +1750,7 @@ function buildWeeklyReportText() {
   const wkH = state.history.filter(h => h.date >= cutStr && h.date <= todayStr);
   const lastWa = state.metrics.find(m => m.date <= todayStr && Number(m.waist) > 0);
   const lines = [
-    `【开练 · 近七日复盘 ${todayStr}】`,
+    `【轮廓 · 近七日复盘 ${todayStr}】`,
     `训练完成：${wkH.length} / 5 次`,
     `七日晨重均值：${avg('weight', 2)} kg｜最新腰围：${lastWa ? lastWa.waist + ' cm' : '暂无'}`,
     `七日日均步数：${avg('steps', 0)} 步｜七日夜睡均值：${avg('sleep', 1)} 小时`,
