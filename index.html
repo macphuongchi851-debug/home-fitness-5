@@ -7,11 +7,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" id="metaStatusStyle" content="default" />
 <meta name="apple-mobile-web-app-title" content="较劲" />
-<link rel="manifest" href="./manifest.webmanifest?v=jiaojin4" />
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=jiaojin4" />
-<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=jiaojin4" />
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=jiaojin4" />
-<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=jiaojin4" />
+<link rel="manifest" href="./manifest.webmanifest?v=jiaojin5" />
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=jiaojin5" />
+<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=jiaojin5" />
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=jiaojin5" />
+<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=jiaojin5" />
 <title>较劲</title>
 <script>
 /* Zero-FOUC synchronous pre-paint theme bootstrap */
@@ -548,6 +548,24 @@
   [data-theme="dark"] .tm-btn { border-radius: 999px; }
   .tm-btn.solid { background: var(--ink); color: var(--bg-base); border-color: var(--ink); }
   [data-theme="dark"] .tm-btn.solid { background: var(--accent); color: #18121B; border-color: var(--accent); }
+  .tm-island-row { width: 100%; display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+  .tm-island-btn {
+    flex: 1; height: 38px; border: 1px solid var(--rule-strong); border-radius: 12px;
+    background: var(--surface-soft); color: var(--ink-2); font-size: 0.8125rem; font-weight: 600;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .tm-island-help {
+    height: 38px; padding: 0 12px; border: 1px solid var(--rule); border-radius: 12px;
+    background: transparent; color: var(--ink-3); font-size: 0.75rem; font-weight: 600; flex-shrink: 0;
+  }
+  [data-theme="dark"] .tm-island-btn, [data-theme="dark"] .tm-island-help { border-radius: 999px; }
+  .tm-island-tip {
+    width: 100%; margin-top: 10px; padding: 10px 12px; border-radius: 12px;
+    border: 1px solid var(--rule); background: var(--surface-soft);
+    text-align: left; font-size: 0.75rem; line-height: 1.55; color: var(--ink-2);
+  }
+  .tm-island-tip[hidden] { display: none; }
+  .tm-island-tip b { color: var(--ink); font-weight: 700; }
 
   /* Floating Minimized Timer Bar */
   .timer-dock {
@@ -654,6 +672,19 @@
         <button class="tm-btn num" id="tmPlus" type="button">+15秒</button>
       </div>
       <button class="primary-cta" id="tmClose" type="button" style="width:100%;height:46px;">提前继续</button>
+      <div class="tm-island-row">
+        <button class="tm-island-btn" id="tmIslandBtn" type="button" aria-label="调用苹果快捷指令启动灵动岛系统倒计时">
+          <svg width="16" height="10" viewBox="0 0 16 10" fill="none" aria-hidden="true"><rect x="0.75" y="0.75" width="14.5" height="8.5" rx="4.25" stroke="currentColor" stroke-width="1.4"/><circle cx="11.5" cy="5" r="1.4" fill="currentColor"/></svg>
+          <span>送入灵动岛</span>
+        </button>
+        <button class="tm-island-help" id="tmIslandHelpBtn" type="button" aria-expanded="false">首次配置</button>
+      </div>
+      <div class="tm-island-tip" id="tmIslandTip" hidden>
+        <div><b>30 秒一次性配置（iPhone 快捷指令）</b></div>
+        <div>1. 打开自带「快捷指令」新建，命名 <b>较劲计时</b></div>
+        <div>2. 添加动作「从输入中获取数字」→ 输入选 <b>快捷指令输入</b></div>
+        <div>3. 添加动作「启动计时器」→ 时长选 <b>数字</b>，单位选 <b>秒</b></div>
+      </div>
     </div>
   </dialog>
 
@@ -1234,6 +1265,8 @@ function renderTimer() {
   document.getElementById('tmPause').textContent = timer.paused ? '继续' : (isDone ? '重计' : '暂停');
   document.getElementById('tmClose').textContent = isDone ? '继续训练' : '提前继续';
   document.getElementById('timerModal').classList.toggle('finished', isDone);
+  const islandBtn = document.getElementById('tmIslandBtn');
+  if (islandBtn) islandBtn.disabled = isDone;
   document.getElementById('dockLbl').textContent = timer.label;
   document.getElementById('dockClk').textContent = txt;
   document.getElementById('dockPause').textContent = timer.paused ? '继续' : (isDone ? '重计' : '暂停');
@@ -1267,6 +1300,10 @@ function startTimer(sec, label, nextHint = '准备进入下一组', opts = {}) {
   timer.running = true; timer.paused = false; timer.minimized = false; timer.lastTickSec = Math.ceil(sec) + 1;
   timer.endAt = Date.now() + sec * 1000;
   setDockVisible(false);
+  const tip = document.getElementById('tmIslandTip');
+  const hBtn = document.getElementById('tmIslandHelpBtn');
+  if (tip) tip.hidden = true;
+  if (hBtn) { hBtn.setAttribute('aria-expanded', 'false'); hBtn.textContent = '首次配置'; }
   safeShowModal(document.getElementById('timerModal'));
   renderTimer(); playBeep(660, 0.06, 1, 0, 0.25); acquireWakeLock();
   timer.intervalId = setInterval(tickTimer, 250);
@@ -1279,6 +1316,10 @@ function minimizeTimer() {
 }
 function expandTimer() {
   timer.minimized = false; setDockVisible(false);
+  const tip = document.getElementById('tmIslandTip');
+  const hBtn = document.getElementById('tmIslandHelpBtn');
+  if (tip) tip.hidden = true;
+  if (hBtn) { hBtn.setAttribute('aria-expanded', 'false'); hBtn.textContent = '首次配置'; }
   safeShowModal(document.getElementById('timerModal'));
   renderTimer();
 }
@@ -2001,6 +2042,28 @@ document.getElementById('closeImgDialog').addEventListener('click', () => docume
 document.getElementById('closeDietDialog').addEventListener('click', () => document.getElementById('dietDialog').close());
 lightDismiss(document.getElementById('imgDialog'));
 lightDismiss(document.getElementById('dietDialog'));
+function buildIslandShortcutUrl(sec) {
+  const s = Math.max(1, Math.round(Number(sec) || 0));
+  return `shortcuts://run-shortcut?name=${encodeURIComponent('较劲计时')}&input=text&text=${encodeURIComponent(String(s))}`;
+}
+function sendToDynamicIsland() {
+  syncRunningRemaining();
+  const sec = Math.max(0, Math.ceil(timer.remaining));
+  if (sec <= 0) { showToast('当前倒计时已结束', 1800); return; }
+  const url = buildIslandShortcutUrl(sec);
+  window.__lastIslandUrl = url;
+  showToast(`已发送 ${sec} 秒至灵动岛`, 2000);
+  try { window.location.href = url; } catch {}
+}
+document.getElementById('tmIslandBtn').addEventListener('click', sendToDynamicIsland);
+document.getElementById('tmIslandHelpBtn').addEventListener('click', () => {
+  const tip = document.getElementById('tmIslandTip');
+  const btn = document.getElementById('tmIslandHelpBtn');
+  const open = tip.hidden;
+  tip.hidden = !open;
+  btn.setAttribute('aria-expanded', String(open));
+  btn.textContent = open ? '收起' : '首次配置';
+});
 document.getElementById('tmMinus').addEventListener('click', () => adjustTimer(-15));
 document.getElementById('tmPlus').addEventListener('click', () => adjustTimer(15));
 document.getElementById('tmPause').addEventListener('click', togglePause);

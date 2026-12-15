@@ -1,5 +1,5 @@
-// Hardened Offline-First Service Worker for 较劲 (白纸与琉璃 v5.3)
-const CACHE_NAME = 'jiaojin-dual-158e8c78b0';
+// Hardened Offline-First Service Worker for 较劲 (白纸与琉璃 v5.4)
+const CACHE_NAME = 'jiaojin-dual-09468582d5';
 const CORE_ASSETS = [
   "./index.html",
   "./manifest.webmanifest",
