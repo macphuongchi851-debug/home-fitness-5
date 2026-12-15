@@ -1,5 +1,5 @@
-// Hardened Offline-First Service Worker for 轮廓 (白纸与琉璃 v5.2)
-const CACHE_NAME = 'lunkuo-dual-6bfa3ab30c';
+// Hardened Offline-First Service Worker for 较劲 (白纸与琉璃 v5.3)
+const CACHE_NAME = 'jiaojin-dual-158e8c78b0';
 const CORE_ASSETS = [
   "./index.html",
   "./manifest.webmanifest",
