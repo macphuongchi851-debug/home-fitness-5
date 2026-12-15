@@ -1,5 +1,5 @@
-// Hardened Offline-First Service Worker for 较劲 (白纸与琉璃 v5.5)
-const CACHE_NAME = 'jiaojin-dual-df3d6e6533';
+// Hardened Offline-First Service Worker for 较劲 (白纸与琉璃 v6.0)
+const CACHE_NAME = 'jiaojin-dual-a172f4fd39';
 const CORE_ASSETS = [
   "./index.html",
   "./manifest.webmanifest",
@@ -55,11 +55,17 @@ const CORE_ASSETS = [
   "./assets/s_quad.jpg",
   "./assets/s_rear_delt.jpg",
   "./assets/w_arm_chest.jpg",
+  "./assets/w_arm_chest.webp",
   "./assets/w_ext_rot.jpg",
+  "./assets/w_ext_rot.webp",
   "./assets/w_knee_bridge.jpg",
+  "./assets/w_knee_bridge.webp",
   "./assets/w_scap.jpg",
+  "./assets/w_scap.webp",
   "./assets/w_squat_swing.jpg",
-  "./assets/w_wrist.jpg"
+  "./assets/w_squat_swing.webp",
+  "./assets/w_wrist.jpg",
+  "./assets/w_wrist.webp"
 ];
 
 self.addEventListener('install', (event) => {
