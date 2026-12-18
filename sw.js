@@ -1,5 +1,5 @@
-// Hardened Offline-First Service Worker for 较劲 (白纸与琉璃 v6.5 SplitWarmups+SmartResume+FixedArts)
-const CACHE_NAME = 'jiaojin-dual-69a69dc6fc';
+// Hardened Offline-First Service Worker for 较劲 (白纸与琉璃 v6.6 ScientificRest+SingleArmRow+BilateralThrust+2xSideDelts)
+const CACHE_NAME = 'jiaojin-dual-029fde2712';
 const CORE_ASSETS = [
   "./index.html",
   "./manifest.webmanifest",
@@ -23,8 +23,8 @@ const CORE_ASSETS = [
   "./assets/c2_e3.webp",
   "./assets/c3_e1.jpg",
   "./assets/c3_e1.webp",
-  "./assets/c3_e2.jpg",
-  "./assets/c3_e2.webp",
+  "./assets/c3_e2_row.jpg",
+  "./assets/c3_e2_row.webp",
   "./assets/c3_e3.jpg",
   "./assets/c3_e3.webp",
   "./assets/c3_e4a.jpg",
@@ -35,8 +35,8 @@ const CORE_ASSETS = [
   "./assets/c4_e1.webp",
   "./assets/c4_e2.jpg",
   "./assets/c4_e2.webp",
-  "./assets/c4_e3.jpg",
-  "./assets/c4_e3.webp",
+  "./assets/c4_e3_thrust.jpg",
+  "./assets/c4_e3_thrust.webp",
   "./assets/c4_e4.jpg",
   "./assets/c4_e4.webp",
   "./assets/c5_e1.jpg",
