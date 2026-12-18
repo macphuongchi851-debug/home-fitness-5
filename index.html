@@ -7,11 +7,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" id="metaStatusStyle" content="default" />
 <meta name="apple-mobile-web-app-title" content="较劲" />
-<link rel="manifest" href="./manifest.webmanifest?v=jiaojin10" />
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=jiaojin10" />
-<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=jiaojin10" />
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=jiaojin10" />
-<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=jiaojin10" />
+<link rel="manifest" href="./manifest.webmanifest?v=jiaojin11" />
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=jiaojin11" />
+<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=jiaojin11" />
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=jiaojin11" />
+<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=jiaojin11" />
 <title>较劲</title>
 <script>
 /* Zero-FOUC synchronous pre-paint theme bootstrap */
@@ -254,9 +254,16 @@
   [data-theme="dark"] .mini-sq { border-radius: 999px; }
   .mini-chk.done .mini-sq { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
   .mini-time {
-    font-size: 0.8125rem; font-weight: 600; color: var(--accent-text);
-    padding: 6px 11px; border: 1px solid var(--rule-strong); border-radius: 999px;
+    font-size: 0.78rem; font-weight: 600; color: var(--accent-text);
+    height: 30px; padding: 0 10px; border: 1px solid var(--rule-strong); border-radius: 999px;
     background: var(--fold-body-bg); white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .mini-time.action {
+    border-color: rgba(30, 122, 86, 0.42); background: rgba(30, 122, 86, 0.08); color: #1E7A56;
+  }
+  [data-theme="dark"] .mini-time.action {
+    border-color: rgba(63, 214, 158, 0.42); background: rgba(63, 214, 158, 0.12); color: #5CE0AE;
   }
 
   /* Control Strip (Anti-Misclick Pill Toggle) */
@@ -609,18 +616,36 @@
     background: var(--surface-soft); color: var(--ink-2); font-size: 0.75rem; font-weight: 600;
     display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
   }
-  .tm-body { padding: 24px 22px 22px; display: flex; flex-direction: column; align-items: center; text-align: center; }
-  .dial-box { position: relative; width: 222px; height: 222px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; }
+  .tm-body { padding: 18px 22px 22px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .tm-mode-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    height: 26px; padding: 0 12px; border-radius: 999px; margin-bottom: 12px;
+    font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em;
+    background: var(--accent-soft); color: var(--accent-text); border: 1px solid var(--rule-strong);
+  }
+  #timerModal[data-mode="prep"] .tm-mode-badge { background: rgba(184, 110, 29, 0.14); color: #9A5812; border-color: rgba(184, 110, 29, 0.45); }
+  #timerModal[data-mode="work"] .tm-mode-badge { background: rgba(30, 122, 86, 0.12); color: #1E7A56; border-color: rgba(30, 122, 86, 0.42); }
+  [data-theme="dark"] #timerModal[data-mode="prep"] .tm-mode-badge { background: rgba(242, 180, 99, 0.18); color: #FAD089; border-color: rgba(242, 180, 99, 0.48); }
+  [data-theme="dark"] #timerModal[data-mode="work"] .tm-mode-badge { background: rgba(63, 214, 158, 0.16); color: #63E6B4; border-color: rgba(63, 214, 158, 0.45); }
+  .dial-box { position: relative; width: 214px; height: 214px; display: flex; align-items: center; justify-content: center; margin-bottom: 14px; }
   .dial-box svg { position: absolute; inset: 0; transform: rotate(-90deg); }
   .tm-clock { font-family: var(--font-display); font-size: 4rem; font-weight: var(--clock-weight); line-height: 1; letter-spacing: -0.03em; color: var(--ink); transition: color 180ms ease; }
   [data-theme="dark"] .tm-clock { font-family: var(--font-serif); letter-spacing: -0.01em; }
   #timerModal.last10 .tm-clock { color: var(--accent-text); }
+  #timerModal[data-mode="work"].last10 .tm-clock { color: #1E7A56; }
+  [data-theme="dark"] #timerModal[data-mode="work"].last10 .tm-clock { color: #63E6B4; }
   .timer-dock.last10 .dock-clk { color: #FBD3B8; }
+  .timer-dock[data-mode="work"] .dock-prog > div, .timer-dock[data-mode="work"] .dock-dot { background: #3FD69E; }
+  .timer-dock[data-mode="prep"] .dock-prog > div, .timer-dock[data-mode="prep"] .dock-dot { background: #F2B463; }
   .haptic-proxy {
     position: fixed; top: 0; left: 0; width: 1px; height: 1px;
     opacity: 0.001; pointer-events: none; overflow: hidden; margin: 0; padding: 0;
   }
   .tm-status { margin-top: 8px; font-size: 0.875rem; color: var(--accent-text); font-weight: 600; }
+  #timerModal[data-mode="prep"] .tm-status { color: #9A5812; }
+  #timerModal[data-mode="work"] .tm-status { color: #1E7A56; }
+  [data-theme="dark"] #timerModal[data-mode="prep"] .tm-status { color: #FAD089; }
+  [data-theme="dark"] #timerModal[data-mode="work"] .tm-status { color: #63E6B4; }
   .tm-next { width: 100%; padding: 10px 14px; border-radius: 14px; background: var(--surface-soft); font-size: 0.875rem; color: var(--ink-2); margin-bottom: 12px; }
   .tm-work-acts { width: 100%; display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
   .tm-work-acts[hidden] { display: none; }
@@ -756,6 +781,7 @@
         </div>
       </div>
       <div class="tm-body">
+        <div class="tm-mode-badge" id="tmModeBadge">组间休息</div>
         <div class="dial-box">
           <svg viewBox="0 0 222 222">
             <defs>
@@ -846,7 +872,7 @@
 <script>
 const EX_IMAGES = {"c1_e1": "./assets/c1_e1.webp", "c1_e2": "./assets/c1_e2.webp", "c1_e3": "./assets/c1_e3.webp", "c1_e4": "./assets/c1_e4.webp", "c2_e1": "./assets/c2_e1.webp", "c2_e2": "./assets/c2_e2.webp", "c2_e3": "./assets/c2_e3.webp", "c3_e1": "./assets/c3_e1.webp", "c3_e2": "./assets/c3_e2.webp", "c3_e3": "./assets/c3_e3.webp", "c3_e4a": "./assets/c3_e4a.webp", "c3_e4b": "./assets/c3_e4b.webp", "c4_e1": "./assets/c4_e1.webp", "c4_e2": "./assets/c4_e2.webp", "c4_e3": "./assets/c4_e3.webp", "c4_e4": "./assets/c4_e4.webp", "c5_e1": "./assets/c5_e1.webp", "c5_e2": "./assets/c5_e2.webp", "c5_e3": "./assets/c5_e3.webp", "s_biceps": "./assets/s_biceps.jpg", "s_calf": "./assets/s_calf.jpg", "s_chest": "./assets/s_chest.jpg", "s_glute": "./assets/s_glute.jpg", "s_hamstring": "./assets/s_hamstring.jpg", "s_hipflexor": "./assets/s_hipflexor.jpg", "s_lat": "./assets/s_lat.jpg", "s_quad": "./assets/s_quad.jpg", "s_rear_delt": "./assets/s_rear_delt.jpg", "w_arm_chest": "./assets/w_arm_chest.webp", "w_ext_rot": "./assets/w_ext_rot.webp", "w_knee_bridge": "./assets/w_knee_bridge.webp", "w_scap": "./assets/w_scap.webp", "w_squat_swing": "./assets/w_squat_swing.webp", "w_wrist": "./assets/w_wrist.webp"};
 const EX_STATIC_IMAGES = {"c1_e1": "./assets/c1_e1.jpg", "c1_e2": "./assets/c1_e2.jpg", "c1_e3": "./assets/c1_e3.jpg", "c1_e4": "./assets/c1_e4.jpg", "c2_e1": "./assets/c2_e1.jpg", "c2_e2": "./assets/c2_e2.jpg", "c2_e3": "./assets/c2_e3.jpg", "c3_e1": "./assets/c3_e1.jpg", "c3_e2": "./assets/c3_e2.jpg", "c3_e3": "./assets/c3_e3.jpg", "c3_e4a": "./assets/c3_e4a.jpg", "c3_e4b": "./assets/c3_e4b.jpg", "c4_e1": "./assets/c4_e1.jpg", "c4_e2": "./assets/c4_e2.jpg", "c4_e3": "./assets/c4_e3.jpg", "c4_e4": "./assets/c4_e4.jpg", "c5_e1": "./assets/c5_e1.jpg", "c5_e2": "./assets/c5_e2.jpg", "c5_e3": "./assets/c5_e3.jpg", "w_arm_chest": "./assets/w_arm_chest.jpg", "w_ext_rot": "./assets/w_ext_rot.jpg", "w_knee_bridge": "./assets/w_knee_bridge.jpg", "w_scap": "./assets/w_scap.jpg", "w_squat_swing": "./assets/w_squat_swing.jpg", "w_wrist": "./assets/w_wrist.jpg"};
-const CARDS = [{"id": "card1", "numCn": "上肢A", "shortTab": "推拉", "shortTitle": "胸背肩臂", "subtitle": "室内平凳与 30° 上斜，约 42 分钟", "warmupTitle": "练前热身（约三分钟动态唤醒）", "cooldownTitle": "练后拉伸（一点五分钟松解收功）", "warmup": [{"text": "手臂绕环十五圈并扩胸十五次", "timerSec": 60, "img": "w_arm_chest"}, {"text": "平板卧推 6.5kg × 8次（50%）", "timerSec": 45, "img": "c1_e1", "dynWarm": {"exId": "c1_e1", "type": "db", "pct": 0.5, "reps": 8, "label": "平板卧推"}}, {"text": "平板卧推 10kg × 4次（75%）", "timerSec": 60, "img": "c1_e1", "dynWarm": {"exId": "c1_e1", "type": "db", "pct": 0.75, "reps": 4, "label": "平板卧推"}}], "exercises": [{"id": "c1_e1", "num": "1", "name": "哑铃平板卧推", "spec": "平凳单只，四组 8–14 次", "doCue": "大臂呈四十五度，挺胸垂直推至胸上方", "avoidCue": "切忌双肘外展成九十度一字", "tip": "四组稳满 14 次升档（避开 13.5 至 16kg 断层）；达到 20kg 满次后改为下放慢数三秒。首周若酸痛明显，前两周可先做二至三组过渡。", "sets": 4, "repMin": 8, "repMax": 14, "restSec": 90, "defaultWeight": "13.5 kg", "weights": ["8 kg", "9 kg", "10 kg", "11.5 kg", "13.5 kg", "16 kg", "18 kg", "20 kg", "20kg(慢放3秒)"]}, {"id": "c1_e2", "num": "2", "name": "上斜俯卧哑铃划船", "spec": "三十度凳单只，四组 10–15 次", "doCue": "胸口贴紧凳背，手肘向髋部后拉", "avoidCue": "切忌耸肩借力或抬胸离凳", "tip": "按二十个引体底子自 13.5kg 起步（轻松可直上 16kg）；四组满 15 次升档，达 20kg 满次后改下放慢数三秒。", "sets": 4, "repMin": 10, "repMax": 15, "restSec": 90, "defaultWeight": "13.5 kg", "weights": ["9 kg", "10 kg", "11.5 kg", "13.5 kg", "16 kg", "18 kg", "20 kg", "20kg(慢放3秒)"]}, {"id": "c1_e3", "num": "3", "name": "哑铃侧平举", "spec": "站姿单只，三组 12–20 次", "doCue": "微屈手肘，朝斜前方二十至三十度平举至肩高", "avoidCue": "切忌甩腰摆荡或抬高过肩", "tip": "小肌群跳档幅度大，三组稳满 20 次不借力再升档。", "sets": 3, "repMin": 12, "repMax": 20, "restSec": 60, "defaultWeight": "5.5 kg", "weights": ["2.5 kg", "3.5 kg", "5.5 kg", "6.5 kg", "8 kg", "9 kg", "10 kg"]}, {"id": "c1_e4", "num": "4", "name": "双手过顶臂屈伸", "spec": "坐姿合托一只，三组 10–15 次", "doCue": "大臂夹紧耳侧不动，仅小臂屈伸", "avoidCue": "切忌双肘外翻或塌腰挺腹", "tip": "三组满 15 次升档（上限 20kg）；组休七十五秒以保持机械张力。", "sets": 3, "repMin": 10, "repMax": 15, "restSec": 75, "defaultWeight": "11.5 kg", "weights": ["6.5 kg", "8 kg", "9 kg", "10 kg", "11.5 kg", "13.5 kg", "16 kg", "18 kg", "20 kg"]}], "cooldown": [{"text": "单手扶门框转身拉胸（各三十秒）", "timerSec": 60, "img": "s_chest"}, {"text": "抓柱后坐伸展背阔肌（三十秒）", "timerSec": 30, "img": "s_lat"}]}, {"id": "card2", "numCn": "下肢A", "shortTab": "后链", "shortTitle": "臀腿核心", "subtitle": "室内 10kg 杠铃杆、平凳与垫，约 44 分钟", "warmupTitle": "练前热身（约五分钟动态与装片过渡）", "cooldownTitle": "练后拉伸（两分钟松解收功）", "warmup": [{"text": "徒手深蹲十二次并摆腿各十次", "timerSec": 60, "img": "w_squat_swing"}, {"text": "空杆 10kg 罗马尼亚硬拉八次", "timerSec": 30, "img": "c2_e1"}, {"text": "20kg（每边 5）硬拉 × 6次（50%）", "timerSec": 45, "img": "c2_e1", "dynWarm": {"exId": "c2_e1", "type": "bb", "pct": 0.5, "reps": 6, "label": "硬拉", "minKg": 15}}, {"text": "30kg（每边 10）过渡硬拉 × 4次（75%）", "timerSec": 90, "img": "c2_e1", "dynWarm": {"exId": "c2_e1", "type": "bb", "pct": 0.75, "reps": 4, "label": "过渡硬拉", "minKg": 15}}], "exercises": [{"id": "c2_e1", "num": "1", "name": "杠铃罗马尼亚硬拉", "spec": "十公斤空杆，四组 8–12 次", "doCue": "微屈膝锁直背，髋部后推贴腿下放", "avoidCue": "严禁弓起下背或勉强触地", "tip": "无深蹲架起杠要点：第一下屈膝直背像传统硬拉提起后再进入 RDL；允许配握力助力带防前臂先竭；四组满 12 次每边加 2.5kg（总加 5kg，全片上限 90kg）。", "sets": 4, "repMin": 8, "repMax": 12, "restSec": 120, "defaultWeight": "40kg (每边15)", "weights": ["20kg (每边5)", "25kg (每边7.5)", "30kg (每边10)", "35kg (每边10+2.5)", "40kg (每边15)", "45kg (每边15+2.5)", "50kg (每边15+5)", "55kg (每边15+7.5)", "60kg (每边15+10)", "65kg (每边15+10+2.5)", "70kg (每边15+10+5)", "75kg (每边15+10+7.5)", "80kg (每边15+10+7.5+2.5)", "85kg (每边15+10+7.5+5)", "90kg (每边15+10+7.5+5+2.5)"]}, {"id": "c2_e2", "num": "2", "name": "保加利亚分腿蹲", "spec": "后脚搭凳单只，四组 8–14 次每腿", "doCue": "八成重心压前腿，前膝顺脚尖方向下蹲", "avoidCue": "切忌前膝向内扣或靠后腿硬蹬", "tip": "先做弱侧腿；两腿切换可喘息三十秒，左右均完成算一组休两分钟；四组满 14 次升档。", "sets": 4, "repMin": 8, "repMax": 14, "restSec": 120, "defaultWeight": "6.5 kg", "weights": ["徒手", "2.5 kg", "3.5 kg", "5.5 kg", "6.5 kg", "8 kg", "9 kg", "10 kg", "11.5 kg", "13.5 kg", "16 kg", "18 kg", "20 kg"]}, {"id": "c2_e3", "num": "3", "name": "死虫式抗伸展核心", "spec": "垫上自重起，三组 10–14 次每侧", "doCue": "呼气沉肋骨压死下背，对侧手脚缓展悬空", "avoidCue": "切忌伸腿时下腰拱起离垫", "tip": "左右各展一次计为一下；三组稳满 14 次后可手握 2.5 / 3.5 / 5.5kg 哑铃进阶。", "sets": 3, "repMin": 10, "repMax": 14, "restSec": 75, "defaultWeight": "自重-慢控", "weights": ["自重-屈膝", "自重-慢控", "手握 2.5 kg", "手握 3.5 kg", "手握 5.5 kg"]}], "cooldown": [{"text": "单脚搭凳前倾伸展腿后侧（各三十秒）", "timerSec": 60, "img": "s_hamstring"}, {"text": "跪姿弓步伸展髂腰肌与大腿前侧（各三十秒）", "timerSec": 60, "img": "s_hipflexor"}]}, {"id": "card3", "numCn": "上肢B", "shortTab": "厚背", "shortTitle": "上斜划船", "subtitle": "室内卧推凳 30°↔80° 切换，约 46 分钟", "warmupTitle": "练前热身（约三分钟动态唤醒）", "cooldownTitle": "练后拉伸（两分钟松解收功）", "warmup": [{"text": "绕肩十五圈并肩外旋十五次", "timerSec": 60, "img": "w_ext_rot"}, {"text": "上斜卧推 5.5kg × 8次（48%）", "timerSec": 45, "img": "c3_e1", "dynWarm": {"exId": "c3_e1", "type": "db", "pct": 0.5, "reps": 8, "label": "上斜卧推"}}, {"text": "上斜卧推 9kg × 4次（78%）", "timerSec": 60, "img": "c3_e1", "dynWarm": {"exId": "c3_e1", "type": "db", "pct": 0.75, "reps": 4, "label": "上斜卧推"}}], "exercises": [{"id": "c3_e1", "num": "1", "name": "三十度上斜哑铃卧推", "spec": "三十度凳单只，四组 8–14 次", "doCue": "大臂四十五度，下放慢数三秒至上胸", "avoidCue": "切忌惯性砸胸反弹或凳背过陡", "tip": "凳背角度保持在三十度左右以主攻上胸；四组稳满 14 次升档。", "sets": 4, "repMin": 8, "repMax": 14, "restSec": 90, "defaultWeight": "11.5 kg", "weights": ["6.5 kg", "8 kg", "9 kg", "10 kg", "11.5 kg", "13.5 kg", "16 kg", "18 kg", "20 kg"]}, {"id": "c3_e2", "num": "2", "name": "杠铃俯身划船", "spec": "十公斤空杆，三组 8–12 次", "doCue": "俯身四十五度锁直背，沿大腿拉向下腹", "avoidCue": "切忌上下晃腰借力或拉向锁骨", "tip": "正式组前先做 1 组 20kg×6–8 铰链感觉组热下背；第一下屈膝直背离地提起；三组控下背疲劳（全周背仍十一组），满 12 次每边加 2.5kg。", "sets": 3, "repMin": 8, "repMax": 12, "restSec": 120, "defaultWeight": "40kg (每边15)", "weights": ["25kg (每边7.5)", "30kg (每边10)", "35kg (每边10+2.5)", "40kg (每边15)", "45kg (每边15+2.5)", "50kg (每边15+5)", "55kg (每边15+7.5)", "60kg (每边15+10)", "65kg (每边15+10+2.5)", "70kg (每边15+10+5)"]}, {"id": "c3_e3", "num": "3", "name": "坐姿哑铃推举", "spec": "八十度靠背单只，三组 8–14 次", "doCue": "手肘微向前收三十度，垂直稳推过头顶", "avoidCue": "切忌双肘硬掰至耳后平面", "tip": "三组满 14 次升档（上限约 16–18kg）。", "sets": 3, "repMin": 8, "repMax": 14, "restSec": 90, "defaultWeight": "8 kg", "weights": ["5.5 kg", "6.5 kg", "8 kg", "9 kg", "10 kg", "11.5 kg", "13.5 kg", "16 kg", "18 kg"]}, {"id": "c3_e4a", "num": "4A", "name": "俯卧哑铃反向飞鸟", "spec": "三十度凳超级组，三轮 12–20 次接 4B", "doCue": "微屈手肘向两侧大弧度展开护肩", "avoidCue": "宁可轻重也绝不耸肩甩背", "tip": "与 4B 弯举成对展开联动：完成 4A 换哑铃 15 秒立接 4B，4B 完休九十秒；3.5 至 5.5kg 跨度大，务必稳满 20 次不耸肩再跳档。", "sets": 3, "repMin": 12, "repMax": 20, "restSec": 15, "supersetPair": "c3_e4b", "supersetRole": "A", "defaultWeight": "3.5 kg", "weights": ["2.5 kg", "3.5 kg", "5.5 kg", "6.5 kg", "8 kg"]}, {"id": "c3_e4b", "num": "4B", "name": "站姿哑铃弯举", "spec": "站姿单只超级组，三轮 10–14 次", "doCue": "大臂贴死体侧，顶峰停顿后慢放两秒", "avoidCue": "切忌前后借力晃腰", "tip": "与 4A 交替完成一轮休九十秒，满 14 次升档。若希望强化肩宽，本卡结束后可顺手加练两组侧平举。", "sets": 3, "repMin": 10, "repMax": 14, "restSec": 90, "supersetPair": "c3_e4a", "supersetRole": "B", "defaultWeight": "9 kg", "weights": ["6.5 kg", "8 kg", "9 kg", "10 kg", "11.5 kg", "13.5 kg", "16 kg"]}], "cooldown": [{"text": "单臂抱拉肩后侧三角肌（各三十秒）", "timerSec": 60, "img": "s_rear_delt"}, {"text": "扶墙旋身伸展肱二头肌（各三十秒）", "timerSec": 60, "img": "s_biceps"}]}, {"id": "card4", "numCn": "下肢B", "shortTab": "前链", "shortTitle": "深蹲臀桥", "subtitle": "室内踩 2.5kg 片、平凳与垫，约 47 分钟", "warmupTitle": "练前热身（约四分钟含 50% / 75% 递进）", "cooldownTitle": "练后拉伸（两分钟松解收功）", "warmup": [{"text": "高抬腿二十秒并仰卧双腿臀桥十五次", "timerSec": 60, "img": "w_knee_bridge"}, {"text": "徒手脚跟踩片深蹲十次", "timerSec": 30, "img": "c4_e1"}, {"text": "踩片深蹲 5.5kg × 6次（48%）", "timerSec": 45, "img": "c4_e1", "dynWarm": {"exId": "c4_e1", "type": "db", "pct": 0.5, "reps": 6, "label": "踩片深蹲"}}, {"text": "踩片深蹲 9kg × 4次（78%）", "timerSec": 60, "img": "c4_e1", "dynWarm": {"exId": "c4_e1", "type": "db", "pct": 0.75, "reps": 4, "label": "踩片深蹲"}}], "exercises": [{"id": "c4_e1", "num": "1", "name": "脚跟垫高哑铃深蹲", "spec": "两脚各踩 2.5kg 片，每手单只四组 10–15 次", "doCue": "躯干尽量保持垂直，双膝顺脚尖深蹲到底", "avoidCue": "切忌双膝内扣或低头前栽", "tip": "左右脚跟各踩一片 2.5kg 杠铃片更稳；组休两分钟保深蹲深度，满 15 次升档，20kg 到顶后改三秒慢放。", "sets": 4, "repMin": 10, "repMax": 15, "restSec": 120, "defaultWeight": "11.5 kg", "weights": ["6.5 kg", "8 kg", "9 kg", "10 kg", "11.5 kg", "13.5 kg", "16 kg", "18 kg", "20 kg", "20kg(慢放3秒)"]}, {"id": "c4_e2", "num": "2", "name": "支撑式单腿硬拉", "spec": "后脚点地每手单只，三组 10–14 次每腿", "doCue": "八成半重心在前腿，髋部后推贴前腿下放", "avoidCue": "严禁弓下背或重心后移", "tip": "后脚尖仅作轻点平衡；可用助力带防握力不足；两腿切换喘息三十秒，左右均完休两分钟。", "sets": 3, "repMin": 10, "repMax": 14, "restSec": 120, "defaultWeight": "10 kg", "weights": ["5.5 kg", "6.5 kg", "8 kg", "9 kg", "10 kg", "11.5 kg", "13.5 kg", "16 kg", "18 kg", "20 kg"]}, {"id": "c4_e3", "num": "3", "name": "背靠凳单腿臀桥", "spec": "平凳单腿单只放髋，三组 10–15 次每腿", "doCue": "微收下巴，臀部顶至肩髋膝成直线停一秒", "avoidCue": "切忌顶过头反弓下腰", "tip": "腰酸说明顶太高或未收下巴；两腿完休九十秒；自重稳满 15 次后自 5.5kg 起逐档负重。", "sets": 3, "repMin": 10, "repMax": 15, "restSec": 90, "defaultWeight": "自重", "weights": ["自重", "5.5 kg", "6.5 kg", "8 kg", "9 kg", "10 kg", "11.5 kg", "13.5 kg", "16 kg", "18 kg", "20 kg"]}, {"id": "c4_e4", "num": "4", "name": "侧平板支撑抗侧屈", "spec": "垫上静力，三组 30–45 秒每侧", "doCue": "前臂撑肘于肩正下，全身绷成刚性直线", "avoidCue": "切忌塌髋下坠或肩部前扣", "tip": "点击下方 30 / 45 / 60 秒按钮直接计时；两侧各撑完算一组休七十五秒；稳满四十五秒后改抬上腿或髋侧加轻哑铃。", "sets": 3, "repMin": 30, "repMax": 45, "restSec": 75, "isHoldCore": true, "holdPresets": [30, 45, 60], "defaultWeight": "自重-双脚叠", "weights": ["自重-屈膝", "自重-双脚叠", "自重-抬上腿", "髋放 3.5 kg", "髋放 5.5 kg", "髋放 8 kg"]}], "cooldown": [{"text": "坐姿二郎腿前倾拉臀大肌（各三十秒）", "timerSec": 60, "img": "s_glute"}, {"text": "站姿抓脚背伸展大腿前侧（各三十秒）", "timerSec": 60, "img": "s_quad"}]}, {"id": "card5", "numCn": "引体", "shortTab": "爬楼", "shortTitle": "单杠爬楼", "subtitle": "独立单杠区与居民楼道，约 58–62 分钟", "warmupTitle": "练前热身（约三分钟动态唤醒）", "cooldownTitle": "练后拉伸（一点五分钟松解收功）", "warmup": [{"text": "绕肩与手腕绕环各十五圈", "timerSec": 60, "img": "w_wrist"}, {"text": "直臂沉肩肩胛引体八次", "timerSec": 30, "img": "w_scap"}, {"text": "不负重自重引体五次（休九十秒背包）", "timerSec": 90, "img": "c5_e1"}], "exercises": [{"id": "c5_e1", "num": "1", "name": "负重引体向上", "spec": "书包或腰带负重，四组 6–10 次", "doCue": "沉肩挺胸拉过下巴，下放慢控两秒", "avoidCue": "切忌甩腿借力或缩颈耸肩", "tip": "按二十个自重底子自加 10kg 起步；超过加 12.5kg 建议改用十几元负重腰带以免书包勒肩；四组满 10 次加 2.5kg；末组完成自动多休两分钟恢复握力再做悬垂举腿。", "sets": 4, "repMin": 6, "repMax": 10, "restSec": 120, "lastSetRestSec": 240, "defaultWeight": "+10 kg", "weights": ["自重", "+2.5 kg", "+5 kg", "+7.5 kg", "+10 kg", "+12.5 kg (10+2.5)", "+15 kg", "+17.5 kg (15+2.5)", "+20 kg (15+5)", "+22.5 kg (15+7.5)", "+25 kg (15+10)"]}, {"id": "c5_e2", "num": "2", "name": "单杠悬垂举腿", "spec": "引体后多休两分钟，三组 10–15 次", "doCue": "吐气卷起骨盆抬膝向胸，稳住上身", "avoidCue": "切忌前后荡秋千借惯性", "tip": "配握力助力带更稳；组休九十秒保骨盆卷曲质量；屈膝稳满 15 次进阶半直腿或直腿。", "sets": 3, "repMin": 10, "repMax": 15, "restSec": 90, "defaultWeight": "自重-屈膝", "weights": ["自重-屈膝", "自重-半直腿", "自重-直腿"]}, {"id": "c5_e3", "num": "3", "name": "居民楼匀速爬楼", "spec": "手表盯心率 120–135，全程三十五分钟", "doCue": "全脚掌踩实台阶匀速上楼，到顶坐电梯下", "avoidCue": "严禁徒步走楼梯下楼伤膝", "tip": "先点下方 30 / 35 / 40 分计时按钮开爬（会自动同步下方时长），爬完再落勾确认；前四周稳控心率，第五周起末十分钟可穿插快爬；结束后可在台阶顺手补三组单腿提踵。", "sets": 1, "repMin": 35, "repMax": 40, "restSec": 2100, "isDurationCardio": true, "cardioPresets": [1800, 2100, 2400], "defaultWeight": "标准 120-135", "weights": ["轻松 115-125", "标准 120-135", "末10分快爬", "间歇变速爬"]}], "cooldown": [{"text": "扶墙弓步推墙拉小腿（各三十秒）", "timerSec": 60, "img": "s_calf"}, {"text": "抓柱后坐伸展背阔肌（三十秒）", "timerSec": 30, "img": "s_lat"}]}];
+const CARDS = [{"id": "card1", "numCn": "上肢A", "shortTab": "推拉", "shortTitle": "胸背肩臂", "subtitle": "室内平凳与 30° 上斜，约 42 分钟", "warmupTitle": "练前热身（约三分钟动态唤醒）", "cooldownTitle": "练后拉伸（一点五分钟松解收功）", "warmup": [{"text": "手臂绕环十五圈并扩胸十五次", "timerSec": 60, "timerKind": "action", "img": "w_arm_chest"}, {"text": "平板卧推 6.5kg × 8次（50%）", "timerSec": 45, "timerKind": "rest", "img": "c1_e1", "dynWarm": {"exId": "c1_e1", "type": "db", "pct": 0.5, "reps": 8, "label": "平板卧推"}}, {"text": "平板卧推 10kg × 4次（75%）", "timerSec": 60, "timerKind": "rest", "img": "c1_e1", "dynWarm": {"exId": "c1_e1", "type": "db", "pct": 0.75, "reps": 4, "label": "平板卧推"}}], "exercises": [{"id": "c1_e1", "num": "1", "name": "哑铃平板卧推", "spec": "平凳单只，四组 8–14 次", "doCue": "大臂呈四十五度，挺胸垂直推至胸上方", "avoidCue": "切忌双肘外展成九十度一字", "tip": "四组稳满 14 次升档（避开 13.5 至 16kg 断层）；达到 20kg 满次后改为下放慢数三秒。首周若酸痛明显，前两周可先做二至三组过渡。", "sets": 4, "repMin": 8, "repMax": 14, "restSec": 90, "defaultWeight": "13.5 kg", "weights": ["8 kg", "9 kg", "10 kg", "11.5 kg", "13.5 kg", "16 kg", "18 kg", "20 kg", "20kg(慢放3秒)"]}, {"id": "c1_e2", "num": "2", "name": "上斜俯卧哑铃划船", "spec": "三十度凳单只，四组 10–15 次", "doCue": "胸口贴紧凳背，手肘向髋部后拉", "avoidCue": "切忌耸肩借力或抬胸离凳", "tip": "按二十个引体底子自 13.5kg 起步（轻松可直上 16kg）；四组满 15 次升档，达 20kg 满次后改下放慢数三秒。", "sets": 4, "repMin": 10, "repMax": 15, "restSec": 90, "defaultWeight": "13.5 kg", "weights": ["9 kg", "10 kg", "11.5 kg", "13.5 kg", "16 kg", "18 kg", "20 kg", "20kg(慢放3秒)"]}, {"id": "c1_e3", "num": "3", "name": "哑铃侧平举", "spec": "站姿单只，三组 12–20 次", "doCue": "微屈手肘，朝斜前方二十至三十度平举至肩高", "avoidCue": "切忌甩腰摆荡或抬高过肩", "tip": "小肌群跳档幅度大，三组稳满 20 次不借力再升档。", "sets": 3, "repMin": 12, "repMax": 20, "restSec": 60, "defaultWeight": "5.5 kg", "weights": ["2.5 kg", "3.5 kg", "5.5 kg", "6.5 kg", "8 kg", "9 kg", "10 kg"]}, {"id": "c1_e4", "num": "4", "name": "双手过顶臂屈伸", "spec": "坐姿合托一只，三组 10–15 次", "doCue": "大臂夹紧耳侧不动，仅小臂屈伸", "avoidCue": "切忌双肘外翻或塌腰挺腹", "tip": "三组满 15 次升档（上限 20kg）；组休七十五秒以保持机械张力。", "sets": 3, "repMin": 10, "repMax": 15, "restSec": 75, "defaultWeight": "11.5 kg", "weights": ["6.5 kg", "8 kg", "9 kg", "10 kg", "11.5 kg", "13.5 kg", "16 kg", "18 kg", "20 kg"]}], "cooldown": [{"text": "单手扶门框转身拉胸（各三十秒）", "timerSec": 60, "timerKind": "action", "splitHalf": true, "img": "s_chest"}, {"text": "抓柱后坐伸展背阔肌（三十秒）", "timerSec": 30, "timerKind": "action", "img": "s_lat"}]}, {"id": "card2", "numCn": "下肢A", "shortTab": "后链", "shortTitle": "臀腿核心", "subtitle": "室内 10kg 杠铃杆、平凳与垫，约 44 分钟", "warmupTitle": "练前热身（约五分钟动态与装片过渡）", "cooldownTitle": "练后拉伸（两分钟松解收功）", "warmup": [{"text": "徒手深蹲十二次并摆腿各十次", "timerSec": 60, "timerKind": "action", "img": "w_squat_swing"}, {"text": "空杆 10kg 罗马尼亚硬拉八次", "timerSec": 30, "timerKind": "rest", "img": "c2_e1"}, {"text": "20kg（每边 5）硬拉 × 6次（50%）", "timerSec": 45, "timerKind": "rest", "img": "c2_e1", "dynWarm": {"exId": "c2_e1", "type": "bb", "pct": 0.5, "reps": 6, "label": "硬拉", "minKg": 15}}, {"text": "30kg（每边 10）过渡硬拉 × 4次（75%）", "timerSec": 90, "timerKind": "rest", "img": "c2_e1", "dynWarm": {"exId": "c2_e1", "type": "bb", "pct": 0.75, "reps": 4, "label": "过渡硬拉", "minKg": 15}}], "exercises": [{"id": "c2_e1", "num": "1", "name": "杠铃罗马尼亚硬拉", "spec": "十公斤空杆，四组 8–12 次", "doCue": "微屈膝锁直背，髋部后推贴腿下放", "avoidCue": "严禁弓起下背或勉强触地", "tip": "无深蹲架起杠要点：第一下屈膝直背像传统硬拉提起后再进入 RDL；允许配握力助力带防前臂先竭；四组满 12 次每边加 2.5kg（总加 5kg，全片上限 90kg）。", "sets": 4, "repMin": 8, "repMax": 12, "restSec": 120, "defaultWeight": "40kg (每边15)", "weights": ["20kg (每边5)", "25kg (每边7.5)", "30kg (每边10)", "35kg (每边10+2.5)", "40kg (每边15)", "45kg (每边15+2.5)", "50kg (每边15+5)", "55kg (每边15+7.5)", "60kg (每边15+10)", "65kg (每边15+10+2.5)", "70kg (每边15+10+5)", "75kg (每边15+10+7.5)", "80kg (每边15+10+7.5+2.5)", "85kg (每边15+10+7.5+5)", "90kg (每边15+10+7.5+5+2.5)"]}, {"id": "c2_e2", "num": "2", "name": "保加利亚分腿蹲", "spec": "后脚搭凳单只，四组 8–14 次每腿", "doCue": "八成重心压前腿，前膝顺脚尖方向下蹲", "avoidCue": "切忌前膝向内扣或靠后腿硬蹬", "tip": "先做弱侧腿；两腿切换可喘息三十秒，左右均完成算一组休两分钟；四组满 14 次升档。", "sets": 4, "repMin": 8, "repMax": 14, "restSec": 120, "defaultWeight": "6.5 kg", "weights": ["徒手", "2.5 kg", "3.5 kg", "5.5 kg", "6.5 kg", "8 kg", "9 kg", "10 kg", "11.5 kg", "13.5 kg", "16 kg", "18 kg", "20 kg"]}, {"id": "c2_e3", "num": "3", "name": "死虫式抗伸展核心", "spec": "垫上自重起，三组 10–14 次每侧", "doCue": "呼气沉肋骨压死下背，对侧手脚缓展悬空", "avoidCue": "切忌伸腿时下腰拱起离垫", "tip": "左右各展一次计为一下；三组稳满 14 次后可手握 2.5 / 3.5 / 5.5kg 哑铃进阶。", "sets": 3, "repMin": 10, "repMax": 14, "restSec": 75, "defaultWeight": "自重-慢控", "weights": ["自重-屈膝", "自重-慢控", "手握 2.5 kg", "手握 3.5 kg", "手握 5.5 kg"]}], "cooldown": [{"text": "单脚搭凳前倾伸展腿后侧（各三十秒）", "timerSec": 60, "timerKind": "action", "splitHalf": true, "img": "s_hamstring"}, {"text": "跪姿弓步伸展髂腰肌与大腿前侧（各三十秒）", "timerSec": 60, "timerKind": "action", "splitHalf": true, "img": "s_hipflexor"}]}, {"id": "card3", "numCn": "上肢B", "shortTab": "厚背", "shortTitle": "上斜划船", "subtitle": "室内卧推凳 30°/80° 切换，约 46 分钟", "warmupTitle": "练前热身（约三分钟动态唤醒）", "cooldownTitle": "练后拉伸（两分钟松解收功）", "warmup": [{"text": "绕肩十五圈并肩外旋十五次", "timerSec": 60, "timerKind": "action", "img": "w_ext_rot"}, {"text": "上斜卧推 5.5kg × 8次（48%）", "timerSec": 45, "timerKind": "rest", "img": "c3_e1", "dynWarm": {"exId": "c3_e1", "type": "db", "pct": 0.5, "reps": 8, "label": "上斜卧推"}}, {"text": "上斜卧推 9kg × 4次（78%）", "timerSec": 60, "timerKind": "rest", "img": "c3_e1", "dynWarm": {"exId": "c3_e1", "type": "db", "pct": 0.75, "reps": 4, "label": "上斜卧推"}}], "exercises": [{"id": "c3_e1", "num": "1", "name": "三十度上斜哑铃卧推", "spec": "三十度凳单只，四组 8–14 次", "doCue": "大臂四十五度，下放慢数三秒至上胸", "avoidCue": "切忌惯性砸胸反弹或凳背过陡", "tip": "凳背角度保持在三十度左右以主攻上胸；四组稳满 14 次升档。", "sets": 4, "repMin": 8, "repMax": 14, "restSec": 90, "defaultWeight": "11.5 kg", "weights": ["6.5 kg", "8 kg", "9 kg", "10 kg", "11.5 kg", "13.5 kg", "16 kg", "18 kg", "20 kg"]}, {"id": "c3_e2", "num": "2", "name": "杠铃俯身划船", "spec": "十公斤空杆，三组 8–12 次", "doCue": "俯身四十五度锁直背，沿大腿拉向下腹", "avoidCue": "切忌上下晃腰借力或拉向锁骨", "tip": "正式组前先做 1 组 20kg×6–8 铰链感觉组热下背；第一下屈膝直背离地提起；三组控下背疲劳（全周背仍十一组），满 12 次每边加 2.5kg。", "sets": 3, "repMin": 8, "repMax": 12, "restSec": 120, "defaultWeight": "40kg (每边15)", "weights": ["25kg (每边7.5)", "30kg (每边10)", "35kg (每边10+2.5)", "40kg (每边15)", "45kg (每边15+2.5)", "50kg (每边15+5)", "55kg (每边15+7.5)", "60kg (每边15+10)", "65kg (每边15+10+2.5)", "70kg (每边15+10+5)"]}, {"id": "c3_e3", "num": "3", "name": "坐姿哑铃推举", "spec": "八十度靠背单只，三组 8–14 次", "doCue": "手肘微向前收三十度，垂直稳推过头顶", "avoidCue": "切忌双肘硬掰至耳后平面", "tip": "三组满 14 次升档（上限约 16–18kg）。", "sets": 3, "repMin": 8, "repMax": 14, "restSec": 90, "defaultWeight": "8 kg", "weights": ["5.5 kg", "6.5 kg", "8 kg", "9 kg", "10 kg", "11.5 kg", "13.5 kg", "16 kg", "18 kg"]}, {"id": "c3_e4a", "num": "4A", "name": "俯卧哑铃反向飞鸟", "spec": "三十度凳超级组，三轮 12–20 次接 4B", "doCue": "微屈手肘向两侧大弧度展开护肩", "avoidCue": "宁可轻重也绝不耸肩甩背", "tip": "与 4B 弯举成对展开联动：完成 4A 换哑铃 15 秒立接 4B，4B 完休九十秒；3.5 至 5.5kg 跨度大，务必稳满 20 次不耸肩再跳档。", "sets": 3, "repMin": 12, "repMax": 20, "restSec": 15, "supersetPair": "c3_e4b", "supersetRole": "A", "defaultWeight": "3.5 kg", "weights": ["2.5 kg", "3.5 kg", "5.5 kg", "6.5 kg", "8 kg"]}, {"id": "c3_e4b", "num": "4B", "name": "站姿哑铃弯举", "spec": "站姿单只超级组，三轮 10–14 次", "doCue": "大臂贴死体侧，顶峰停顿后慢放两秒", "avoidCue": "切忌前后借力晃腰", "tip": "与 4A 交替完成一轮休九十秒，满 14 次升档。若希望强化肩宽，本卡结束后可顺手加练两组侧平举。", "sets": 3, "repMin": 10, "repMax": 14, "restSec": 90, "supersetPair": "c3_e4a", "supersetRole": "B", "defaultWeight": "9 kg", "weights": ["6.5 kg", "8 kg", "9 kg", "10 kg", "11.5 kg", "13.5 kg", "16 kg"]}], "cooldown": [{"text": "单臂抱拉肩后侧三角肌（各三十秒）", "timerSec": 60, "timerKind": "action", "splitHalf": true, "img": "s_rear_delt"}, {"text": "扶墙旋身伸展肱二头肌（各三十秒）", "timerSec": 60, "timerKind": "action", "splitHalf": true, "img": "s_biceps"}]}, {"id": "card4", "numCn": "下肢B", "shortTab": "前链", "shortTitle": "深蹲臀桥", "subtitle": "室内踩 2.5kg 片、平凳与垫，约 47 分钟", "warmupTitle": "练前热身（约四分钟含 50% / 75% 递进）", "cooldownTitle": "练后拉伸（两分钟松解收功）", "warmup": [{"text": "高抬腿二十秒并仰卧双腿臀桥十五次", "timerSec": 60, "timerKind": "action", "img": "w_knee_bridge"}, {"text": "徒手脚跟踩片深蹲十次", "timerSec": 30, "timerKind": "rest", "img": "c4_e1"}, {"text": "踩片深蹲 5.5kg × 6次（48%）", "timerSec": 45, "timerKind": "rest", "img": "c4_e1", "dynWarm": {"exId": "c4_e1", "type": "db", "pct": 0.5, "reps": 6, "label": "踩片深蹲"}}, {"text": "踩片深蹲 9kg × 4次（78%）", "timerSec": 60, "timerKind": "rest", "img": "c4_e1", "dynWarm": {"exId": "c4_e1", "type": "db", "pct": 0.75, "reps": 4, "label": "踩片深蹲"}}], "exercises": [{"id": "c4_e1", "num": "1", "name": "脚跟垫高哑铃深蹲", "spec": "两脚各踩 2.5kg 片，每手单只四组 10–15 次", "doCue": "躯干尽量保持垂直，双膝顺脚尖深蹲到底", "avoidCue": "切忌双膝内扣或低头前栽", "tip": "左右脚跟各踩一片 2.5kg 杠铃片更稳；组休两分钟保深蹲深度，满 15 次升档，20kg 到顶后改三秒慢放。", "sets": 4, "repMin": 10, "repMax": 15, "restSec": 120, "defaultWeight": "11.5 kg", "weights": ["6.5 kg", "8 kg", "9 kg", "10 kg", "11.5 kg", "13.5 kg", "16 kg", "18 kg", "20 kg", "20kg(慢放3秒)"]}, {"id": "c4_e2", "num": "2", "name": "支撑式单腿硬拉", "spec": "后脚点地每手单只，三组 10–14 次每腿", "doCue": "八成半重心在前腿，髋部后推贴前腿下放", "avoidCue": "严禁弓下背或重心后移", "tip": "后脚尖仅作轻点平衡；可用助力带防握力不足；两腿切换喘息三十秒，左右均完休两分钟。", "sets": 3, "repMin": 10, "repMax": 14, "restSec": 120, "defaultWeight": "10 kg", "weights": ["5.5 kg", "6.5 kg", "8 kg", "9 kg", "10 kg", "11.5 kg", "13.5 kg", "16 kg", "18 kg", "20 kg"]}, {"id": "c4_e3", "num": "3", "name": "背靠凳单腿臀桥", "spec": "平凳单腿单只放髋，三组 10–15 次每腿", "doCue": "微收下巴，臀部顶至肩髋膝成直线停一秒", "avoidCue": "切忌顶过头反弓下腰", "tip": "腰酸说明顶太高或未收下巴；两腿完休九十秒；自重稳满 15 次后自 5.5kg 起逐档负重。", "sets": 3, "repMin": 10, "repMax": 15, "restSec": 90, "defaultWeight": "自重", "weights": ["自重", "5.5 kg", "6.5 kg", "8 kg", "9 kg", "10 kg", "11.5 kg", "13.5 kg", "16 kg", "18 kg", "20 kg"]}, {"id": "c4_e4", "num": "4", "name": "侧平板支撑抗侧屈", "spec": "垫上静力，三组 30–45 秒每侧", "doCue": "前臂撑肘于肩正下，全身绷成刚性直线", "avoidCue": "切忌塌髋下坠或肩部前扣", "tip": "点击下方 30 / 45 / 60 秒按钮直接计时；两侧各撑完算一组休七十五秒；稳满四十五秒后改抬上腿或髋侧加轻哑铃。", "sets": 3, "repMin": 30, "repMax": 45, "restSec": 75, "isHoldCore": true, "holdPresets": [30, 45, 60], "defaultWeight": "自重-双脚叠", "weights": ["自重-屈膝", "自重-双脚叠", "自重-抬上腿", "髋放 3.5 kg", "髋放 5.5 kg", "髋放 8 kg"]}], "cooldown": [{"text": "坐姿二郎腿前倾拉臀大肌（各三十秒）", "timerSec": 60, "timerKind": "action", "splitHalf": true, "img": "s_glute"}, {"text": "站姿抓脚背伸展大腿前侧（各三十秒）", "timerSec": 60, "timerKind": "action", "splitHalf": true, "img": "s_quad"}]}, {"id": "card5", "numCn": "引体", "shortTab": "爬楼", "shortTitle": "单杠爬楼", "subtitle": "独立单杠区与居民楼道，约 58–62 分钟", "warmupTitle": "练前热身（约三分钟动态唤醒）", "cooldownTitle": "练后拉伸（一点五分钟松解收功）", "warmup": [{"text": "绕肩与手腕绕环各十五圈", "timerSec": 60, "timerKind": "action", "img": "w_wrist"}, {"text": "直臂沉肩肩胛引体八次", "timerSec": 30, "timerKind": "rest", "img": "w_scap"}, {"text": "不负重自重引体五次（休九十秒背包）", "timerSec": 90, "timerKind": "rest", "img": "c5_e1"}], "exercises": [{"id": "c5_e1", "num": "1", "name": "负重引体向上", "spec": "书包或腰带负重，四组 6–10 次", "doCue": "沉肩挺胸拉过下巴，下放慢控两秒", "avoidCue": "切忌甩腿借力或缩颈耸肩", "tip": "按二十个自重底子自加 10kg 起步；超过加 12.5kg 建议改用十几元负重腰带以免书包勒肩；四组满 10 次加 2.5kg；末组完成自动多休两分钟恢复握力再做悬垂举腿。", "sets": 4, "repMin": 6, "repMax": 10, "restSec": 120, "lastSetRestSec": 240, "defaultWeight": "+10 kg", "weights": ["自重", "+2.5 kg", "+5 kg", "+7.5 kg", "+10 kg", "+12.5 kg (10+2.5)", "+15 kg", "+17.5 kg (15+2.5)", "+20 kg (15+5)", "+22.5 kg (15+7.5)", "+25 kg (15+10)"]}, {"id": "c5_e2", "num": "2", "name": "单杠悬垂举腿", "spec": "引体后多休两分钟，三组 10–15 次", "doCue": "吐气卷起骨盆抬膝向胸，稳住上身", "avoidCue": "切忌前后荡秋千借惯性", "tip": "配握力助力带更稳；组休九十秒保骨盆卷曲质量；屈膝稳满 15 次进阶半直腿或直腿。", "sets": 3, "repMin": 10, "repMax": 15, "restSec": 90, "defaultWeight": "自重-屈膝", "weights": ["自重-屈膝", "自重-半直腿", "自重-直腿"]}, {"id": "c5_e3", "num": "3", "name": "居民楼匀速爬楼", "spec": "手表盯心率 120–135，全程三十五分钟", "doCue": "全脚掌踩实台阶匀速上楼，到顶坐电梯下", "avoidCue": "严禁徒步走楼梯下楼伤膝", "tip": "先点下方 30 / 35 / 40 分计时按钮开爬（会自动同步下方时长），爬完再落勾确认；前四周稳控心率，第五周起末十分钟可穿插快爬；结束后可在台阶顺手补三组单腿提踵。", "sets": 1, "repMin": 35, "repMax": 40, "restSec": 2100, "isDurationCardio": true, "cardioPresets": [1800, 2100, 2400], "defaultWeight": "标准 120-135", "weights": ["轻松 115-125", "标准 120-135", "末10分快爬", "间歇变速爬"]}], "cooldown": [{"text": "扶墙弓步推墙拉小腿（各三十秒）", "timerSec": 60, "timerKind": "action", "splitHalf": true, "img": "s_calf"}, {"text": "抓柱后坐伸展背阔肌（三十秒）", "timerSec": 30, "timerKind": "action", "img": "s_lat"}]}];
 
 const ICONS = {
   soundOn: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
@@ -857,7 +883,8 @@ const ICONS = {
   close: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
   info: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
   sun: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
-  moon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>'
+  moon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+  play: '<svg width="10" height="10" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><polygon points="2.5,1.5 10.5,6 2.5,10.5"/></svg>'
 };
 
 
@@ -1270,7 +1297,8 @@ let timer = {
   lastTickSec: -1, label: '组间休整', nextHint: '准备进入下一组',
   endSpeech: '休息结束，开始下一组', doneStatus: '休整完毕，可以开练',
   autoAdvanceExId: null, intervalId: null,
-  mode: 'rest', prepNext: null, onCompleteAction: null
+  mode: 'rest', prepNext: null, onCompleteAction: null,
+  halfAtSec: 0, halfFired: false, halfSpeech: ''
 };
 function buildToneWavUri(segments, sampleRate = 22050) {
   let totalSec = 0;
@@ -1631,7 +1659,7 @@ function applyTheme() {
   if (track && ring) {
     track.setAttribute('stroke-width', dark ? '8' : '2.5');
     ring.setAttribute('stroke-width', dark ? '8' : '3');
-    ring.setAttribute('stroke', dark ? 'url(#glassGrad)' : '#8A6632');
+    ring.setAttribute('stroke', getTimerRingStroke(timer.mode || 'rest', dark));
   }
   const tBtn = document.getElementById('themeBtn');
   if (tBtn) tBtn.innerHTML = dark ? `${ICONS.sun}<span>白纸</span>` : `${ICONS.moon}<span>琉璃</span>`;
@@ -1732,15 +1760,39 @@ function applyTimerCompleteAction(act) {
     }
   }
 }
+function startFoldActionTimer(card, prefix, idx, it, liveTxt, autoCheckOnDone) {
+  const sec = Math.max(5, Math.round(Number(it.timerSec) || 30));
+  const halfAt = (it.splitHalf && sec >= 20) ? Math.floor(sec / 2) : 0;
+  const workHint = halfAt > 0
+    ? `每侧各 ${halfAt} 秒，过半将语音提醒换另一侧`
+    : (prefix === 'warm' ? '跟着动图舒展活动关节' : '保持深呼吸，不要屏气');
+  startTimer(5, `${liveTxt}`, `放下手机摆好姿势，5 秒后开始 ${sec} 秒动作计时`, {
+    mode: 'prep',
+    doneStatus: '开始动作',
+    prepNext: {
+      sec,
+      label: liveTxt,
+      nextHint: workHint,
+      opts: {
+        mode: 'work',
+        halfAtSec: halfAt,
+        halfSpeech: halfAt > 0 ? '时间过半，换另一侧' : '',
+        endSpeech: prefix === 'warm' ? '热身结束' : '拉伸结束',
+        doneStatus: autoCheckOnDone ? '动作完成，已自动打勾' : '动作计时完成',
+        onCompleteAction: autoCheckOnDone ? { type: 'foldCheck', cardId: card.id, prefix, idx } : null
+      }
+    }
+  });
+}
 function startHoldWorkTimer(card, ex, setIdx, sec, isSecondSide = false) {
   const s = Math.max(5, Math.round(Number(sec) || ex.repMin || 30));
   const sideLabel = isSecondSide ? '另一侧' : `S${setIdx + 1}`;
-  startTimer(5, `${ex.name} ${sideLabel} 准备就位`, `放下手机摆好侧撑姿势，5 秒后开始 ${s} 秒计时`, {
+  startTimer(5, `${ex.name} ${sideLabel}`, `放下手机摆好侧撑姿势，5 秒后开始 ${s} 秒计时`, {
     mode: 'prep',
     doneStatus: '开始动作',
     prepNext: {
       sec: s,
-      label: `${ex.name} ${sideLabel} 动作计时`,
+      label: `${ex.name} ${sideLabel}`,
       nextHint: `全身绷成直线，坚持撑满 ${s} 秒`,
       opts: {
         mode: 'work',
@@ -1760,28 +1812,47 @@ function startCardioWorkTimer(card, ex, mins) {
     onCompleteAction: { type: 'cardioCheck', cardId: card.id, exId: ex.id }
   });
 }
+function getTimerRingStroke(mode, dark) {
+  if (mode === 'prep') return dark ? '#F2B463' : '#B86E1D';
+  if (mode === 'work') return dark ? '#3FD69E' : '#1E7A56';
+  return dark ? 'url(#glassGrad)' : '#8A6632';
+}
 function renderTimer() {
   const txt = fmtClock(timer.remaining);
   const ratio = timer.total > 0 ? Math.max(0, Math.min(1, timer.remaining / timer.total)) : 0;
   const isDone = timer.remaining <= 0 && !timer.running;
   const dark = state.theme === 'dark';
-  const runStatus = timer.mode === 'prep'
-    ? '准备就位中'
-    : (timer.mode === 'work' ? '动作计时进行中' : (dark ? '琉璃呼吸计时' : '呼吸回稳中'));
+  const mode = timer.mode || 'rest';
+  const badgeTxt = mode === 'prep' ? '准备就位' : (mode === 'work' ? '动作计时' : '组间休息');
+  const runStatus = mode === 'prep'
+    ? '摆好姿势，马上开始'
+    : (mode === 'work' ? (timer.halfFired ? '换另一侧继续' : '保持动作中') : '组间休息中');
+  const closeTxt = isDone
+    ? (mode === 'rest' ? '开始下一组' : '完成，继续')
+    : (mode === 'prep' ? '取消计时' : (mode === 'work' ? '结束计时' : '跳过休息'));
+  const modalEl = document.getElementById('timerModal');
+  const dockEl = document.getElementById('timerDock');
+  modalEl.dataset.mode = mode;
+  dockEl.dataset.mode = mode;
+  const badgeEl = document.getElementById('tmModeBadge');
+  if (badgeEl) badgeEl.textContent = badgeTxt;
   document.getElementById('tmLabel').textContent = timer.label;
   document.getElementById('tmClock').textContent = txt;
   document.getElementById('tmNext').textContent = timer.nextHint;
   document.getElementById('tmStatus').textContent = isDone ? timer.doneStatus : (timer.paused ? '已暂停' : runStatus);
-  document.getElementById('tmRing').style.strokeDashoffset = String(BIG_C * (1 - ratio));
+  const ringEl = document.getElementById('tmRing');
+  ringEl.setAttribute('stroke', getTimerRingStroke(mode, dark));
+  ringEl.style.strokeDashoffset = String(BIG_C * (1 - ratio));
   document.getElementById('tmPause').textContent = timer.paused ? '继续' : (isDone ? '重计' : '暂停');
-  document.getElementById('tmClose').textContent = isDone ? '继续训练' : (timer.mode === 'work' ? '暂不打勾关闭' : '提前继续');
+  document.getElementById('tmClose').textContent = closeTxt;
   const isLast10 = timer.running && timer.remaining > 0 && Math.ceil(timer.remaining) <= 10;
-  document.getElementById('timerModal').classList.toggle('finished', isDone);
-  document.getElementById('timerModal').classList.toggle('last10', isLast10);
-  document.getElementById('timerDock').classList.toggle('last10', isLast10);
+  modalEl.classList.toggle('finished', isDone);
+  modalEl.classList.toggle('last10', isLast10);
+  dockEl.classList.toggle('last10', isLast10);
   const islandBtn = document.getElementById('tmIslandBtn');
   if (islandBtn) islandBtn.disabled = isDone;
-  document.getElementById('dockLbl').textContent = timer.label;
+  const dockTag = mode === 'prep' ? '准备' : (mode === 'work' ? '动作' : '休息');
+  document.getElementById('dockLbl').textContent = `[${dockTag}] ${timer.label}`;
   document.getElementById('dockClk').textContent = txt;
   document.getElementById('dockPause').textContent = timer.paused ? '继续' : (isDone ? '重计' : '暂停');
   const dFill = document.getElementById('dockFill'); if (dFill) dFill.style.width = `${Math.round(ratio * 100)}%`;
@@ -1816,6 +1887,19 @@ function tickTimer() {
     return;
   }
   const s = Math.ceil(left);
+  if (timer.halfAtSec > 0 && !timer.halfFired && left <= timer.halfAtSec) {
+    timer.halfFired = true;
+    window.__halfSwitchFired = true;
+    triggerHaptic([60, 40, 60], false);
+    playSfx('urgent', false);
+    if (timer.halfSpeech) {
+      try {
+        if (state.soundOn !== false && 'speechSynthesis' in window) {
+          const u = new SpeechSynthesisUtterance(timer.halfSpeech); u.lang = 'zh-CN'; u.rate = 1.05; window.speechSynthesis.speak(u);
+        }
+      } catch {}
+    }
+  }
   if (s <= 10 && s >= 1 && s !== timer.lastTickSec) {
     timer.lastTickSec = s;
     if (!Array.isArray(window.__last10Ticks)) window.__last10Ticks = [];
@@ -1829,11 +1913,15 @@ function startTimer(sec, label, nextHint = '准备进入下一组', opts = {}) {
   stopTimerLoop();
   window.__last10Ticks = [];
   window.__audioEvents = [];
+  window.__halfSwitchFired = false;
   timer.baseTotal = opts.keepBase ? timer.baseTotal : sec;
   timer.total = sec; timer.remaining = sec; timer.label = label; timer.nextHint = nextHint;
   timer.mode = opts.mode || 'rest';
   timer.prepNext = opts.prepNext || null;
   timer.onCompleteAction = opts.onCompleteAction || null;
+  timer.halfAtSec = Number(opts.halfAtSec) || 0;
+  timer.halfFired = false;
+  timer.halfSpeech = opts.halfSpeech || '';
   timer.endSpeech = opts.endSpeech || '休息结束，开始下一组';
   timer.doneStatus = opts.doneStatus || '休整完毕，开始下一组';
   timer.autoAdvanceExId = opts.autoAdvanceExId !== undefined ? opts.autoAdvanceExId : null;
@@ -2012,10 +2100,10 @@ function syncExerciseUI(card, ex) {
       const uIdx = rows.findIndex(r => !r.done);
       const tIdx = uIdx >= 0 ? uIdx : 0;
       const sec = Number(rows[tIdx]?.reps || ex.repMin || 30);
-      wBtn.textContent = `▶ 开始 S${tIdx + 1} 计时（${sec} 秒，含 5 秒准备）`;
+      wBtn.innerHTML = `${ICONS.play}<span>开始 S${tIdx + 1} 计时（${sec} 秒，含 5 秒准备）</span>`;
     } else if (ex.isDurationCardio) {
       const mins = Number(rows[0]?.reps || ex.repMin || 35);
-      wBtn.textContent = `▶ 开始爬楼计时（${mins} 分钟）`;
+      wBtn.innerHTML = `${ICONS.play}<span>开始爬楼计时（${mins} 分钟）</span>`;
     }
   }
   syncCardProgress(card);
@@ -2047,13 +2135,18 @@ function renderFold(title, items, card, prefix, draft) {
     const sq = document.createElement('span'); sq.className = 'mini-sq'; sq.innerHTML = ICONS.check;
     const tx = document.createElement('span'); tx.className = 'mini-txt'; tx.id = `${prefix}_txt_${card.id}_${idx}`; tx.textContent = initTxt;
     cb.append(sq, tx);
+    const isAction = (it.timerKind === 'action') || (prefix === 'cool' && it.timerKind !== 'rest');
     const launchFoldTimer = (autoCheckOnDone) => {
-      startTimer(it.timerSec, getLiveTxt(), prefix === 'warm' ? '热身完进入主练清单' : '拉伸完记得归档', {
-        mode: 'work',
-        endSpeech: prefix === 'warm' ? '热身结束' : '拉伸结束',
-        doneStatus: autoCheckOnDone ? '计时完成，已自动打勾' : '计时完成',
-        onCompleteAction: autoCheckOnDone ? { type: 'foldCheck', cardId: card.id, prefix, idx } : null
-      });
+      if (isAction) {
+        startFoldActionTimer(card, prefix, idx, it, getLiveTxt(), autoCheckOnDone);
+      } else {
+        startTimer(it.timerSec, `${getLiveTxt()} 组间休整`, '热身组休整完毕进入下一组', {
+          mode: 'rest',
+          endSpeech: '热身休息结束，开始下一组',
+          doneStatus: '休整完毕，进入下一组',
+          onCompleteAction: autoCheckOnDone ? { type: 'foldCheck', cardId: card.id, prefix, idx } : null
+        });
+      }
     };
     cb.addEventListener('click', () => {
       if (!draft.startedAt) draft.startedAt = Date.now();
@@ -2064,11 +2157,15 @@ function renderFold(title, items, card, prefix, draft) {
         if (state.autoRest && it.timerSec > 0) launchFoldTimer(false);
         else {
           triggerHaptic(22, true); playSfx('tick', true);
-          if (!state.autoRest) showToast('勾后自动计时已关，点「勾后自动计时」开启或点右侧秒数', 2400);
+          if (!state.autoRest) showToast('勾后自动计时已关，点「勾后自动计时」开启或点右侧按钮', 2400);
         }
       }
     });
-    const tb = document.createElement('button'); tb.type = 'button'; tb.className = 'mini-time num'; tb.textContent = `▶ ${it.timerSec}s`;
+    const tb = document.createElement('button'); tb.type = 'button';
+    tb.className = 'mini-time num ' + (isAction ? 'action' : 'rest');
+    tb.innerHTML = isAction
+      ? `${ICONS.play}<span>开始 ${it.timerSec}秒</span>`
+      : `${ICONS.timer}<span>休 ${it.timerSec}秒</span>`;
     tb.addEventListener('click', () => launchFoldTimer(true));
     row.append(th, cb, tb); body.appendChild(row);
   });
@@ -2205,7 +2302,7 @@ function renderCardView(card) {
 
     if (ex.isDurationCardio) {
       const startB = document.createElement('button'); startB.type = 'button'; startB.className = 'work-start-btn num';
-      startB.textContent = `▶ 开始爬楼计时（${Number(rows[0].reps || 35)} 分钟）`;
+      startB.innerHTML = `${ICONS.play}<span>开始爬楼计时（${Number(rows[0].reps || 35)} 分钟）</span>`;
       startB.addEventListener('click', () => startCardioWorkTimer(card, ex, Number(draft.sets[ex.id][0].reps || 35)));
       body.appendChild(startB);
     }
@@ -2227,7 +2324,7 @@ function renderCardView(card) {
       const uIdxInit = rows.findIndex(r => !r.done);
       const tIdxInit = uIdxInit >= 0 ? uIdxInit : 0;
       const startB = document.createElement('button'); startB.type = 'button'; startB.className = 'work-start-btn num';
-      startB.textContent = `▶ 开始 S${tIdxInit + 1} 计时（${Number(rows[tIdxInit].reps || ex.repMin || 30)} 秒，含 5 秒准备）`;
+      startB.innerHTML = `${ICONS.play}<span>开始 S${tIdxInit + 1} 计时（${Number(rows[tIdxInit].reps || ex.repMin || 30)} 秒，含 5 秒准备）</span>`;
       startB.addEventListener('click', () => {
         const curRows = draft.sets[ex.id].slice(0, nSets);
         const uIdx = curRows.findIndex(r => !r.done);
