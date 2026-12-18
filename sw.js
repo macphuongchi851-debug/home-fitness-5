@@ -1,5 +1,5 @@
-// Hardened Offline-First Service Worker for 较劲 (白纸与琉璃 v6.4 Action-vs-Rest Split)
-const CACHE_NAME = 'jiaojin-dual-efa72313df';
+// Hardened Offline-First Service Worker for 较劲 (白纸与琉璃 v6.5 SplitWarmups+SmartResume+FixedArts)
+const CACHE_NAME = 'jiaojin-dual-69a69dc6fc';
 const CORE_ASSETS = [
   "./index.html",
   "./manifest.webmanifest",
@@ -56,12 +56,26 @@ const CORE_ASSETS = [
   "./assets/s_rear_delt.jpg",
   "./assets/w_arm_chest.jpg",
   "./assets/w_arm_chest.webp",
+  "./assets/w_arm_circles.jpg",
+  "./assets/w_arm_circles.webp",
+  "./assets/w_bw_pullup.jpg",
+  "./assets/w_bw_pullup.webp",
+  "./assets/w_empty_rdl.jpg",
+  "./assets/w_empty_rdl.webp",
   "./assets/w_ext_rot.jpg",
   "./assets/w_ext_rot.webp",
+  "./assets/w_heel_squat_bw.jpg",
+  "./assets/w_heel_squat_bw.webp",
+  "./assets/w_high_knees.jpg",
+  "./assets/w_high_knees.webp",
   "./assets/w_knee_bridge.jpg",
   "./assets/w_knee_bridge.webp",
+  "./assets/w_leg_swing.jpg",
+  "./assets/w_leg_swing.webp",
   "./assets/w_scap.jpg",
   "./assets/w_scap.webp",
+  "./assets/w_shoulder_roll.jpg",
+  "./assets/w_shoulder_roll.webp",
   "./assets/w_squat_swing.jpg",
   "./assets/w_squat_swing.webp",
   "./assets/w_wrist.jpg",
