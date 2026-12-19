@@ -7,11 +7,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" id="metaStatusStyle" content="default" />
 <meta name="apple-mobile-web-app-title" content="较劲" />
-<link rel="manifest" href="./manifest.webmanifest?v=jiaojin13" />
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=jiaojin13" />
-<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=jiaojin13" />
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=jiaojin13" />
-<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=jiaojin13" />
+<link rel="manifest" href="./manifest.webmanifest?v=jiaojin14" />
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=jiaojin14" />
+<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=jiaojin14" />
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=jiaojin14" />
+<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=jiaojin14" />
 <title>较劲</title>
 <script>
 /* Zero-FOUC synchronous pre-paint theme bootstrap */
@@ -734,6 +734,137 @@
   .dlg-pic-wrap { background: var(--lightbox); border-radius: 14px; padding: 8px; }
   .dlg-pic-wrap img { width: 100%; height: auto; display: block; filter: brightness(1.024); mix-blend-mode: multiply; }
 
+  /* v7.0 Pro Edition: Live Session Ribbon, PR Badges, Flex Edit, Report Card & Charts */
+  .session-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-top: 8px; padding-top: 7px; border-top: 1px dashed var(--rule);
+    font-size: 0.75rem; color: var(--ink-2);
+  }
+  .session-bar[hidden] { display: none; }
+  .sess-metrics { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .sess-metrics strong { color: var(--ink); font-weight: 700; }
+  .pr-badge {
+    display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px;
+    font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.02em;
+    background: var(--accent-soft); color: var(--accent-text); border: 1px solid var(--accent);
+    white-space: nowrap; flex-shrink: 0;
+  }
+  .pr-badge[hidden] { display: none; }
+  .ex-name-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .ex-tag {
+    display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 6px;
+    font-size: 0.6875rem; font-weight: 600; color: var(--ink-3);
+    background: var(--surface-muted); border: 1px solid var(--rule);
+  }
+  .ex-item.skipped { opacity: 0.62; }
+  .ex-item.skipped .ex-body { display: none; }
+  .ex-item.skipped .ex-name { text-decoration: line-through; color: var(--ink-3); }
+  .skip-restore-btn {
+    padding: 5px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 600;
+    color: var(--accent-text); background: var(--accent-soft); border: 1px solid var(--rule-strong);
+    white-space: nowrap; flex-shrink: 0;
+  }
+  .set-tools-left { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .set-edit-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 2px;
+    height: 28px; padding: 0 8px; border-radius: 999px;
+    font-size: 0.75rem; font-weight: 600; color: var(--ink-2);
+    background: var(--surface-muted); border: 1px solid var(--rule); white-space: nowrap;
+  }
+  .set-edit-btn:active { opacity: 0.75; }
+  .set-edit-btn.danger { color: var(--ink-3); }
+  .add-ex-cta {
+    width: 100%; margin-top: 10px; padding: 11px 14px; border-radius: 14px;
+    border: 1px dashed var(--rule-strong); background: transparent; color: var(--ink-2);
+    font-size: 0.8125rem; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .add-ex-cta:active { background: var(--surface-muted); }
+
+  /* Swap / Add Picker Lists */
+  .opt-sec-title {
+    font-size: 0.75rem; font-weight: 700; color: var(--ink-3); letter-spacing: 0.04em;
+    margin: 12px 0 6px;
+  }
+  .opt-sec-title:first-child { margin-top: 0; }
+  .opt-list { display: flex; flex-direction: column; gap: 8px; }
+  .opt-item {
+    width: 100%; display: flex; align-items: center; gap: 10px; padding: 9px 11px;
+    border-radius: 14px; border: 1px solid var(--rule); background: var(--surface-card);
+    text-align: left; color: var(--ink);
+  }
+  .opt-item:active { background: var(--surface-muted); }
+  .opt-item.warn-opt { border-color: var(--rule-strong); background: var(--surface-muted); justify-content: center; font-weight: 600; color: var(--ink-2); padding: 11px; }
+  .opt-th {
+    width: 54px; height: 36px; border-radius: 8px; overflow: hidden; flex-shrink: 0;
+    background: var(--lightbox); border: 1px solid var(--rule);
+  }
+  .opt-th img { width: 100%; height: 100%; object-fit: cover; display: block; mix-blend-mode: multiply; }
+  .opt-meta { flex: 1; min-width: 0; }
+  .opt-name { font-size: 0.875rem; font-weight: 600; color: var(--ink); }
+  .opt-sub { font-size: 0.75rem; color: var(--ink-3); margin-top: 2px; }
+
+  /* Weekly Muscle Volume Meters & Deload Notice */
+  .deload-note {
+    margin-bottom: 16px; padding: 11px 14px; border-radius: 14px;
+    border: 1px solid var(--accent); background: var(--accent-soft);
+    font-size: 0.8125rem; line-height: 1.55; color: var(--ink);
+  }
+  .muscle-grid { display: grid; grid-template-columns: 1fr; gap: 9px; }
+  .m-row { display: grid; grid-template-columns: 62px 1fr 56px; align-items: center; gap: 10px; font-size: 0.8125rem; }
+  .m-lbl { color: var(--ink-2); font-weight: 600; }
+  .m-track { height: 7px; border-radius: 999px; background: var(--surface-muted); overflow: hidden; border: 1px solid var(--rule); }
+  .m-fill { height: 100%; border-radius: 999px; background: var(--accent); transition: width 260ms ease; }
+  .m-fill.hit { background: var(--ok); }
+  .m-val { text-align: right; color: var(--ink-3); font-size: 0.75rem; }
+  .m-val.hit { color: var(--ok); font-weight: 700; }
+
+  /* Clickable Progression Row & Strength Chart Dialog */
+  .prog-tbl tbody tr.clickable { cursor: pointer; }
+  .prog-tbl tbody tr.clickable:active { background: var(--surface-muted); }
+  .prog-hint { font-size: 0.6875rem; color: var(--ink-3); font-weight: 400; margin-left: 6px; }
+  .chart-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .chart-k { padding: 9px 10px; border-radius: 12px; border: 1px solid var(--rule); background: var(--surface-muted); }
+  .chart-k span { display: block; font-size: 0.6875rem; color: var(--ink-3); }
+  .chart-k strong { display: block; font-size: 1rem; margin-top: 2px; color: var(--ink); }
+  .chart-svg-box {
+    padding: 12px; border-radius: 14px; border: 1px solid var(--rule); background: var(--surface-card);
+    margin-bottom: 12px;
+  }
+  .chart-log-row {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+    padding: 7px 0; border-bottom: 1px solid var(--rule); font-size: 0.8125rem;
+  }
+  .chart-log-row:last-child { border-bottom: none; }
+
+  /* Post-Workout Minimalist Report Card */
+  .report-hero {
+    padding: 16px; border-radius: 16px; border: 1px solid var(--rule-strong);
+    background: var(--surface-card); margin-bottom: 14px;
+  }
+  .rep-kicker { font-size: 0.75rem; color: var(--accent-text); font-weight: 700; letter-spacing: 0.04em; }
+  .rep-title { font-family: var(--font-display); font-size: 1.35rem; font-weight: 700; margin: 4px 0 2px; color: var(--ink); }
+  .rep-date { font-size: 0.75rem; color: var(--ink-3); margin-bottom: 14px; }
+  .rep-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .rep-kpi { padding: 10px 8px; border-radius: 12px; background: var(--surface-muted); border: 1px solid var(--rule); text-align: center; }
+  .rep-kpi span { display: block; font-size: 0.6875rem; color: var(--ink-3); }
+  .rep-kpi strong { display: block; font-family: var(--font-display); font-size: 1.15rem; margin-top: 2px; color: var(--ink); }
+  .rep-kpi em { display: block; font-style: normal; font-size: 0.6875rem; margin-top: 2px; color: var(--ok); font-weight: 600; }
+  .rep-kpi em.down { color: var(--ink-3); }
+  .rep-pr-box {
+    margin-top: 12px; padding: 10px 12px; border-radius: 12px;
+    background: var(--accent-soft); border: 1px solid var(--accent);
+  }
+  .rep-pr-head { font-size: 0.75rem; font-weight: 700; color: var(--accent-text); margin-bottom: 4px; }
+  .rep-pr-item { font-size: 0.8125rem; color: var(--ink); line-height: 1.5; }
+  .rep-acts { display: flex; flex-direction: column; gap: 8px; }
+  .rep-btn-row { display: flex; gap: 8px; }
+  .rep-btn-row > button { flex: 1; }
+  .h-acts { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+  .h-rep-btn {
+    padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 600;
+    color: var(--accent-text); background: var(--accent-soft); border: 1px solid var(--rule);
+  }
+
   /* Wrapped, Dock-Aware Toast */
   .toast {
     position: fixed; bottom: calc(82px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%) translateY(8px);
@@ -768,6 +899,10 @@
         <span class="top-frac num" id="topFrac">0 / 14 组</span>
       </div>
       <div class="prog-track"><div class="prog-fill" id="topFill"></div></div>
+      <div class="session-bar num" id="sessionBar" hidden>
+        <div class="sess-metrics" id="sessionMetrics"></div>
+        <span class="pr-badge" id="sessionPrBadge" hidden></span>
+      </div>
     </header>
 
     <div class="storage-note" id="storageNote">当前浏览器处于无痕受限模式，训练记录暂无法持久化，请练完及时导出备份。</div>
@@ -871,6 +1006,26 @@
 </div>
   </dialog>
 
+  <dialog id="swapDialog" class="app-dlg">
+    <div class="dlg-h"><span id="swapDialogTitle">替换或跳过</span><button id="closeSwapDialog" type="button" aria-label="关闭"></button></div>
+    <div class="dlg-b" id="swapDialogBody"></div>
+  </dialog>
+
+  <dialog id="addExDialog" class="app-dlg">
+    <div class="dlg-h"><span>今日临时加练动作</span><button id="closeAddExDialog" type="button" aria-label="关闭"></button></div>
+    <div class="dlg-b" id="addExDialogBody"></div>
+  </dialog>
+
+  <dialog id="exChartDialog" class="app-dlg">
+    <div class="dlg-h"><span id="exChartTitle">力量成长曲线</span><button id="closeExChartDialog" type="button" aria-label="关闭"></button></div>
+    <div class="dlg-b" id="exChartBody"></div>
+  </dialog>
+
+  <dialog id="reportDialog" class="app-dlg">
+    <div class="dlg-h"><span>较劲 · 训练战报</span><button id="closeReportDialog" type="button" aria-label="关闭"></button></div>
+    <div class="dlg-b" id="reportDialogBody"></div>
+  </dialog>
+
   <div class="toast" id="toast"></div>
   <audio id="sfxPlayer" playsinline preload="auto" x-webkit-airplay="deny" aria-hidden="true"></audio>
   <label id="hapticSwitchLbl" for="hapticSwitch" class="haptic-proxy" aria-hidden="true"><input id="hapticSwitch" type="checkbox" switch tabindex="-1" aria-hidden="true" /></label>
@@ -878,7 +1033,7 @@
 <script>
 const EX_IMAGES = {"c1_e1": "./assets/c1_e1.webp", "c1_e2": "./assets/c1_e2.webp", "c1_e3": "./assets/c1_e3.webp", "c1_e4": "./assets/c1_e4.webp", "c2_e1": "./assets/c2_e1.webp", "c2_e2": "./assets/c2_e2.webp", "c2_e3": "./assets/c2_e3.webp", "c3_e1": "./assets/c3_e1.webp", "c3_e2_row": "./assets/c3_e2_row.webp", "c3_e3": "./assets/c3_e3.webp", "c3_e4a": "./assets/c3_e4a.webp", "c3_e4b": "./assets/c3_e4b.webp", "c4_e1": "./assets/c4_e1.webp", "c4_e2": "./assets/c4_e2.webp", "c4_e3_thrust": "./assets/c4_e3_thrust.webp", "c4_e4": "./assets/c4_e4.webp", "c5_e1": "./assets/c5_e1.webp", "c5_e2": "./assets/c5_e2.webp", "c5_e3": "./assets/c5_e3.webp", "s_biceps": "./assets/s_biceps.jpg", "s_calf": "./assets/s_calf.jpg", "s_chest": "./assets/s_chest.jpg", "s_glute": "./assets/s_glute.jpg", "s_hamstring": "./assets/s_hamstring.jpg", "s_hipflexor": "./assets/s_hipflexor.jpg", "s_lat": "./assets/s_lat.jpg", "s_quad": "./assets/s_quad.jpg", "s_rear_delt": "./assets/s_rear_delt.jpg", "w_arm_chest": "./assets/w_arm_chest.webp", "w_arm_circles": "./assets/w_arm_circles.webp", "w_bw_pullup": "./assets/w_bw_pullup.webp", "w_empty_rdl": "./assets/w_empty_rdl.webp", "w_ext_rot": "./assets/w_ext_rot.webp", "w_heel_squat_bw": "./assets/w_heel_squat_bw.webp", "w_high_knees": "./assets/w_high_knees.webp", "w_knee_bridge": "./assets/w_knee_bridge.webp", "w_leg_swing": "./assets/w_leg_swing.webp", "w_scap": "./assets/w_scap.webp", "w_shoulder_roll": "./assets/w_shoulder_roll.webp", "w_squat_swing": "./assets/w_squat_swing.webp", "w_wrist": "./assets/w_wrist.webp"};
 const EX_STATIC_IMAGES = {"c1_e1": "./assets/c1_e1.jpg", "c1_e2": "./assets/c1_e2.jpg", "c1_e3": "./assets/c1_e3.jpg", "c1_e4": "./assets/c1_e4.jpg", "c2_e1": "./assets/c2_e1.jpg", "c2_e2": "./assets/c2_e2.jpg", "c2_e3": "./assets/c2_e3.jpg", "c3_e1": "./assets/c3_e1.jpg", "c3_e2_row": "./assets/c3_e2_row.jpg", "c3_e3": "./assets/c3_e3.jpg", "c3_e4a": "./assets/c3_e4a.jpg", "c3_e4b": "./assets/c3_e4b.jpg", "c4_e1": "./assets/c4_e1.jpg", "c4_e2": "./assets/c4_e2.jpg", "c4_e3_thrust": "./assets/c4_e3_thrust.jpg", "c4_e4": "./assets/c4_e4.jpg", "c5_e1": "./assets/c5_e1.jpg", "c5_e2": "./assets/c5_e2.jpg", "c5_e3": "./assets/c5_e3.jpg", "w_arm_chest": "./assets/w_arm_chest.jpg", "w_arm_circles": "./assets/w_arm_circles.jpg", "w_bw_pullup": "./assets/w_bw_pullup.jpg", "w_empty_rdl": "./assets/w_empty_rdl.jpg", "w_ext_rot": "./assets/w_ext_rot.jpg", "w_heel_squat_bw": "./assets/w_heel_squat_bw.jpg", "w_high_knees": "./assets/w_high_knees.jpg", "w_knee_bridge": "./assets/w_knee_bridge.jpg", "w_leg_swing": "./assets/w_leg_swing.jpg", "w_scap": "./assets/w_scap.jpg", "w_shoulder_roll": "./assets/w_shoulder_roll.jpg", "w_squat_swing": "./assets/w_squat_swing.jpg", "w_wrist": "./assets/w_wrist.jpg"};
-const CARDS = [{"id": "card1", "numCn": "上肢A", "shortTab": "推拉", "shortTitle": "胸背肩臂", "subtitle": "室内平凳与 30° 上斜，约 42 分钟", "warmupTitle": "练前热身（约三分钟动态唤醒）", "cooldownTitle": "练后拉伸（一点五分钟松解收功）", "warmup": [{"text": "双臂绕环十五圈", "timerSec": 30, "timerKind": "action", "img": "w_arm_circles"}, {"text": "站姿开合扩胸十五次", "timerSec": 30, "timerKind": "action", "img": "w_arm_chest"}, {"text": "平板卧推 6.5kg × 8次（50%）", "timerSec": 45, "timerKind": "rest", "img": "c1_e1", "dynWarm": {"exId": "c1_e1", "type": "db", "pct": 0.5, "reps": 8, "label": "平板卧推"}}, {"text": "平板卧推 10kg × 4次（75%）", "timerSec": 60, "timerKind": "rest", "img": "c1_e1", "dynWarm": {"exId": "c1_e1", "type": "db", "pct": 0.75, "reps": 4, "label": "平板卧推"}}], "exercises": [{"id": "c1_e1", "num": "1", "name": "哑铃平板卧推", "spec": "平凳单只，四组 8–14 次", "doCue": "大臂呈四十五度，挺胸垂直推至胸上方", "avoidCue": "切忌双肘外展成九十度一字", "tip": "四组稳满 14 次升档（避开 13.5 至 16kg 断层）；达到 20kg 满次后改为下放慢数三秒；主项组休两分钟保机械张力。", "sets": 4, "repMin": 8, "repMax": 14, "restSec": 120, "defaultWeight": "13.5 kg", "weights": ["8 kg", "9 kg", "10 kg", "11.5 kg", "13.5 kg", "16 kg", "18 kg", "20 kg", "20kg(慢放3秒)"]}, {"id": "c1_e2", "num": "2", "name": "上斜俯卧哑铃划船", "spec": "三十度凳单只，四组 10–15 次", "doCue": "胸口贴紧凳背，手肘向髋部后拉", "avoidCue": "切忌耸肩借力或抬胸离凳", "tip": "按二十个引体底子自 13.5kg 起步（轻松可直上 16kg）；主项组休两分钟保后两组质量；四组满 15 次升档，达 20kg 后改下放慢数三秒。", "sets": 4, "repMin": 10, "repMax": 15, "restSec": 120, "defaultWeight": "13.5 kg", "weights": ["9 kg", "10 kg", "11.5 kg", "13.5 kg", "16 kg", "18 kg", "20 kg", "20kg(慢放3秒)"]}, {"id": "c1_e3", "num": "3", "name": "哑铃侧平举", "spec": "站姿单只，三组 12–20 次", "doCue": "微屈手肘，朝斜前方二十至三十度平举至肩高", "avoidCue": "切忌甩腰摆荡或抬高过肩", "tip": "与上肢B 构成每周六组肩中束刺激；组休七十五秒跨过 60 秒代谢阈值，三组稳满 20 次不借力再升档。", "sets": 3, "repMin": 12, "repMax": 20, "restSec": 75, "defaultWeight": "5.5 kg", "weights": ["2.5 kg", "3.5 kg", "5.5 kg", "6.5 kg", "8 kg", "9 kg", "10 kg"]}, {"id": "c1_e4", "num": "4", "name": "双手过顶臂屈伸", "spec": "坐姿合托一只，三组 10–15 次", "doCue": "大臂夹紧耳侧不动，仅小臂屈伸", "avoidCue": "切忌双肘外翻或塌腰挺腹", "tip": "三组满 15 次升档（上限 20kg）；组休七十五秒以保持机械张力。", "sets": 3, "repMin": 10, "repMax": 15, "restSec": 75, "defaultWeight": "11.5 kg", "weights": ["6.5 kg", "8 kg", "9 kg", "10 kg", "11.5 kg", "13.5 kg", "16 kg", "18 kg", "20 kg"]}], "cooldown": [{"text": "单手扶门框转身拉胸（各三十秒）", "timerSec": 60, "timerKind": "action", "splitHalf": true, "img": "s_chest"}, {"text": "抓柱后坐伸展背阔肌（三十秒）", "timerSec": 30, "timerKind": "action", "img": "s_lat"}]}, {"id": "card2", "numCn": "下肢A", "shortTab": "后链", "shortTitle": "臀腿核心", "subtitle": "室内 10kg 杠铃杆、平凳与垫，约 44 分钟", "warmupTitle": "练前热身（约五分钟动态与装片过渡）", "cooldownTitle": "练后拉伸（两分钟松解收功）", "warmup": [{"text": "徒手深蹲十二次", "timerSec": 30, "timerKind": "action", "img": "w_squat_swing"}, {"text": "扶墙前后摆腿各十次", "timerSec": 40, "timerKind": "action", "splitHalf": true, "img": "w_leg_swing"}, {"text": "空杆 10kg 罗马尼亚硬拉八次", "timerSec": 30, "timerKind": "rest", "img": "w_empty_rdl"}, {"text": "20kg（每边 5）硬拉 × 6次（50%）", "timerSec": 45, "timerKind": "rest", "img": "c2_e1", "dynWarm": {"exId": "c2_e1", "type": "bb", "pct": 0.5, "reps": 6, "label": "硬拉", "minKg": 15}}, {"text": "30kg（每边 10）过渡硬拉 × 4次（75%）", "timerSec": 90, "timerKind": "rest", "img": "c2_e1", "dynWarm": {"exId": "c2_e1", "type": "bb", "pct": 0.75, "reps": 4, "label": "过渡硬拉", "minKg": 15}}], "exercises": [{"id": "c2_e1", "num": "1", "name": "杠铃罗马尼亚硬拉", "spec": "十公斤空杆，四组 8–12 次", "doCue": "微屈膝锁直背，髋部后推贴腿下放", "avoidCue": "严禁弓起下背或勉强触地", "tip": "无深蹲架起杠要点：第一下屈膝直背像传统硬拉提起后再进入 RDL；允许配握力助力带防前臂先竭；组休两分半保后链大负荷质量；四组满 12 次每边加 2.5kg（全片上限 90kg）。", "sets": 4, "repMin": 8, "repMax": 12, "restSec": 150, "defaultWeight": "40kg (每边15)", "weights": ["20kg (每边5)", "25kg (每边7.5)", "30kg (每边10)", "35kg (每边10+2.5)", "40kg (每边15)", "45kg (每边15+2.5)", "50kg (每边15+5)", "55kg (每边15+7.5)", "60kg (每边15+10)", "65kg (每边15+10+2.5)", "70kg (每边15+10+5)", "75kg (每边15+10+7.5)", "80kg (每边15+10+7.5+2.5)", "85kg (每边15+10+7.5+5)", "90kg (每边15+10+7.5+5+2.5)"]}, {"id": "c2_e2", "num": "2", "name": "保加利亚分腿蹲", "spec": "后脚搭凳单只，四组 8–14 次每腿", "doCue": "八成重心压前腿，前膝顺脚尖方向下蹲", "avoidCue": "切忌前膝向内扣或靠后腿硬蹬", "tip": "先做弱侧腿；两腿切换务必喘息 45–60 秒防止后腿心率崩盘，左右均完成算一组休两分钟；四组满 14 次升档。", "sets": 4, "repMin": 8, "repMax": 14, "restSec": 120, "defaultWeight": "6.5 kg", "weights": ["徒手", "2.5 kg", "3.5 kg", "5.5 kg", "6.5 kg", "8 kg", "9 kg", "10 kg", "11.5 kg", "13.5 kg", "16 kg", "18 kg", "20 kg"]}, {"id": "c2_e3", "num": "3", "name": "死虫式抗伸展核心", "spec": "垫上自重起，三组 10–14 次每侧", "doCue": "呼气沉肋骨压死下背，对侧手脚缓展悬空", "avoidCue": "切忌伸腿时下腰拱起离垫", "tip": "左右各展一次计为一下；三组稳满 14 次后可手握 2.5 / 3.5 / 5.5kg 哑铃进阶。", "sets": 3, "repMin": 10, "repMax": 14, "restSec": 75, "defaultWeight": "自重-慢控", "weights": ["自重-屈膝", "自重-慢控", "手握 2.5 kg", "手握 3.5 kg", "手握 5.5 kg"]}], "cooldown": [{"text": "单脚搭凳前倾伸展腿后侧（各三十秒）", "timerSec": 60, "timerKind": "action", "splitHalf": true, "img": "s_hamstring"}, {"text": "跪姿弓步伸展髂腰肌与大腿前侧（各三十秒）", "timerSec": 60, "timerKind": "action", "splitHalf": true, "img": "s_hipflexor"}]}, {"id": "card3", "numCn": "上肢B", "shortTab": "厚背", "shortTitle": "上斜划船", "subtitle": "室内纯哑铃与 30°/80° 凳，约 48 分钟", "warmupTitle": "练前热身（约三分钟动态唤醒）", "cooldownTitle": "练后拉伸（两分钟松解收功）", "warmup": [{"text": "双肩前后绕环十五圈", "timerSec": 30, "timerKind": "action", "img": "w_shoulder_roll"}, {"text": "贴肘肩外旋十五次", "timerSec": 30, "timerKind": "action", "img": "w_ext_rot"}, {"text": "上斜卧推 5.5kg × 8次（48%）", "timerSec": 45, "timerKind": "rest", "img": "c3_e1", "dynWarm": {"exId": "c3_e1", "type": "db", "pct": 0.5, "reps": 8, "label": "上斜卧推"}}, {"text": "上斜卧推 9kg × 4次（78%）", "timerSec": 60, "timerKind": "rest", "img": "c3_e1", "dynWarm": {"exId": "c3_e1", "type": "db", "pct": 0.75, "reps": 4, "label": "上斜卧推"}}], "exercises": [{"id": "c3_e1", "num": "1", "name": "三十度上斜哑铃卧推", "spec": "三十度凳单只，四组 8–14 次", "doCue": "大臂四十五度，下放慢数三秒至上胸", "avoidCue": "切忌惯性砸胸反弹或凳背过陡", "tip": "凳背角度保持在三十度左右以主攻上胸；主项组休两分钟保质量；四组稳满 14 次升档。", "sets": 4, "repMin": 8, "repMax": 14, "restSec": 120, "defaultWeight": "11.5 kg", "weights": ["6.5 kg", "8 kg", "9 kg", "10 kg", "11.5 kg", "13.5 kg", "16 kg", "18 kg", "20 kg"]}, {"id": "c3_e2_row", "num": "2", "name": "单臂扶凳哑铃划船", "spec": "单膝单手扶平凳，三组 10–15 次每侧", "doCue": "背部锁平不塌腰，手肘贴体侧拉向髋部口袋", "avoidCue": "切忌耸肩甩腰或转体借力", "tip": "单手扶凳彻底解放下背（避免与下肢A硬拉叠加疲劳且免装杠铃）；先做弱侧，两臂切换喘息 30–45 秒，左右均完休九十秒；满 15 次升档，达 20kg 后改下放慢数三秒。", "sets": 3, "repMin": 10, "repMax": 15, "restSec": 90, "defaultWeight": "13.5 kg", "weights": ["9 kg", "10 kg", "11.5 kg", "13.5 kg", "16 kg", "18 kg", "20 kg", "20kg(慢放3秒)"]}, {"id": "c3_e3", "num": "3", "name": "坐姿哑铃推举", "spec": "八十度靠背单只，三组 8–14 次", "doCue": "手肘微向前收三十度，垂直稳推过头顶", "avoidCue": "切忌双肘硬掰至耳后平面", "tip": "复合推举组休两分钟保肩前中束与三头输出；三组满 14 次升档（上限约 16–18kg）。", "sets": 3, "repMin": 8, "repMax": 14, "restSec": 120, "defaultWeight": "8 kg", "weights": ["5.5 kg", "6.5 kg", "8 kg", "9 kg", "10 kg", "11.5 kg", "13.5 kg", "16 kg", "18 kg"]}, {"id": "c3_e4a", "num": "4A", "name": "俯卧哑铃反向飞鸟", "spec": "三十度凳超级组，三轮 12–20 次接 4B", "doCue": "微屈手肘向两侧大弧度展开护肩", "avoidCue": "宁可轻重也绝不耸肩甩背", "tip": "与 4B 弯举成对展开联动：完成 4A 从容调好哑铃（35 秒）立接 4B，4B 完休九十秒；3.5 至 5.5kg 跨度大，务必稳满 20 次不耸肩再跳档。", "sets": 3, "repMin": 12, "repMax": 20, "restSec": 35, "supersetPair": "c3_e4b", "supersetRole": "A", "defaultWeight": "3.5 kg", "weights": ["2.5 kg", "3.5 kg", "5.5 kg", "6.5 kg", "8 kg"]}, {"id": "c3_e4b", "num": "4B", "name": "站姿哑铃弯举", "spec": "站姿单只超级组，三轮 10–14 次", "doCue": "大臂贴死体侧，顶峰停顿后慢放两秒", "avoidCue": "切忌前后借力晃腰", "tip": "与 4A 交替完成一轮休九十秒，满 14 次升档；三轮完自动转入第 5 项哑铃侧平举。", "sets": 3, "repMin": 10, "repMax": 14, "restSec": 90, "supersetPair": "c3_e4a", "supersetRole": "B", "defaultWeight": "9 kg", "weights": ["6.5 kg", "8 kg", "9 kg", "10 kg", "11.5 kg", "13.5 kg", "16 kg"]}, {"id": "c3_e5", "num": "5", "name": "哑铃侧平举", "img": "c1_e3", "spec": "站姿单只，三组 12–20 次（每周二练肩中束）", "doCue": "微屈手肘，朝斜前方二十至三十度平举至肩高", "avoidCue": "切忌甩腰摆荡或抬高过肩", "tip": "与上肢A 构成每周六组高回报肩中束刺激（两倍频次）；组休七十五秒，三组稳满 20 次不借力再升档。", "sets": 3, "repMin": 12, "repMax": 20, "restSec": 75, "defaultWeight": "5.5 kg", "weights": ["2.5 kg", "3.5 kg", "5.5 kg", "6.5 kg", "8 kg", "9 kg", "10 kg"]}], "cooldown": [{"text": "单臂抱拉肩后侧三角肌（各三十秒）", "timerSec": 60, "timerKind": "action", "splitHalf": true, "img": "s_rear_delt"}, {"text": "扶墙旋身伸展肱二头肌（各三十秒）", "timerSec": 60, "timerKind": "action", "splitHalf": true, "img": "s_biceps"}]}, {"id": "card4", "numCn": "下肢B", "shortTab": "前链", "shortTitle": "深蹲臀推", "subtitle": "室内踩 2.5kg 片、平凳与垫，约 45 分钟", "warmupTitle": "练前热身（约四分钟含 50% / 75% 递进）", "cooldownTitle": "练后拉伸（两分钟松解收功）", "warmup": [{"text": "仰卧双腿臀桥十五次", "timerSec": 40, "timerKind": "action", "img": "w_knee_bridge"}, {"text": "原地高抬腿二十秒", "timerSec": 20, "timerKind": "action", "img": "w_high_knees"}, {"text": "徒手脚跟踩片深蹲十次", "timerSec": 30, "timerKind": "rest", "img": "w_heel_squat_bw"}, {"text": "踩片深蹲 5.5kg × 6次（48%）", "timerSec": 45, "timerKind": "rest", "img": "c4_e1", "dynWarm": {"exId": "c4_e1", "type": "db", "pct": 0.5, "reps": 6, "label": "踩片深蹲"}}, {"text": "踩片深蹲 9kg × 4次（78%）", "timerSec": 60, "timerKind": "rest", "img": "c4_e1", "dynWarm": {"exId": "c4_e1", "type": "db", "pct": 0.75, "reps": 4, "label": "踩片深蹲"}}], "exercises": [{"id": "c4_e1", "num": "1", "name": "脚跟垫高哑铃深蹲", "spec": "两脚各踩 2.5kg 片，每手单只四组 10–15 次", "doCue": "躯干尽量保持垂直，双膝顺脚尖深蹲到底", "avoidCue": "切忌双膝内扣或低头前栽", "tip": "左右脚跟各踩一片 2.5kg 杠铃片更稳；组休两分钟保深蹲深度（上到 16–20kg 喘不过气可点 +15秒）；满 15 次升档，20kg 到顶后改三秒慢放。", "sets": 4, "repMin": 10, "repMax": 15, "restSec": 120, "defaultWeight": "11.5 kg", "weights": ["6.5 kg", "8 kg", "9 kg", "10 kg", "11.5 kg", "13.5 kg", "16 kg", "18 kg", "20 kg", "20kg(慢放3秒)"]}, {"id": "c4_e2", "num": "2", "name": "支撑式单腿硬拉", "spec": "后脚点地每手单只，三组 10–14 次每腿", "doCue": "八成半重心在前腿，髋部后推贴前腿下放", "avoidCue": "严禁弓下背或重心后移", "tip": "后脚尖仅作轻点平衡；可用助力带防握力不足；两腿切换务必喘息 45–60 秒防后腿心率崩盘，左右均完休两分钟。", "sets": 3, "repMin": 10, "repMax": 14, "restSec": 120, "defaultWeight": "10 kg", "weights": ["5.5 kg", "6.5 kg", "8 kg", "9 kg", "10 kg", "11.5 kg", "13.5 kg", "16 kg", "18 kg", "20 kg"]}, {"id": "c4_e3_thrust", "num": "3", "name": "平凳双腿哑铃臀推", "spec": "上背靠平凳双腿发力，三组 10–15 次", "doCue": "微收下巴盯前方，臀部顶至肩髋膝成直线停一秒", "avoidCue": "切忌顶过头反弓下腰或头向后仰", "tip": "垫毛巾防哑铃硌髋；双腿臀推比单腿更稳省时且负荷上限高，单只满 20kg 后可髋前并放两只哑铃（23–40kg）；组休九十秒，满 15 次升档。", "sets": 3, "repMin": 10, "repMax": 15, "restSec": 90, "defaultWeight": "13.5 kg", "weights": ["10 kg", "11.5 kg", "13.5 kg", "16 kg", "18 kg", "20 kg", "双只 23 kg", "双只 27 kg", "双只 32 kg", "双只 36 kg", "双只 40 kg", "40kg(顶峰停2秒)"]}, {"id": "c4_e4", "num": "4", "name": "侧平板支撑抗侧屈", "spec": "垫上静力，三组 30–45 秒每侧", "doCue": "前臂撑肘于肩正下，全身绷成刚性直线", "avoidCue": "切忌塌髋下坠或肩部前扣", "tip": "点击下方 30 / 45 / 60 秒按钮直接计时；两侧各撑完算一组休七十五秒；稳满四十五秒后改抬上腿或髋侧加轻哑铃。", "sets": 3, "repMin": 30, "repMax": 45, "restSec": 75, "isHoldCore": true, "holdPresets": [30, 45, 60], "defaultWeight": "自重-双脚叠", "weights": ["自重-屈膝", "自重-双脚叠", "自重-抬上腿", "髋放 3.5 kg", "髋放 5.5 kg", "髋放 8 kg"]}], "cooldown": [{"text": "坐姿二郎腿前倾拉臀大肌（各三十秒）", "timerSec": 60, "timerKind": "action", "splitHalf": true, "img": "s_glute"}, {"text": "站姿抓脚背伸展大腿前侧（各三十秒）", "timerSec": 60, "timerKind": "action", "splitHalf": true, "img": "s_quad"}]}, {"id": "card5", "numCn": "引体", "shortTab": "爬楼", "shortTitle": "单杠爬楼", "subtitle": "独立单杠区与居民楼道，约 58–60 分钟", "warmupTitle": "练前热身（约三分钟动态唤醒）", "cooldownTitle": "练后拉伸（一点五分钟松解收功）", "warmup": [{"text": "双肩前后绕环十五圈", "timerSec": 30, "timerKind": "action", "img": "w_shoulder_roll"}, {"text": "十指交扣手腕绕环十五圈", "timerSec": 30, "timerKind": "action", "img": "w_wrist"}, {"text": "直臂沉肩肩胛引体八次", "timerSec": 30, "timerKind": "rest", "img": "w_scap"}, {"text": "不负重自重引体五次（休六十秒背包）", "timerSec": 60, "timerKind": "rest", "img": "w_bw_pullup"}], "exercises": [{"id": "c5_e1", "num": "1", "name": "负重引体向上", "spec": "书包或腰带负重，四组 6–10 次", "doCue": "沉肩挺胸拉过下巴，下放慢控两秒", "avoidCue": "切忌甩腿借力或缩颈耸肩", "tip": "按二十个自重底子自加 10kg 起步；超过加 12.5kg 建议改用负重腰带以免勒肩；6–10 次大负重组休两分半保力量不掉档；末组自动休三分钟恢复握力再做悬垂举腿。", "sets": 4, "repMin": 6, "repMax": 10, "restSec": 150, "lastSetRestSec": 180, "defaultWeight": "+10 kg", "weights": ["自重", "+2.5 kg", "+5 kg", "+7.5 kg", "+10 kg", "+12.5 kg (10+2.5)", "+15 kg", "+17.5 kg (15+2.5)", "+20 kg (15+5)", "+22.5 kg (15+7.5)", "+25 kg (15+10)"]}, {"id": "c5_e2", "num": "2", "name": "单杠悬垂举腿", "spec": "引体后休三分钟，三组 10–15 次", "doCue": "吐气卷起骨盆抬膝向胸，稳住上身", "avoidCue": "切忌前后荡秋千借惯性", "tip": "配握力助力带更稳；组休九十秒保骨盆卷曲质量；屈膝稳满 15 次进阶半直腿或直腿。", "sets": 3, "repMin": 10, "repMax": 15, "restSec": 90, "defaultWeight": "自重-屈膝", "weights": ["自重-屈膝", "自重-半直腿", "自重-直腿"]}, {"id": "c5_e3", "num": "3", "name": "居民楼匀速爬楼", "spec": "手表盯心率 120–135，全程三十五分钟", "doCue": "全脚掌踩实台阶匀速上楼，到顶坐电梯下", "avoidCue": "严禁徒步走楼梯下楼伤膝", "tip": "先点下方 30 / 35 / 40 分计时按钮开爬（会自动同步下方时长），爬完再落勾确认；前四周稳控心率，第五周起末十分钟可穿插快爬；结束后可在台阶顺手补三组单腿提踵。", "sets": 1, "repMin": 35, "repMax": 40, "restSec": 2100, "isDurationCardio": true, "cardioPresets": [1800, 2100, 2400], "defaultWeight": "标准 120-135", "weights": ["轻松 115-125", "标准 120-135", "末10分快爬", "间歇变速爬"]}], "cooldown": [{"text": "扶墙弓步推墙拉小腿（各三十秒）", "timerSec": 60, "timerKind": "action", "splitHalf": true, "img": "s_calf"}, {"text": "抓柱后坐伸展背阔肌（三十秒）", "timerSec": 30, "timerKind": "action", "img": "s_lat"}]}];
+const CARDS = [{"id": "card1", "numCn": "上肢A", "shortTab": "推拉", "shortTitle": "胸背肩臂", "subtitle": "室内平凳与 30° 上斜，约 42 分钟", "warmupTitle": "练前热身（约三分钟动态唤醒）", "cooldownTitle": "练后拉伸（一点五分钟松解收功）", "warmup": [{"text": "双臂绕环十五圈", "timerSec": 30, "timerKind": "action", "img": "w_arm_circles"}, {"text": "站姿开合扩胸十五次", "timerSec": 30, "timerKind": "action", "img": "w_arm_chest"}, {"text": "平板卧推 6.5kg × 8次（50%）", "timerSec": 45, "timerKind": "rest", "img": "c1_e1", "dynWarm": {"exId": "c1_e1", "type": "db", "pct": 0.5, "reps": 8, "label": "平板卧推"}}, {"text": "平板卧推 10kg × 4次（75%）", "timerSec": 60, "timerKind": "rest", "img": "c1_e1", "dynWarm": {"exId": "c1_e1", "type": "db", "pct": 0.75, "reps": 4, "label": "平板卧推"}}], "exercises": [{"id": "c1_e1", "num": "1", "name": "哑铃平板卧推", "spec": "平凳单只，四组 8–14 次", "doCue": "大臂呈四十五度，挺胸垂直推至胸上方", "avoidCue": "切忌双肘外展成九十度一字", "tip": "四组稳满 14 次升档（避开 13.5 至 16kg 断层）；达到 20kg 满次后改为下放慢数三秒；主项组休两分钟保机械张力。", "sets": 4, "repMin": 8, "repMax": 14, "restSec": 120, "loadMult": 2, "cat": "上肢推", "alts": ["c3_e1"], "muscles": {"direct": ["胸"], "indirect": ["手臂"]}, "defaultWeight": "13.5 kg", "weights": ["8 kg", "9 kg", "10 kg", "11.5 kg", "13.5 kg", "16 kg", "18 kg", "20 kg", "20kg(慢放3秒)"]}, {"id": "c1_e2", "num": "2", "name": "上斜俯卧哑铃划船", "spec": "三十度凳单只，四组 10–15 次", "doCue": "胸口贴紧凳背，手肘向髋部后拉", "avoidCue": "切忌耸肩借力或抬胸离凳", "tip": "按二十个引体底子自 13.5kg 起步（轻松可直上 16kg）；主项组休两分钟保后两组质量；四组满 15 次升档，达 20kg 后改下放慢数三秒。", "sets": 4, "repMin": 10, "repMax": 15, "restSec": 120, "loadMult": 2, "cat": "上肢拉", "alts": ["c3_e2_row"], "muscles": {"direct": ["背"], "indirect": ["手臂"]}, "defaultWeight": "13.5 kg", "weights": ["9 kg", "10 kg", "11.5 kg", "13.5 kg", "16 kg", "18 kg", "20 kg", "20kg(慢放3秒)"]}, {"id": "c1_e3", "num": "3", "name": "哑铃侧平举", "spec": "站姿单只，三组 12–20 次", "doCue": "微屈手肘，朝斜前方二十至三十度平举至肩高", "avoidCue": "切忌甩腰摆荡或抬高过肩", "tip": "与上肢B 构成每周六组肩中束刺激；组休七十五秒跨过 60 秒代谢阈值，三组稳满 20 次不借力再升档。", "sets": 3, "repMin": 12, "repMax": 20, "restSec": 75, "loadMult": 2, "cat": "肩与臂", "alts": ["c3_e4a"], "muscles": {"direct": ["肩中束"], "indirect": []}, "defaultWeight": "5.5 kg", "weights": ["2.5 kg", "3.5 kg", "5.5 kg", "6.5 kg", "8 kg", "9 kg", "10 kg"]}, {"id": "c1_e4", "num": "4", "name": "双手过顶臂屈伸", "spec": "坐姿合托一只，三组 10–15 次", "doCue": "大臂夹紧耳侧不动，仅小臂屈伸", "avoidCue": "切忌双肘外翻或塌腰挺腹", "tip": "三组满 15 次升档（上限 20kg）；组休七十五秒以保持机械张力。", "sets": 3, "repMin": 10, "repMax": 15, "restSec": 75, "loadMult": 1, "cat": "肩与臂", "alts": ["c3_e4b"], "muscles": {"direct": ["手臂"], "indirect": []}, "defaultWeight": "11.5 kg", "weights": ["6.5 kg", "8 kg", "9 kg", "10 kg", "11.5 kg", "13.5 kg", "16 kg", "18 kg", "20 kg"]}], "cooldown": [{"text": "单手扶门框转身拉胸（各三十秒）", "timerSec": 60, "timerKind": "action", "splitHalf": true, "img": "s_chest"}, {"text": "抓柱后坐伸展背阔肌（三十秒）", "timerSec": 30, "timerKind": "action", "img": "s_lat"}]}, {"id": "card2", "numCn": "下肢A", "shortTab": "后链", "shortTitle": "臀腿核心", "subtitle": "室内 10kg 杠铃杆、平凳与垫，约 44 分钟", "warmupTitle": "练前热身（约五分钟动态与装片过渡）", "cooldownTitle": "练后拉伸（两分钟松解收功）", "warmup": [{"text": "徒手深蹲十二次", "timerSec": 30, "timerKind": "action", "img": "w_squat_swing"}, {"text": "扶墙前后摆腿各十次", "timerSec": 40, "timerKind": "action", "splitHalf": true, "img": "w_leg_swing"}, {"text": "空杆 10kg 罗马尼亚硬拉八次", "timerSec": 30, "timerKind": "rest", "img": "w_empty_rdl"}, {"text": "20kg（每边 5）硬拉 × 6次（50%）", "timerSec": 45, "timerKind": "rest", "img": "c2_e1", "dynWarm": {"exId": "c2_e1", "type": "bb", "pct": 0.5, "reps": 6, "label": "硬拉", "minKg": 15}}, {"text": "30kg（每边 10）过渡硬拉 × 4次（75%）", "timerSec": 90, "timerKind": "rest", "img": "c2_e1", "dynWarm": {"exId": "c2_e1", "type": "bb", "pct": 0.75, "reps": 4, "label": "过渡硬拉", "minKg": 15}}], "exercises": [{"id": "c2_e1", "num": "1", "name": "杠铃罗马尼亚硬拉", "spec": "十公斤空杆，四组 8–12 次", "doCue": "微屈膝锁直背，髋部后推贴腿下放", "avoidCue": "严禁弓起下背或勉强触地", "tip": "无深蹲架起杠要点：第一下屈膝直背像传统硬拉提起后再进入 RDL；允许配握力助力带防前臂先竭；组休两分半保后链大负荷质量；四组满 12 次每边加 2.5kg（全片上限 90kg）。", "sets": 4, "repMin": 8, "repMax": 12, "restSec": 150, "loadMult": 1, "cat": "下肢与核心", "alts": ["c4_e2", "c4_e3_thrust"], "muscles": {"direct": ["臀腿后链"], "indirect": []}, "defaultWeight": "40kg (每边15)", "weights": ["20kg (每边5)", "25kg (每边7.5)", "30kg (每边10)", "35kg (每边10+2.5)", "40kg (每边15)", "45kg (每边15+2.5)", "50kg (每边15+5)", "55kg (每边15+7.5)", "60kg (每边15+10)", "65kg (每边15+10+2.5)", "70kg (每边15+10+5)", "75kg (每边15+10+7.5)", "80kg (每边15+10+7.5+2.5)", "85kg (每边15+10+7.5+5)", "90kg (每边15+10+7.5+5+2.5)"]}, {"id": "c2_e2", "num": "2", "name": "保加利亚分腿蹲", "spec": "后脚搭凳单只，四组 8–14 次每腿", "doCue": "八成重心压前腿，前膝顺脚尖方向下蹲", "avoidCue": "切忌前膝向内扣或靠后腿硬蹬", "tip": "先做弱侧腿；两腿切换务必喘息 45–60 秒防止后腿心率崩盘，左右均完成算一组休两分钟；四组满 14 次升档。", "sets": 4, "repMin": 8, "repMax": 14, "restSec": 120, "loadMult": 2, "cat": "下肢与核心", "alts": ["c4_e1"], "muscles": {"direct": ["股四头"], "indirect": ["臀腿后链"]}, "defaultWeight": "6.5 kg", "weights": ["徒手", "2.5 kg", "3.5 kg", "5.5 kg", "6.5 kg", "8 kg", "9 kg", "10 kg", "11.5 kg", "13.5 kg", "16 kg", "18 kg", "20 kg"]}, {"id": "c2_e3", "num": "3", "name": "死虫式抗伸展核心", "spec": "垫上自重起，三组 10–14 次每侧", "doCue": "呼气沉肋骨压死下背，对侧手脚缓展悬空", "avoidCue": "切忌伸腿时下腰拱起离垫", "tip": "左右各展一次计为一下；三组稳满 14 次后可手握 2.5 / 3.5 / 5.5kg 哑铃进阶。", "sets": 3, "repMin": 10, "repMax": 14, "restSec": 75, "loadMult": 0, "cat": "下肢与核心", "alts": ["c4_e4"], "muscles": {"direct": ["核心"], "indirect": []}, "defaultWeight": "自重-慢控", "weights": ["自重-屈膝", "自重-慢控", "手握 2.5 kg", "手握 3.5 kg", "手握 5.5 kg"]}], "cooldown": [{"text": "单脚搭凳前倾伸展腿后侧（各三十秒）", "timerSec": 60, "timerKind": "action", "splitHalf": true, "img": "s_hamstring"}, {"text": "跪姿弓步伸展髂腰肌与大腿前侧（各三十秒）", "timerSec": 60, "timerKind": "action", "splitHalf": true, "img": "s_hipflexor"}]}, {"id": "card3", "numCn": "上肢B", "shortTab": "厚背", "shortTitle": "上斜划船", "subtitle": "室内纯哑铃与 30°/80° 凳，约 48 分钟", "warmupTitle": "练前热身（约三分钟动态唤醒）", "cooldownTitle": "练后拉伸（两分钟松解收功）", "warmup": [{"text": "双肩前后绕环十五圈", "timerSec": 30, "timerKind": "action", "img": "w_shoulder_roll"}, {"text": "贴肘肩外旋十五次", "timerSec": 30, "timerKind": "action", "img": "w_ext_rot"}, {"text": "上斜卧推 5.5kg × 8次（48%）", "timerSec": 45, "timerKind": "rest", "img": "c3_e1", "dynWarm": {"exId": "c3_e1", "type": "db", "pct": 0.5, "reps": 8, "label": "上斜卧推"}}, {"text": "上斜卧推 9kg × 4次（78%）", "timerSec": 60, "timerKind": "rest", "img": "c3_e1", "dynWarm": {"exId": "c3_e1", "type": "db", "pct": 0.75, "reps": 4, "label": "上斜卧推"}}], "exercises": [{"id": "c3_e1", "num": "1", "name": "三十度上斜哑铃卧推", "spec": "三十度凳单只，四组 8–14 次", "doCue": "大臂四十五度，下放慢数三秒至上胸", "avoidCue": "切忌惯性砸胸反弹或凳背过陡", "tip": "凳背角度保持在三十度左右以主攻上胸；主项组休两分钟保质量；四组稳满 14 次升档。", "sets": 4, "repMin": 8, "repMax": 14, "restSec": 120, "loadMult": 2, "cat": "上肢推", "alts": ["c1_e1"], "muscles": {"direct": ["胸"], "indirect": ["手臂"]}, "defaultWeight": "11.5 kg", "weights": ["6.5 kg", "8 kg", "9 kg", "10 kg", "11.5 kg", "13.5 kg", "16 kg", "18 kg", "20 kg"]}, {"id": "c3_e2_row", "num": "2", "name": "单臂扶凳哑铃划船", "spec": "单膝单手扶平凳，三组 10–15 次每侧", "doCue": "背部锁平不塌腰，手肘贴体侧拉向髋部口袋", "avoidCue": "切忌耸肩甩腰或转体借力", "tip": "单手扶凳彻底解放下背（避免与下肢A硬拉叠加疲劳且免装杠铃）；先做弱侧，两臂切换喘息 30–45 秒，左右均完休九十秒；满 15 次升档，达 20kg 后改下放慢数三秒。", "sets": 3, "repMin": 10, "repMax": 15, "restSec": 90, "loadMult": 2, "cat": "上肢拉", "alts": ["c1_e2"], "muscles": {"direct": ["背"], "indirect": ["手臂"]}, "defaultWeight": "13.5 kg", "weights": ["9 kg", "10 kg", "11.5 kg", "13.5 kg", "16 kg", "18 kg", "20 kg", "20kg(慢放3秒)"]}, {"id": "c3_e3", "num": "3", "name": "坐姿哑铃推举", "spec": "八十度靠背单只，三组 8–14 次", "doCue": "手肘微向前收三十度，垂直稳推过头顶", "avoidCue": "切忌双肘硬掰至耳后平面", "tip": "复合推举组休两分钟保肩前中束与三头输出；三组满 14 次升档（上限约 16–18kg）。", "sets": 3, "repMin": 8, "repMax": 14, "restSec": 120, "loadMult": 2, "cat": "上肢推", "alts": ["c1_e3"], "muscles": {"direct": ["肩中束"], "indirect": ["手臂"]}, "defaultWeight": "8 kg", "weights": ["5.5 kg", "6.5 kg", "8 kg", "9 kg", "10 kg", "11.5 kg", "13.5 kg", "16 kg", "18 kg"]}, {"id": "c3_e4a", "num": "4A", "name": "俯卧哑铃反向飞鸟", "spec": "三十度凳超级组，三轮 12–20 次接 4B", "doCue": "微屈手肘向两侧大弧度展开护肩", "avoidCue": "宁可轻重也绝不耸肩甩背", "tip": "与 4B 弯举成对展开联动：完成 4A 从容调好哑铃（35 秒）立接 4B，4B 完休九十秒；3.5 至 5.5kg 跨度大，务必稳满 20 次不耸肩再跳档。", "sets": 3, "repMin": 12, "repMax": 20, "restSec": 35, "supersetPair": "c3_e4b", "supersetRole": "A", "loadMult": 2, "cat": "肩与臂", "alts": ["c1_e3"], "muscles": {"direct": ["背"], "indirect": ["肩中束"]}, "defaultWeight": "3.5 kg", "weights": ["2.5 kg", "3.5 kg", "5.5 kg", "6.5 kg", "8 kg"]}, {"id": "c3_e4b", "num": "4B", "name": "站姿哑铃弯举", "spec": "站姿单只超级组，三轮 10–14 次", "doCue": "大臂贴死体侧，顶峰停顿后慢放两秒", "avoidCue": "切忌前后借力晃腰", "tip": "与 4A 交替完成一轮休九十秒，满 14 次升档；三轮完自动转入第 5 项哑铃侧平举。", "sets": 3, "repMin": 10, "repMax": 14, "restSec": 90, "supersetPair": "c3_e4a", "supersetRole": "B", "loadMult": 2, "cat": "肩与臂", "alts": ["c1_e4"], "muscles": {"direct": ["手臂"], "indirect": []}, "defaultWeight": "9 kg", "weights": ["6.5 kg", "8 kg", "9 kg", "10 kg", "11.5 kg", "13.5 kg", "16 kg"]}, {"id": "c3_e5", "num": "5", "name": "哑铃侧平举", "img": "c1_e3", "spec": "站姿单只，三组 12–20 次（每周二练肩中束）", "doCue": "微屈手肘，朝斜前方二十至三十度平举至肩高", "avoidCue": "切忌甩腰摆荡或抬高过肩", "tip": "与上肢A 构成每周六组高回报肩中束刺激（两倍频次）；组休七十五秒，三组稳满 20 次不借力再升档。", "sets": 3, "repMin": 12, "repMax": 20, "restSec": 75, "loadMult": 2, "cat": "肩与臂", "alts": ["c3_e4a"], "muscles": {"direct": ["肩中束"], "indirect": []}, "defaultWeight": "5.5 kg", "weights": ["2.5 kg", "3.5 kg", "5.5 kg", "6.5 kg", "8 kg", "9 kg", "10 kg"]}], "cooldown": [{"text": "单臂抱拉肩后侧三角肌（各三十秒）", "timerSec": 60, "timerKind": "action", "splitHalf": true, "img": "s_rear_delt"}, {"text": "扶墙旋身伸展肱二头肌（各三十秒）", "timerSec": 60, "timerKind": "action", "splitHalf": true, "img": "s_biceps"}]}, {"id": "card4", "numCn": "下肢B", "shortTab": "前链", "shortTitle": "深蹲臀推", "subtitle": "室内踩 2.5kg 片、平凳与垫，约 45 分钟", "warmupTitle": "练前热身（约四分钟含 50% / 75% 递进）", "cooldownTitle": "练后拉伸（两分钟松解收功）", "warmup": [{"text": "仰卧双腿臀桥十五次", "timerSec": 40, "timerKind": "action", "img": "w_knee_bridge"}, {"text": "原地高抬腿二十秒", "timerSec": 20, "timerKind": "action", "img": "w_high_knees"}, {"text": "徒手脚跟踩片深蹲十次", "timerSec": 30, "timerKind": "rest", "img": "w_heel_squat_bw"}, {"text": "踩片深蹲 5.5kg × 6次（48%）", "timerSec": 45, "timerKind": "rest", "img": "c4_e1", "dynWarm": {"exId": "c4_e1", "type": "db", "pct": 0.5, "reps": 6, "label": "踩片深蹲"}}, {"text": "踩片深蹲 9kg × 4次（78%）", "timerSec": 60, "timerKind": "rest", "img": "c4_e1", "dynWarm": {"exId": "c4_e1", "type": "db", "pct": 0.75, "reps": 4, "label": "踩片深蹲"}}], "exercises": [{"id": "c4_e1", "num": "1", "name": "脚跟垫高哑铃深蹲", "spec": "两脚各踩 2.5kg 片，每手单只四组 10–15 次", "doCue": "躯干尽量保持垂直，双膝顺脚尖深蹲到底", "avoidCue": "切忌双膝内扣或低头前栽", "tip": "左右脚跟各踩一片 2.5kg 杠铃片更稳；组休两分钟保深蹲深度（上到 16–20kg 喘不过气可点 +15秒）；满 15 次升档，20kg 到顶后改三秒慢放。", "sets": 4, "repMin": 10, "repMax": 15, "restSec": 120, "loadMult": 2, "cat": "下肢与核心", "alts": ["c2_e2"], "muscles": {"direct": ["股四头"], "indirect": ["臀腿后链"]}, "defaultWeight": "11.5 kg", "weights": ["6.5 kg", "8 kg", "9 kg", "10 kg", "11.5 kg", "13.5 kg", "16 kg", "18 kg", "20 kg", "20kg(慢放3秒)"]}, {"id": "c4_e2", "num": "2", "name": "支撑式单腿硬拉", "spec": "后脚点地每手单只，三组 10–14 次每腿", "doCue": "八成半重心在前腿，髋部后推贴前腿下放", "avoidCue": "严禁弓下背或重心后移", "tip": "后脚尖仅作轻点平衡；可用助力带防握力不足；两腿切换务必喘息 45–60 秒防后腿心率崩盘，左右均完休两分钟。", "sets": 3, "repMin": 10, "repMax": 14, "restSec": 120, "loadMult": 2, "cat": "下肢与核心", "alts": ["c2_e1", "c4_e3_thrust"], "muscles": {"direct": ["臀腿后链"], "indirect": []}, "defaultWeight": "10 kg", "weights": ["5.5 kg", "6.5 kg", "8 kg", "9 kg", "10 kg", "11.5 kg", "13.5 kg", "16 kg", "18 kg", "20 kg"]}, {"id": "c4_e3_thrust", "num": "3", "name": "平凳双腿哑铃臀推", "spec": "上背靠平凳双腿发力，三组 10–15 次", "doCue": "微收下巴盯前方，臀部顶至肩髋膝成直线停一秒", "avoidCue": "切忌顶过头反弓下腰或头向后仰", "tip": "垫毛巾防哑铃硌髋；双腿臀推比单腿更稳省时且负荷上限高，单只满 20kg 后可髋前并放两只哑铃（23–40kg）；组休九十秒，满 15 次升档。", "sets": 3, "repMin": 10, "repMax": 15, "restSec": 90, "loadMult": 1, "cat": "下肢与核心", "alts": ["c4_e2", "c2_e1"], "muscles": {"direct": ["臀腿后链"], "indirect": []}, "defaultWeight": "13.5 kg", "weights": ["10 kg", "11.5 kg", "13.5 kg", "16 kg", "18 kg", "20 kg", "双只 23 kg", "双只 27 kg", "双只 32 kg", "双只 36 kg", "双只 40 kg", "40kg(顶峰停2秒)"]}, {"id": "c4_e4", "num": "4", "name": "侧平板支撑抗侧屈", "spec": "垫上静力，三组 30–45 秒每侧", "doCue": "前臂撑肘于肩正下，全身绷成刚性直线", "avoidCue": "切忌塌髋下坠或肩部前扣", "tip": "点击下方 30 / 45 / 60 秒按钮直接计时；两侧各撑完算一组休七十五秒；稳满四十五秒后改抬上腿或髋侧加轻哑铃。", "sets": 3, "repMin": 30, "repMax": 45, "restSec": 75, "isHoldCore": true, "holdPresets": [30, 45, 60], "loadMult": 0, "cat": "下肢与核心", "alts": ["c2_e3"], "muscles": {"direct": ["核心"], "indirect": []}, "defaultWeight": "自重-双脚叠", "weights": ["自重-屈膝", "自重-双脚叠", "自重-抬上腿", "髋放 3.5 kg", "髋放 5.5 kg", "髋放 8 kg"]}], "cooldown": [{"text": "坐姿二郎腿前倾拉臀大肌（各三十秒）", "timerSec": 60, "timerKind": "action", "splitHalf": true, "img": "s_glute"}, {"text": "站姿抓脚背伸展大腿前侧（各三十秒）", "timerSec": 60, "timerKind": "action", "splitHalf": true, "img": "s_quad"}]}, {"id": "card5", "numCn": "引体", "shortTab": "爬楼", "shortTitle": "单杠爬楼", "subtitle": "独立单杠区与居民楼道，约 58–60 分钟", "warmupTitle": "练前热身（约三分钟动态唤醒）", "cooldownTitle": "练后拉伸（一点五分钟松解收功）", "warmup": [{"text": "双肩前后绕环十五圈", "timerSec": 30, "timerKind": "action", "img": "w_shoulder_roll"}, {"text": "十指交扣手腕绕环十五圈", "timerSec": 30, "timerKind": "action", "img": "w_wrist"}, {"text": "直臂沉肩肩胛引体八次", "timerSec": 30, "timerKind": "rest", "img": "w_scap"}, {"text": "不负重自重引体五次（休六十秒背包）", "timerSec": 60, "timerKind": "rest", "img": "w_bw_pullup"}], "exercises": [{"id": "c5_e1", "num": "1", "name": "负重引体向上", "spec": "书包或腰带负重，四组 6–10 次", "doCue": "沉肩挺胸拉过下巴，下放慢控两秒", "avoidCue": "切忌甩腿借力或缩颈耸肩", "tip": "按二十个自重底子自加 10kg 起步；超过加 12.5kg 建议改用负重腰带以免勒肩；6–10 次大负重组休两分半保力量不掉档；末组自动休三分钟恢复握力再做悬垂举腿。", "sets": 4, "repMin": 6, "repMax": 10, "restSec": 150, "lastSetRestSec": 180, "loadMult": "bw", "cat": "上肢拉", "alts": ["c1_e2", "c3_e2_row"], "muscles": {"direct": ["背"], "indirect": ["手臂"]}, "defaultWeight": "+10 kg", "weights": ["自重", "+2.5 kg", "+5 kg", "+7.5 kg", "+10 kg", "+12.5 kg (10+2.5)", "+15 kg", "+17.5 kg (15+2.5)", "+20 kg (15+5)", "+22.5 kg (15+7.5)", "+25 kg (15+10)"]}, {"id": "c5_e2", "num": "2", "name": "单杠悬垂举腿", "spec": "引体后休三分钟，三组 10–15 次", "doCue": "吐气卷起骨盆抬膝向胸，稳住上身", "avoidCue": "切忌前后荡秋千借惯性", "tip": "配握力助力带更稳；组休九十秒保骨盆卷曲质量；屈膝稳满 15 次进阶半直腿或直腿。", "sets": 3, "repMin": 10, "repMax": 15, "restSec": 90, "loadMult": 0, "cat": "下肢与核心", "alts": ["c2_e3", "c4_e4"], "muscles": {"direct": ["核心"], "indirect": []}, "defaultWeight": "自重-屈膝", "weights": ["自重-屈膝", "自重-半直腿", "自重-直腿"]}, {"id": "c5_e3", "num": "3", "name": "居民楼匀速爬楼", "spec": "手表盯心率 120–135，全程三十五分钟", "doCue": "全脚掌踩实台阶匀速上楼，到顶坐电梯下", "avoidCue": "严禁徒步走楼梯下楼伤膝", "tip": "先点下方 30 / 35 / 40 分计时按钮开爬（会自动同步下方时长），爬完再落勾确认；前四周稳控心率，第五周起末十分钟可穿插快爬；结束后可在台阶顺手补三组单腿提踵。", "sets": 1, "repMin": 35, "repMax": 40, "restSec": 2100, "isDurationCardio": true, "cardioPresets": [1800, 2100, 2400], "loadMult": 0, "cat": "有氧", "alts": [], "muscles": {"direct": [], "indirect": []}, "defaultWeight": "标准 120-135", "weights": ["轻松 115-125", "标准 120-135", "末10分快爬", "间歇变速爬"]}], "cooldown": [{"text": "扶墙弓步推墙拉小腿（各三十秒）", "timerSec": 60, "timerKind": "action", "splitHalf": true, "img": "s_calf"}, {"text": "抓柱后坐伸展背阔肌（三十秒）", "timerSec": 30, "timerKind": "action", "img": "s_lat"}]}];
 
 const ICONS = {
   soundOn: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
@@ -890,7 +1045,10 @@ const ICONS = {
   info: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
   sun: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
   moon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
-  play: '<svg width="10" height="10" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><polygon points="2.5,1.5 10.5,6 2.5,10.5"/></svg>'
+  play: '<svg width="10" height="10" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><polygon points="2.5,1.5 10.5,6 2.5,10.5"/></svg>',
+  swap: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 8 16 13"/><line x1="21" y1="8" x2="7" y2="8"/><polyline points="8 21 3 16 8 11"/><line x1="3" y1="16" x2="17" y2="16"/></svg>',
+  chart: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="16 7 21 7 21 12"/></svg>',
+  plus: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>'
 };
 
 
@@ -1121,6 +1279,274 @@ function buildNextWeekSets(card, ex, lastLog, prevDraftSets) {
   return computeEffortNextPlan(ex, baseSets, lastLog.effort || '').sets;
 }
 function s_or_num(v) { return Number(v); }
+const MUSCLE_TARGETS = [
+  { key: '胸', target: 8 },
+  { key: '背', target: 11 },
+  { key: '肩中束', target: 6 },
+  { key: '手臂', target: 10 },
+  { key: '股四头', target: 8 },
+  { key: '臀腿后链', target: 10 },
+  { key: '核心', target: 9 }
+];
+let _libCache = null;
+function getAllLibraryExercises() {
+  if (!_libCache) {
+    const seen = new Set();
+    _libCache = [];
+    for (const c of CARDS) {
+      for (const ex of c.exercises) {
+        if (!seen.has(ex.id)) { seen.add(ex.id); _libCache.push(ex); }
+      }
+    }
+  }
+  return _libCache;
+}
+function findLibraryEx(exId) {
+  return getAllLibraryExercises().find(e => e.id === exId) || null;
+}
+function getEffectiveCardExercises(card, draft) {
+  const d = draft || (state && state.drafts && state.drafts[card.id]) || {};
+  const swaps = (d.swaps && typeof d.swaps === 'object') ? d.swaps : {};
+  const skipped = (d.skipped && typeof d.skipped === 'object') ? d.skipped : {};
+  const setCounts = (d.setCounts && typeof d.setCounts === 'object') ? d.setCounts : {};
+  const out = [];
+  const usedIds = new Set();
+  for (const base of card.exercises) {
+    const swId = swaps[base.id];
+    const alt = (swId && swId !== base.id) ? findLibraryEx(swId) : null;
+    const src = alt || base;
+    const rawN = src.isDurationCardio ? 1 : Number(setCounts[src.id] || (alt ? base.sets : base.sets));
+    const nSets = src.isDurationCardio ? 1 : Math.max(1, Math.min(8, Math.round(rawN || src.sets)));
+    const clone = Object.assign({}, src, {
+      sets: nSets,
+      _baseSets: base.sets,
+      _slotId: base.id,
+      _swappedFrom: alt ? base.name : '',
+      _skipped: !!skipped[base.id],
+      _isExtra: false
+    });
+    if (alt) { delete clone.supersetPair; delete clone.supersetRole; }
+    out.push(clone);
+    usedIds.add(clone.id);
+  }
+  const extras = Array.isArray(d.extraExIds) ? d.extraExIds : [];
+  for (const exId of extras) {
+    if (usedIds.has(exId)) continue;
+    const lib = findLibraryEx(exId);
+    if (!lib || lib.isDurationCardio) continue;
+    const rawN = Number(setCounts[lib.id] || lib.sets);
+    const nSets = Math.max(1, Math.min(8, Math.round(rawN || lib.sets)));
+    const clone = Object.assign({}, lib, {
+      sets: nSets,
+      _baseSets: lib.sets,
+      _slotId: lib.id,
+      _swappedFrom: '',
+      _skipped: false,
+      _isExtra: true
+    });
+    delete clone.supersetPair; delete clone.supersetRole;
+    out.push(clone);
+    usedIds.add(clone.id);
+  }
+  return out;
+}
+function getLatestBodyWeight() {
+  if (!state || !Array.isArray(state.metrics)) return 74.5;
+  const hit = state.metrics.find(m => Number(m.weight) >= 35 && Number(m.weight) <= 180);
+  return hit ? Number(hit.weight) : 74.5;
+}
+function getSetTotalKg(ex, weightStr) {
+  if (!ex || ex.loadMult === 0 || ex.isDurationCardio) return 0;
+  const rawKg = parseKg(weightStr);
+  if (ex.loadMult === 'bw') {
+    const bw = getLatestBodyWeight();
+    return Math.round((bw + (rawKg || 0)) * 10) / 10;
+  }
+  if (!rawKg) return 0;
+  const mult = Number(ex.loadMult) || 1;
+  return Math.round(rawKg * mult * 10) / 10;
+}
+function calcSetE1RM(ex, weightStr, reps) {
+  const kg = getSetTotalKg(ex, weightStr);
+  const r = Number(reps) || 0;
+  if (kg <= 0 || r <= 0) return 0;
+  if (r === 1) return kg;
+  return Math.round(kg * (1 + Math.min(30, r) / 30) * 10) / 10;
+}
+function getExerciseHistorySeries(exId) {
+  const lib = findLibraryEx(exId);
+  const matchName = lib ? lib.name : '';
+  const pts = [];
+  const hist = (state && Array.isArray(state.history)) ? state.history : [];
+  for (let i = hist.length - 1; i >= 0; i--) {
+    const h = hist[i];
+    const e = (h.exercises || []).find(item => item && (item.id === exId || (matchName && item.name === matchName)));
+    if (!e || !Array.isArray(e.sets) || !e.sets.length) continue;
+    let maxKg = 0, bestE1RM = 0, maxReps = 0, totalReps = 0, tonnageKg = 0;
+    const refEx = lib || { loadMult: 1, weights: [] };
+    for (const s of e.sets) {
+      const r = Number(s.reps) || 0;
+      const kg = getSetTotalKg(refEx, s.weight);
+      const e1 = calcSetE1RM(refEx, s.weight, r);
+      if (kg > maxKg) maxKg = kg;
+      if (e1 > bestE1RM) bestE1RM = e1;
+      if (r > maxReps) maxReps = r;
+      totalReps += r;
+      tonnageKg += kg * r;
+    }
+    pts.push({
+      date: h.date, round: h.round || 1, cardTitle: h.cardTitle,
+      maxKg: Math.round(maxKg * 10) / 10,
+      bestE1RM: Math.round(bestE1RM * 10) / 10,
+      maxReps, totalReps,
+      tonnageKg: Math.round(tonnageKg),
+      effort: e.effort || '',
+      weightLabel: formatLastWeightSummary(e.sets),
+      repsLabel: e.sets.map(s => s.reps).join('/'),
+      sets: e.sets
+    });
+  }
+  return pts;
+}
+function getExerciseHistoricalBest(ex) {
+  const series = getExerciseHistorySeries(ex.id);
+  if (!series.length) return { hasBaseline: false, bestE1RM: 0, bestKg: 0, bestReps: 0, bestWIdx: -1, rounds: 0 };
+  let bestE1RM = 0, bestKg = 0, bestReps = 0, bestWIdx = -1;
+  for (const pt of series) {
+    if (pt.bestE1RM > bestE1RM) bestE1RM = pt.bestE1RM;
+    if (pt.maxKg > bestKg) bestKg = pt.maxKg;
+    if (pt.maxReps > bestReps) bestReps = pt.maxReps;
+    for (const s of pt.sets) {
+      const wi = Array.isArray(ex.weights) ? ex.weights.indexOf(s.weight) : -1;
+      if (wi > bestWIdx) bestWIdx = wi;
+    }
+  }
+  return { hasBaseline: true, bestE1RM, bestKg, bestReps, bestWIdx, rounds: series.length };
+}
+function detectExercisePR(ex, completedSets) {
+  if (!ex || ex.isDurationCardio || !Array.isArray(completedSets) || !completedSets.length) return { isPR: false };
+  const hist = getExerciseHistoricalBest(ex);
+  if (!hist.hasBaseline) return { isPR: false };
+  if (ex.loadMult !== 0) {
+    let curE1 = 0, curKg = 0;
+    for (const s of completedSets) {
+      const kg = getSetTotalKg(ex, s.weight);
+      const e1 = calcSetE1RM(ex, s.weight, s.reps);
+      if (kg > curKg) curKg = kg;
+      if (e1 > curE1) curE1 = e1;
+    }
+    if (curKg > hist.bestKg + 0.05) return { isPR: true, type: 'weight', label: 'PR 新重', detail: `总负荷 ${curKg}kg（前高 ${hist.bestKg}kg）` };
+    if (curE1 > hist.bestE1RM + 0.15) return { isPR: true, type: 'e1RM', label: 'PR 新高', detail: `估算 1RM ${curE1}kg（前高 ${hist.bestE1RM}kg）` };
+    return { isPR: false };
+  }
+  let curReps = 0, curWIdx = -1;
+  for (const s of completedSets) {
+    const r = Number(s.reps) || 0;
+    if (r > curReps) curReps = r;
+    const wi = Array.isArray(ex.weights) ? ex.weights.indexOf(s.weight) : -1;
+    if (wi > curWIdx) curWIdx = wi;
+  }
+  const unit = ex.isHoldCore ? '秒' : '次';
+  if (curWIdx > hist.bestWIdx) return { isPR: true, type: 'tier', label: 'PR 进阶', detail: `新难度档位` };
+  if (curReps > hist.bestReps) return { isPR: true, type: 'reps', label: 'PR 破次', detail: `单组 ${curReps}${unit}（前高 ${hist.bestReps}${unit}）` };
+  return { isPR: false };
+}
+function computeSessionStats(card, draft) {
+  const eff = getEffectiveCardExercises(card, draft);
+  let totalSets = 0, doneSets = 0, tonnageKg = 0;
+  const prs = [];
+  for (const ex of eff) {
+    if (ex._skipped) continue;
+    const n = ex.sets;
+    totalSets += n;
+    const arr = (draft.sets && Array.isArray(draft.sets[ex.id])) ? draft.sets[ex.id].slice(0, n) : [];
+    const done = arr.filter(s => s && s.done);
+    doneSets += done.length;
+    for (const s of done) tonnageKg += getSetTotalKg(ex, s.weight) * (Number(s.reps) || 0);
+    const pr = detectExercisePR(ex, done);
+    if (pr.isPR) prs.push({ exId: ex.id, name: ex.name, label: pr.label, detail: pr.detail });
+  }
+  const elapsedMin = (draft && draft.startedAt > 0 && doneSets > 0)
+    ? Math.max(1, Math.min(180, Math.round((Date.now() - draft.startedAt) / 60000)))
+    : 0;
+  const prevCardLog = (state && Array.isArray(state.history)) ? state.history.find(h => h.cardId === card.id) : null;
+  let prevTonnageKg = 0;
+  if (prevCardLog) {
+    if (Number(prevCardLog.tonnageKg) > 0) prevTonnageKg = Number(prevCardLog.tonnageKg);
+    else {
+      for (const pe of (prevCardLog.exercises || [])) {
+        const ref = findLibraryEx(pe.id) || { loadMult: 1 };
+        for (const s of (pe.sets || [])) prevTonnageKg += getSetTotalKg(ref, s.weight) * (Number(s.reps) || 0);
+      }
+    }
+  }
+  return {
+    doneSets, totalSets,
+    tonnageKg: Math.round(tonnageKg),
+    prevTonnageKg: Math.round(prevTonnageKg),
+    elapsedMin, prs
+  };
+}
+function computeWeeklyMuscleVolume() {
+  const todayStr = getTodayStr();
+  const cut = new Date(); cut.setDate(cut.getDate() - 6);
+  const cutStr = `${cut.getFullYear()}-${String(cut.getMonth()+1).padStart(2,'0')}-${String(cut.getDate()).padStart(2,'0')}`;
+  const totals = {};
+  MUSCLE_TARGETS.forEach(m => { totals[m.key] = 0; });
+  const addExSets = (exId, exName, nSets) => {
+    if (nSets <= 0) return;
+    let lib = findLibraryEx(exId);
+    if (!lib && exName) lib = getAllLibraryExercises().find(e => e.name === exName);
+    if (!lib && exName && exName.includes('划船')) lib = { muscles: { direct: ['背'], indirect: ['手臂'] } };
+    if (!lib && exName && exName.includes('臀桥')) lib = { muscles: { direct: ['臀腿后链'], indirect: [] } };
+    if (!lib || !lib.muscles) return;
+    (lib.muscles.direct || []).forEach(k => { if (k in totals) totals[k] += nSets; });
+    (lib.muscles.indirect || []).forEach(k => { if (k in totals) totals[k] += nSets * 0.5; });
+  };
+  const wkHist = (state && Array.isArray(state.history)) ? state.history.filter(h => h.date >= cutStr && h.date <= todayStr) : [];
+  for (const h of wkHist) {
+    for (const e of (h.exercises || [])) addExSets(e.id, e.name, Array.isArray(e.sets) ? e.sets.length : 0);
+  }
+  // Include live checked sets from current in-progress drafts so the meter responds immediately!
+  for (const c of CARDS) {
+    const d = state && state.drafts && state.drafts[c.id];
+    if (!d) continue;
+    for (const ex of getEffectiveCardExercises(c, d)) {
+      if (ex._skipped || ex.isDurationCardio) continue;
+      const arr = (d.sets && Array.isArray(d.sets[ex.id])) ? d.sets[ex.id].slice(0, ex.sets) : [];
+      const doneN = arr.filter(s => s && s.done).length;
+      if (doneN > 0) addExSets(ex.id, ex.name, doneN);
+    }
+  }
+  return MUSCLE_TARGETS.map(m => ({
+    key: m.key,
+    target: m.target,
+    done: Math.round((totals[m.key] || 0) * 10) / 10
+  }));
+}
+function checkDeloadSignal() {
+  if (!state || !Array.isArray(state.history) || state.history.length < 3) return null;
+  const todayStr = getTodayStr();
+  const cut7 = new Date(); cut7.setDate(cut7.getDate() - 6);
+  const cut7Str = `${cut7.getFullYear()}-${String(cut7.getMonth()+1).padStart(2,'0')}-${String(cut7.getDate()).padStart(2,'0')}`;
+  let hardCount = 0;
+  for (const h of state.history) {
+    if (h.date >= cut7Str && h.date <= todayStr) {
+      for (const e of (h.exercises || [])) if (e.effort === 'hard') hardCount++;
+    }
+  }
+  if (hardCount >= 3) {
+    return `近七天已有 ${hardCount} 项体感标为「困难」，建议下轮安排一次轻重量减载恢复（重量打七折或组数减半）。`;
+  }
+  const cut42 = new Date(); cut42.setDate(cut42.getDate() - 41);
+  const cut42Str = `${cut42.getFullYear()}-${String(cut42.getMonth()+1).padStart(2,'0')}-${String(cut42.getDate()).padStart(2,'0')}`;
+  const recent6w = state.history.filter(h => h.date >= cut42Str && h.date <= todayStr);
+  if (recent6w.length >= 24) {
+    return `近六周已持续高强度完成 ${recent6w.length} 练，建议下周插入一次减载周（保留动作质量、总组数减半）以刷新力量平台。`;
+  }
+  return null;
+}
+
 function sanitizeState(raw, defaults) {
   const out = cloneObj(defaults);
   if (!raw || typeof raw !== 'object') return out;
@@ -1133,10 +1559,11 @@ function sanitizeState(raw, defaults) {
   out.autoRest = (Number(raw.autoRestVer) >= 1) ? (raw.autoRest !== false) : true;
   out.autoRestVer = 1;
   out.soundOn = raw.soundOn !== false;
+  const allLib = getAllLibraryExercises();
   if (raw.openEx && typeof raw.openEx === 'object') {
     for (const c of CARDS) {
       const val = raw.openEx[c.id];
-      if (typeof val === 'string' && c.exercises.some(e => e.id === val)) out.openEx[c.id] = val;
+      if (typeof val === 'string' && allLib.some(e => e.id === val)) out.openEx[c.id] = val;
     }
   }
   if (raw.drafts && typeof raw.drafts === 'object') {
@@ -1149,11 +1576,11 @@ function sanitizeState(raw, defaults) {
       }
       const cleanSets = {};
       if (d.sets && typeof d.sets === 'object') {
-        for (const ex of c.exercises) {
+        for (const ex of allLib) {
           const arr = d.sets[ex.id];
           if (!Array.isArray(arr) || !arr.length) continue;
           const maxV = getExMaxVal(ex);
-          cleanSets[ex.id] = arr.slice(0, Math.max(ex.sets, 6)).map(s => {
+          cleanSets[ex.id] = arr.slice(0, 8).map(s => {
             const w = (s && typeof s.weight === 'string' && ex.weights.includes(s.weight)) ? s.weight : ex.defaultWeight;
             const r = Number(s && s.reps);
             return { weight: w, reps: (Number.isFinite(r) && r >= 1 && r <= maxV) ? Math.round(r) : ex.repMin, done: !!(s && s.done) };
@@ -1162,12 +1589,38 @@ function sanitizeState(raw, defaults) {
       }
       const cleanEfforts = {};
       if (d.efforts && typeof d.efforts === 'object') {
-        for (const ex of c.exercises) {
+        for (const ex of allLib) {
           const ev = normalizeEffort(d.efforts[ex.id]);
           if (ev) cleanEfforts[ex.id] = ev;
         }
       }
-      out.drafts[c.id] = { checks: cleanChecks, sets: cleanSets, efforts: cleanEfforts, startedAt: Number(d.startedAt) || 0 };
+      const cleanSetCounts = {};
+      if (d.setCounts && typeof d.setCounts === 'object') {
+        for (const [k, v] of Object.entries(d.setCounts)) {
+          const n = Math.round(Number(v));
+          if (allLib.some(e => e.id === k) && Number.isFinite(n) && n >= 1 && n <= 8) cleanSetCounts[k] = n;
+        }
+      }
+      const cleanSwaps = {};
+      if (d.swaps && typeof d.swaps === 'object') {
+        for (const [k, v] of Object.entries(d.swaps)) {
+          if (c.exercises.some(e => e.id === k) && typeof v === 'string' && allLib.some(e => e.id === v)) cleanSwaps[k] = v;
+        }
+      }
+      const cleanSkipped = {};
+      if (d.skipped && typeof d.skipped === 'object') {
+        for (const [k, v] of Object.entries(d.skipped)) {
+          if (c.exercises.some(e => e.id === k) && v) cleanSkipped[k] = true;
+        }
+      }
+      const cleanExtras = Array.isArray(d.extraExIds)
+        ? [...new Set(d.extraExIds.filter(id => typeof id === 'string' && allLib.some(e => e.id === id && !e.isDurationCardio)))].slice(0, 3)
+        : [];
+      out.drafts[c.id] = {
+        checks: cleanChecks, sets: cleanSets, efforts: cleanEfforts,
+        setCounts: cleanSetCounts, swaps: cleanSwaps, skipped: cleanSkipped, extraExIds: cleanExtras,
+        startedAt: Number(d.startedAt) || 0
+      };
     }
   }
   if (Array.isArray(raw.history)) {
@@ -1187,6 +1640,7 @@ function sanitizeState(raw, defaults) {
             }))
           }))
           .filter(e => e.sets.length > 0) : [];
+        const prs = Array.isArray(h.prs) ? h.prs.filter(x => typeof x === 'string').slice(0, 10) : [];
         return {
           id: String(h.id || Date.now()),
           date: /^\d{4}-\d{2}-\d{2}$/.test(String(h.date || '')) ? String(h.date) : getTodayStr(),
@@ -1196,6 +1650,8 @@ function sanitizeState(raw, defaults) {
           cardTitle: card ? `${card.numCn} ${card.shortTitle}` : String(h.cardTitle || h.cardId).slice(0, 24),
           totalSets: Math.max(0, Math.round(Number(h.totalSets) || 0)),
           durationMin: Math.max(0, Math.min(240, Math.round(Number(h.durationMin) || 0))),
+          tonnageKg: Math.max(0, Math.round(Number(h.tonnageKg) || 0)),
+          prs,
           exercises: exList
         };
       })
@@ -1220,20 +1676,25 @@ function sanitizeState(raw, defaults) {
 function ensureDraft(card) {
   if (!state.drafts || typeof state.drafts !== 'object') state.drafts = {};
   if (!state.drafts[card.id] || typeof state.drafts[card.id] !== 'object') {
-    state.drafts[card.id] = { checks: {}, sets: {}, efforts: {}, startedAt: 0 };
+    state.drafts[card.id] = { checks: {}, sets: {}, efforts: {}, setCounts: {}, swaps: {}, skipped: {}, extraExIds: [], startedAt: 0 };
   }
   const draft = state.drafts[card.id];
   if (!draft.checks || typeof draft.checks !== 'object') draft.checks = {};
   if (!draft.sets || typeof draft.sets !== 'object') draft.sets = {};
   if (!draft.efforts || typeof draft.efforts !== 'object') draft.efforts = {};
-  for (const ex of card.exercises) {
+  if (!draft.setCounts || typeof draft.setCounts !== 'object') draft.setCounts = {};
+  if (!draft.swaps || typeof draft.swaps !== 'object') draft.swaps = {};
+  if (!draft.skipped || typeof draft.skipped !== 'object') draft.skipped = {};
+  if (!Array.isArray(draft.extraExIds)) draft.extraExIds = [];
+  const effList = getEffectiveCardExercises(card, draft);
+  for (const ex of effList) {
     const n = ex.sets;
     if (!Array.isArray(draft.sets[ex.id]) || draft.sets[ex.id].length === 0) {
       draft.sets[ex.id] = buildNextWeekSets(card, ex, getLastExLog(card.id, ex.id));
     }
     const arr = draft.sets[ex.id];
     while (arr.length < n) {
-      const prev = arr[0];
+      const prev = arr[arr.length - 1] || arr[0];
       arr.push({ weight: prev ? prev.weight : ex.defaultWeight, reps: prev ? prev.reps : ex.repMin, done: false });
     }
   }
@@ -1545,21 +2006,24 @@ function lightDismiss(d) {
 }
 function triggerSetCheckedTimer(card, ex, sIdx, draft) {
   if (!state.autoRest || ex.isDurationCardio) return;
+  const effList = getEffectiveCardExercises(card, draft).filter(item => !item._skipped);
   const nSets = ex.sets;
   const unitTxt = ex.isHoldCore ? '秒' : '次';
   if (ex.supersetRole === 'A' && ex.supersetPair) {
-    const pairEx = card.exercises.find(item => item.id === ex.supersetPair);
-    const pw = (pairEx && draft.sets[pairEx.id] && draft.sets[pairEx.id][sIdx] && draft.sets[pairEx.id][sIdx].weight) || (pairEx ? pairEx.defaultWeight : '');
-    startTimer(ex.restSec, `4A 飞鸟第 ${sIdx + 1} 组完成，换重接做`, `即刻衔接 4B ${pairEx ? pairEx.name : '弯举'} 第 ${sIdx + 1} 组（${pw}）`, {
-      endSpeech: '换动作完成，开始做哑铃弯举', doneStatus: '即刻衔接 4B 弯举'
-    });
-    return;
+    const pairEx = effList.find(item => item.id === ex.supersetPair);
+    if (pairEx) {
+      const pw = (draft.sets[pairEx.id] && draft.sets[pairEx.id][sIdx] && draft.sets[pairEx.id][sIdx].weight) || pairEx.defaultWeight;
+      startTimer(ex.restSec, `4A 飞鸟第 ${sIdx + 1} 组完成，换重接做`, `即刻衔接 4B ${pairEx.name} 第 ${sIdx + 1} 组（${pw}）`, {
+        endSpeech: '换动作完成，开始做哑铃弯举', doneStatus: '即刻衔接 4B 弯举'
+      });
+      return;
+    }
   }
-  const exIdx = card.exercises.findIndex(item => item.id === ex.id);
-  const nextEx = card.exercises[exIdx + 1];
+  const exIdx = effList.findIndex(item => item.id === ex.id);
+  const nextEx = exIdx >= 0 ? effList[exIdx + 1] : null;
   const allDoneNow = draft.sets[ex.id].slice(0, nSets).every(s => s.done);
   if (ex.supersetRole === 'B' && ex.supersetPair) {
-    const pairEx = card.exercises.find(item => item.id === ex.supersetPair);
+    const pairEx = effList.find(item => item.id === ex.supersetPair);
     let restSecB = ex.restSec;
     let hint = '本节正式组全部完成，缓气 30 秒后开始练后拉伸';
     let advanceToB = null;
@@ -1646,7 +2110,8 @@ function cardHasProgress(card) {
   if (!d) return false;
   if (d.checks && Object.values(d.checks).some(Boolean)) return true;
   if (d.sets) {
-    for (const ex of card.exercises) {
+    for (const ex of getEffectiveCardExercises(card, d)) {
+      if (ex._skipped) continue;
       const arr = d.sets[ex.id];
       if (Array.isArray(arr) && arr.slice(0, ex.sets).some(s => s && s.done)) return true;
     }
@@ -1660,12 +2125,14 @@ function findInProgressCard() {
 }
 function firstUnfinishedExId(card) {
   const d = state.drafts && state.drafts[card.id];
-  if (!d || !d.sets) return card.exercises[0].id;
-  const f = card.exercises.find(ex => {
+  const eff = getEffectiveCardExercises(card, d).filter(e => !e._skipped);
+  if (!eff.length) return card.exercises[0].id;
+  if (!d || !d.sets) return eff[0].id;
+  const f = eff.find(ex => {
     const arr = d.sets[ex.id];
     return !Array.isArray(arr) || !arr.slice(0, ex.sets).every(s => s && s.done);
   });
-  return f ? f.id : card.exercises[card.exercises.length - 1].id;
+  return f ? f.id : eff[eff.length - 1].id;
 }
 function resolveStartupPosition() {
   let resumeExId = null;
@@ -2079,7 +2546,8 @@ function closeTimer(allowAdvance = false) {
   setDockVisible(false);
   if (advId && !state.expandAll && state.activeTab !== 'history') {
     const card = CARDS.find(c => c.id === state.activeTab);
-    if (card && card.exercises.some(e => e.id === advId) && state.openEx[card.id] !== advId) {
+    const eff = card ? getEffectiveCardExercises(card, ensureDraft(card)) : [];
+    if (card && eff.some(e => e.id === advId && !e._skipped) && state.openEx[card.id] !== advId) {
       state.openEx[card.id] = advId; saveState(); renderCardView(card);
       const el = document.querySelector(`.ex-item[data-ex-id="${advId}"]`);
       if (el) el.scrollIntoView({ behavior: REDUCED_MOTION ? 'auto' : 'smooth', block: 'start' });
@@ -2110,6 +2578,10 @@ function syncChrome() {
   document.getElementById('tmSoundBtn').textContent = on ? '有声' : '静音';
   document.getElementById('closeImgDialog').innerHTML = ICONS.close;
   document.getElementById('closeDietDialog').innerHTML = ICONS.close;
+  document.getElementById('closeSwapDialog').innerHTML = ICONS.close;
+  document.getElementById('closeAddExDialog').innerHTML = ICONS.close;
+  document.getElementById('closeExChartDialog').innerHTML = ICONS.close;
+  document.getElementById('closeReportDialog').innerHTML = ICONS.close;
   document.getElementById('storageNote').classList.toggle('show', !storageWritable);
   document.getElementById('appShell').classList.toggle('wide-mode', !!state.expandAll && state.activeTab !== 'history');
 }
@@ -2138,13 +2610,30 @@ function renderTabs() {
 
 function syncCardProgress(card) {
   const draft = ensureDraft(card);
-  let total = 0, done = 0;
-  card.exercises.forEach(ex => {
-    const n = ex.sets; total += n;
-    done += draft.sets[ex.id].slice(0, n).filter(s => s.done).length;
-  });
-  document.getElementById('topFrac').textContent = `${done} / ${total} 组`;
-  document.getElementById('topFill').style.width = `${total ? Math.round((done / total) * 100) : 0}%`;
+  const st = computeSessionStats(card, draft);
+  document.getElementById('topFrac').textContent = `${st.doneSets} / ${st.totalSets} 组`;
+  document.getElementById('topFill').style.width = `${st.totalSets ? Math.round((st.doneSets / st.totalSets) * 100) : 0}%`;
+  const sb = document.getElementById('sessionBar');
+  const sm = document.getElementById('sessionMetrics');
+  const spb = document.getElementById('sessionPrBadge');
+  if (sb && sm && spb) {
+    if (st.doneSets > 0) {
+      sb.hidden = false;
+      const parts = [];
+      if (st.elapsedMin > 0) parts.push(`已练 <strong>${st.elapsedMin} 分</strong>`);
+      if (st.tonnageKg > 0) parts.push(`本次容量 <strong>${st.tonnageKg.toLocaleString()} kg</strong>`);
+      else parts.push(`已完成 <strong>${st.doneSets} 组</strong>`);
+      sm.innerHTML = parts.join('<span>·</span>');
+      if (st.prs.length > 0) {
+        spb.hidden = false;
+        spb.textContent = `PR ×${st.prs.length}`;
+      } else {
+        spb.hidden = true;
+      }
+    } else {
+      sb.hidden = true;
+    }
+  }
   card.warmup.forEach((it, idx) => {
     if (it.dynWarm) {
       const sp = document.getElementById(`warm_txt_${card.id}_${idx}`);
@@ -2169,6 +2658,12 @@ function syncExerciseUI(card, ex) {
   });
   const sub = item.querySelector('.ex-sub-inline');
   if (sub) sub.textContent = `${shortWeightLabel(rows[0].weight)}　${rows.filter(s => s.done).length}/${nSets} 组`;
+  const prEl = item.querySelector('.ex-pr-live');
+  if (prEl) {
+    const pr = detectExercisePR(ex, rows.filter(s => s.done));
+    prEl.hidden = !pr.isPR;
+    if (pr.isPR) prEl.textContent = pr.label;
+  }
   const ph = item.querySelector('.plate-hint');
   if (ph) {
     const rec = extractPlateRecipe(rows[0].weight);
@@ -2298,37 +2793,66 @@ function renderCardView(card) {
   expB.addEventListener('click', () => { state.expandAll = !state.expandAll; saveState(); renderCardView(card); });
   cb.append(autoB, expB); main.appendChild(cb);
 
+  const effList = getEffectiveCardExercises(card, draft);
   let activeExId = state.openEx[card.id];
-  if (!activeExId || !card.exercises.some(e => e.id === activeExId)) activeExId = card.exercises[0].id;
+  if (!activeExId || !effList.some(e => e.id === activeExId && !e._skipped)) {
+    const firstAct = effList.find(e => !e._skipped);
+    activeExId = firstAct ? firstAct.id : effList[0].id;
+  }
   const list = document.createElement('div');
   list.className = 'ex-list' + (state.expandAll ? ' wide-grid' : '');
 
-  card.exercises.forEach((ex, exIdx) => {
+  effList.forEach((ex, exIdx) => {
     const nSets = ex.sets, rows = draft.sets[ex.id].slice(0, nSets);
-    const isExp = isExerciseExpanded(card, ex, activeExId);
+    const isExp = !ex._skipped && isExerciseExpanded(card, ex, activeExId);
     const item = document.createElement('article');
-    item.className = 'ex-item ' + (isExp ? 'expanded' : 'collapsed') + (rows.every(s => s.done) ? ' all-done' : '');
+    item.className = 'ex-item ' + (ex._skipped ? 'skipped collapsed' : (isExp ? 'expanded' : 'collapsed')) + (!ex._skipped && rows.every(s => s.done) ? ' all-done' : '');
     item.dataset.exId = ex.id;
+    item.dataset.slotId = ex._slotId;
 
     const rHead = document.createElement('button'); rHead.type = 'button'; rHead.className = 'ex-row-head';
     rHead.setAttribute('aria-expanded', String(isExp));
     const leftDiv = document.createElement('div'); leftDiv.className = 'ex-row-left';
     const badge = document.createElement('span'); badge.className = 'ex-check-badge'; badge.innerHTML = ICONS.check;
     const titleWrap = document.createElement('div');
+    const nameRow = document.createElement('div'); nameRow.className = 'ex-name-row';
     const nameEl = document.createElement('div'); nameEl.className = 'ex-name'; nameEl.textContent = ex.name;
+    nameRow.appendChild(nameEl);
+    if (ex._swappedFrom) {
+      const tg = document.createElement('span'); tg.className = 'ex-tag'; tg.textContent = '已替换'; nameRow.appendChild(tg);
+    } else if (ex._isExtra) {
+      const tg = document.createElement('span'); tg.className = 'ex-tag'; tg.textContent = '临时加练'; nameRow.appendChild(tg);
+    } else if (ex._skipped) {
+      const tg = document.createElement('span'); tg.className = 'ex-tag'; tg.textContent = '今日跳过'; nameRow.appendChild(tg);
+    }
+    const prLive = document.createElement('span'); prLive.className = 'pr-badge ex-pr-live';
+    const initPr = detectExercisePR(ex, rows.filter(s => s.done));
+    prLive.hidden = !initPr.isPR;
+    if (initPr.isPR) prLive.textContent = initPr.label;
+    nameRow.appendChild(prLive);
     const subEl = document.createElement('div'); subEl.className = 'ex-sub-inline num';
-    subEl.textContent = `${shortWeightLabel(rows[0].weight)}　${rows.filter(s => s.done).length}/${nSets} 组`;
-    titleWrap.append(nameEl, subEl); leftDiv.append(badge, titleWrap);
-    const dotsEl = document.createElement('div'); dotsEl.className = 'ex-dots';
-    rows.forEach(s => { const d = document.createElement('span'); d.className = 'set-dot' + (s.done ? ' on' : ''); dotsEl.appendChild(d); });
-    rHead.append(leftDiv, dotsEl);
+    subEl.textContent = ex._skipped ? '已跳过（不计入今日组数）' : `${shortWeightLabel(rows[0].weight)}　${rows.filter(s => s.done).length}/${nSets} 组`;
+    titleWrap.append(nameRow, subEl); leftDiv.append(badge, titleWrap);
 
-    rHead.addEventListener('click', () => {
-      if (state.expandAll || isExp) return;
-      state.openEx[card.id] = ex.id; saveState(); renderCardView(card);
-      const target = document.querySelector(`.ex-item[data-ex-id="${ex.id}"]`);
-      if (target) target.scrollIntoView({ behavior: REDUCED_MOTION ? 'auto' : 'smooth', block: 'start' });
-    });
+    if (ex._skipped) {
+      const restBtn = document.createElement('span'); restBtn.className = 'skip-restore-btn'; restBtn.textContent = '恢复';
+      rHead.append(leftDiv, restBtn);
+      rHead.addEventListener('click', () => {
+        delete draft.skipped[ex._slotId];
+        state.openEx[card.id] = ex.id;
+        saveState(); renderCardView(card); showToast(`已恢复「${ex.name}」`);
+      });
+    } else {
+      const dotsEl = document.createElement('div'); dotsEl.className = 'ex-dots';
+      rows.forEach(s => { const d = document.createElement('span'); d.className = 'set-dot' + (s.done ? ' on' : ''); dotsEl.appendChild(d); });
+      rHead.append(leftDiv, dotsEl);
+      rHead.addEventListener('click', () => {
+        if (state.expandAll || isExp) return;
+        state.openEx[card.id] = ex.id; saveState(); renderCardView(card);
+        const target = document.querySelector(`.ex-item[data-ex-id="${ex.id}"]`);
+        if (target) target.scrollIntoView({ behavior: REDUCED_MOTION ? 'auto' : 'smooth', block: 'start' });
+      });
+    }
 
     const body = document.createElement('div'); body.className = 'ex-body';
     const artB = document.createElement('button'); artB.type = 'button'; artB.className = 'art-stage';
@@ -2348,6 +2872,25 @@ function renderCardView(card) {
     const tipBox = document.createElement('div'); tipBox.className = 'tip-box' + (openTips[ex.id] ? ' open' : '');
     tipBox.textContent = ex.tip;
 
+    if (getExerciseHistorySeries(ex.id).length >= 2) {
+      const cB = document.createElement('button'); cB.type = 'button'; cB.className = 'art-act';
+      cB.innerHTML = `${ICONS.chart}<span>曲线</span>`;
+      cB.addEventListener('click', () => openExerciseChart(ex.id, ex.name));
+      acts.appendChild(cB);
+    }
+    if (!ex.isDurationCardio) {
+      const sB = document.createElement('button'); sB.type = 'button'; sB.className = 'art-act swap-act-btn';
+      sB.innerHTML = ex._isExtra ? `<span>移除</span>` : `${ICONS.swap}<span>换/跳</span>`;
+      sB.addEventListener('click', () => {
+        if (ex._isExtra) {
+          draft.extraExIds = (draft.extraExIds || []).filter(id => id !== ex.id);
+          saveState(); renderCardView(card); showToast(`已移除临时加练「${ex.name}」`);
+        } else {
+          openSwapDialog(card, ex, draft);
+        }
+      });
+      acts.appendChild(sB);
+    }
     const iB = document.createElement('button'); iB.type = 'button'; iB.className = 'art-act' + (openTips[ex.id] ? ' active' : '');
     iB.innerHTML = `${ICONS.info}<span>注记</span>`;
     iB.addEventListener('click', () => {
@@ -2444,31 +2987,62 @@ function renderCardView(card) {
     const stepDelta = ex.isHoldCore ? 5 : 1, maxVal = getExMaxVal(ex);
     const unitTxt = ex.isDurationCardio ? '分' : (ex.isHoldCore ? '秒' : '次');
 
-    // Set Utility Bar: Quick Rest Timer (always reachable near S1) + 1-Tap Fill-Down
+    // Set Utility Bar: Quick Rest + Add/Remove Set + 1-Tap Fill-Down (Zero Extra Vertical Bloat!)
     let anchorIdx = 0;
     let fillBtn = null;
     const syncFillLabel = () => {
       if (fillBtn) fillBtn.textContent = `↓ 按 S${anchorIdx + 1} 向下填充`;
     };
     let refreshEffortPreview = () => {};
-    if (nSets > 1) {
+    if (!ex.isDurationCardio) {
       const tools = document.createElement('div'); tools.className = 'set-tools';
+      const tLeft = document.createElement('div'); tLeft.className = 'set-tools-left';
       const restBtn = document.createElement('button'); restBtn.type = 'button'; restBtn.className = 'set-rest-btn num';
       restBtn.innerHTML = `${ICONS.timer}<span>休 ${ex.restSec}秒</span>`;
       restBtn.addEventListener('click', () => startTimer(ex.restSec, `${ex.name} 组间休整`, '呼吸回稳进入下一组'));
-      fillBtn = document.createElement('button'); fillBtn.type = 'button'; fillBtn.className = 'fill-down-btn num';
-      syncFillLabel();
-      fillBtn.addEventListener('click', () => {
-        const src = draft.sets[ex.id][anchorIdx];
-        if (!src) return;
-        for (let j = anchorIdx + 1; j < nSets; j++) {
-          draft.sets[ex.id][j].weight = src.weight;
-          draft.sets[ex.id][j].reps = src.reps;
-        }
-        saveState(); syncExerciseUI(card, ex); refreshEffortPreview(); triggerHaptic(22, true);
-        showToast(`已按 S${anchorIdx + 1}（${shortWeightLabel(src.weight)} × ${src.reps}${unitTxt}）填充至后续各组`, 1800);
+      tLeft.appendChild(restBtn);
+      const addB = document.createElement('button'); addB.type = 'button'; addB.className = 'set-edit-btn add-set-btn num';
+      addB.textContent = '+组';
+      addB.setAttribute('aria-label', '增加一组');
+      addB.addEventListener('click', () => {
+        if (nSets >= 8) return showToast('单动作最多 8 组');
+        const lastRow = draft.sets[ex.id][nSets - 1] || { weight: ex.defaultWeight, reps: ex.repMin };
+        draft.sets[ex.id].splice(nSets, 0, { weight: lastRow.weight, reps: lastRow.reps, done: false });
+        draft.setCounts[ex.id] = nSets + 1;
+        state.openEx[card.id] = ex.id;
+        saveState(); triggerHaptic(16, true); renderCardView(card);
+        showToast(`已加至 ${nSets + 1} 组`);
       });
-      tools.append(restBtn, fillBtn);
+      tLeft.appendChild(addB);
+      if (nSets > 1) {
+        const remB = document.createElement('button'); remB.type = 'button'; remB.className = 'set-edit-btn danger rem-set-btn num';
+        remB.textContent = '−组';
+        remB.setAttribute('aria-label', '减少末组');
+        remB.addEventListener('click', () => {
+          draft.setCounts[ex.id] = nSets - 1;
+          draft.sets[ex.id] = draft.sets[ex.id].slice(0, nSets - 1);
+          state.openEx[card.id] = ex.id;
+          saveState(); triggerHaptic(14, true); renderCardView(card);
+          showToast(`已减至 ${nSets - 1} 组`);
+        });
+        tLeft.appendChild(remB);
+      }
+      tools.appendChild(tLeft);
+      if (nSets > 1) {
+        fillBtn = document.createElement('button'); fillBtn.type = 'button'; fillBtn.className = 'fill-down-btn num';
+        syncFillLabel();
+        fillBtn.addEventListener('click', () => {
+          const src = draft.sets[ex.id][anchorIdx];
+          if (!src) return;
+          for (let j = anchorIdx + 1; j < nSets; j++) {
+            draft.sets[ex.id][j].weight = src.weight;
+            draft.sets[ex.id][j].reps = src.reps;
+          }
+          saveState(); syncExerciseUI(card, ex); refreshEffortPreview(); triggerHaptic(22, true);
+          showToast(`已按 S${anchorIdx + 1}（${shortWeightLabel(src.weight)} × ${src.reps}${unitTxt}）填充至后续各组`, 1800);
+        });
+        tools.appendChild(fillBtn);
+      }
       body.appendChild(tools);
     }
 
@@ -2573,6 +3147,11 @@ function renderCardView(card) {
   });
   main.appendChild(list);
 
+  const addExBtn = document.createElement('button'); addExBtn.type = 'button'; addExBtn.className = 'add-ex-cta'; addExBtn.id = 'addExtraExBtn';
+  addExBtn.innerHTML = `${ICONS.plus}<span>今日临时加练动作</span>`;
+  addExBtn.addEventListener('click', () => openAddExDialog(card, draft));
+  main.appendChild(addExBtn);
+
   const coolWrap = document.createElement('div'); coolWrap.style.marginTop = '14px';
   coolWrap.appendChild(renderFold(card.cooldownTitle || '练后拉伸', card.cooldown, card, 'cool', draft));
   main.appendChild(coolWrap);
@@ -2584,19 +3163,351 @@ function renderCardView(card) {
   const clr = document.createElement('button'); clr.type = 'button'; clr.className = 'ghost-btn'; clr.textContent = '清空勾';
   bindTwoTap(clr, '清空勾', '再点清空', () => {
     draft.checks = {}; draft.efforts = {}; draft.startedAt = 0;
-    card.exercises.forEach(ex => draft.sets[ex.id].forEach(s => s.done = false));
+    getEffectiveCardExercises(card, draft).forEach(ex => {
+      if (Array.isArray(draft.sets[ex.id])) draft.sets[ex.id].forEach(s => s.done = false);
+    });
     saveState(); renderCardView(card); showToast('已清空本节勾选');
   });
   fb.append(fin, clr); main.appendChild(fb);
   syncCardProgress(card);
 }
 
+function openSwapDialog(card, ex, draft) {
+  document.getElementById('swapDialogTitle').textContent = `调整「${ex.name}」`;
+  const body = document.getElementById('swapDialogBody'); body.textContent = '';
+  const slotId = ex._slotId;
+  const origEx = card.exercises.find(e => e.id === slotId) || ex;
+  const curUsed = new Set(getEffectiveCardExercises(card, draft).map(e => e.id));
+
+  if (ex._swappedFrom) {
+    const rb = document.createElement('button'); rb.type = 'button'; rb.className = 'opt-item warn-opt';
+    rb.textContent = `恢复原计划动作：${origEx.name}`;
+    rb.addEventListener('click', () => {
+      delete draft.swaps[slotId];
+      state.openEx[card.id] = origEx.id;
+      saveState(); document.getElementById('swapDialog').close(); renderCardView(card);
+      showToast(`已恢复「${origEx.name}」`);
+    });
+    body.appendChild(rb);
+  }
+
+  const altIds = (origEx.alts || []).filter(id => id !== ex.id && !curUsed.has(id));
+  if (altIds.length) {
+    const h = document.createElement('div'); h.className = 'opt-sec-title'; h.textContent = '同肌群护关节替身动作（仅本次生效）';
+    const ol = document.createElement('div'); ol.className = 'opt-list';
+    altIds.forEach(aid => {
+      const aEx = findLibraryEx(aid);
+      if (!aEx) return;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'opt-item';
+      const th = document.createElement('div'); th.className = 'opt-th';
+      th.innerHTML = `<img src="${getExImageSrc(aEx.img || aEx.id)}" alt="" />`;
+      const meta = document.createElement('div'); meta.className = 'opt-meta';
+      const nm = document.createElement('div'); nm.className = 'opt-name'; nm.textContent = aEx.name;
+      const sb = document.createElement('div'); sb.className = 'opt-sub'; sb.textContent = aEx.spec;
+      meta.append(nm, sb); b.append(th, meta);
+      b.addEventListener('click', () => {
+        draft.swaps[slotId] = aEx.id;
+        delete draft.skipped[slotId];
+        state.openEx[card.id] = aEx.id;
+        ensureDraft(card);
+        saveState(); document.getElementById('swapDialog').close(); renderCardView(card);
+        showToast(`今日已替换为「${aEx.name}」`);
+      });
+      ol.appendChild(b);
+    });
+    body.append(h, ol);
+  }
+
+  const sh = document.createElement('div'); sh.className = 'opt-sec-title'; sh.textContent = '身体不适或赶时间';
+  const skBtn = document.createElement('button'); skBtn.type = 'button'; skBtn.className = 'opt-item warn-opt';
+  skBtn.textContent = '今日跳过此动作（不计入今日组数）';
+  skBtn.addEventListener('click', () => {
+    draft.skipped[slotId] = true;
+    saveState(); document.getElementById('swapDialog').close(); renderCardView(card);
+    showToast(`已跳过「${ex.name}」，随时可点恢复`);
+  });
+  body.append(sh, skBtn);
+  safeShowModal(document.getElementById('swapDialog'));
+}
+
+function openAddExDialog(card, draft) {
+  const body = document.getElementById('addExDialogBody'); body.textContent = '';
+  const curUsed = new Set(getEffectiveCardExercises(card, draft).map(e => e.id));
+  if ((draft.extraExIds || []).length >= 3) {
+    showToast('单次最多临时加练 3 个动作，避免容量过载');
+    return;
+  }
+  const seenNames = new Set(getEffectiveCardExercises(card, draft).map(e => e.name));
+  const groups = ['上肢推', '上肢拉', '肩与臂', '下肢与核心'];
+  groups.forEach(cat => {
+    const items = getAllLibraryExercises().filter(e => !e.isDurationCardio && e.cat === cat && !curUsed.has(e.id) && !seenNames.has(e.name));
+    if (!items.length) return;
+    const h = document.createElement('div'); h.className = 'opt-sec-title'; h.textContent = cat;
+    const ol = document.createElement('div'); ol.className = 'opt-list';
+    items.forEach(e => {
+      seenNames.add(e.name);
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'opt-item';
+      const th = document.createElement('div'); th.className = 'opt-th';
+      th.innerHTML = `<img src="${getExImageSrc(e.img || e.id)}" alt="" />`;
+      const meta = document.createElement('div'); meta.className = 'opt-meta';
+      const nm = document.createElement('div'); nm.className = 'opt-name'; nm.textContent = e.name;
+      const sb = document.createElement('div'); sb.className = 'opt-sub'; sb.textContent = e.spec;
+      meta.append(nm, sb); b.append(th, meta);
+      b.addEventListener('click', () => {
+        if (!Array.isArray(draft.extraExIds)) draft.extraExIds = [];
+        draft.extraExIds.push(e.id);
+        state.openEx[card.id] = e.id;
+        ensureDraft(card);
+        saveState(); document.getElementById('addExDialog').close(); renderCardView(card);
+        const el = document.querySelector(`.ex-item[data-ex-id="${e.id}"]`);
+        if (el) el.scrollIntoView({ behavior: REDUCED_MOTION ? 'auto' : 'smooth', block: 'start' });
+        showToast(`已临时加练「${e.name}」`);
+      });
+      ol.appendChild(b);
+    });
+    body.append(h, ol);
+  });
+  safeShowModal(document.getElementById('addExDialog'));
+}
+
+function openExerciseChart(exId, exName) {
+  const series = getExerciseHistorySeries(exId);
+  const lib = findLibraryEx(exId);
+  const useE1RM = !lib || lib.loadMult !== 0;
+  document.getElementById('exChartTitle').textContent = `${exName || (lib && lib.name) || '动作'} · 成长曲线`;
+  const body = document.getElementById('exChartBody'); body.textContent = '';
+  if (!series.length) {
+    const p = document.createElement('p'); p.style.cssText = 'color:var(--ink-3);font-size:0.875rem;margin:0;';
+    p.textContent = '尚无该动作存档记录，完成并归档后即可自动绘制成长曲线。';
+    body.appendChild(p);
+    safeShowModal(document.getElementById('exChartDialog'));
+    return;
+  }
+  const vals = series.map(pt => useE1RM ? (pt.bestE1RM || pt.maxKg) : pt.maxReps);
+  const bestVal = Math.max(...vals);
+  const latest = series[series.length - 1];
+  const first = series[0];
+  const unit = useE1RM ? 'kg' : ((lib && lib.isHoldCore) ? '秒' : '次');
+  const delta = Math.round((vals[vals.length - 1] - vals[0]) * 10) / 10;
+
+  const kpis = document.createElement('div'); kpis.className = 'chart-kpis num';
+  [
+    [useE1RM ? '历史最佳 1RM' : '历史单组最高', `${bestVal}${unit}`],
+    ['累计训练轮数', `${series.length} 轮`],
+    ['首末变化', `${delta > 0 ? '+' : ''}${delta}${unit}`]
+  ].forEach(([k, v]) => {
+    const d = document.createElement('div'); d.className = 'chart-k';
+    const s = document.createElement('span'); s.textContent = k;
+    const st = document.createElement('strong'); st.textContent = v;
+    d.append(s, st); kpis.appendChild(d);
+  });
+  body.appendChild(kpis);
+
+  if (series.length >= 2) {
+    const W = 320, H = 96, px = 14, py = 14;
+    const lo = Math.min(...vals), hi = Math.max(...vals), span = Math.max(1, hi - lo);
+    const pts = vals.map((v, i) => [
+      (px + (i / (vals.length - 1)) * (W - 2 * px)).toFixed(1),
+      (py + (1 - (v - lo) / span) * (H - 2 * py)).toFixed(1)
+    ]);
+    const box = document.createElement('div'); box.className = 'chart-svg-box';
+    const circles = pts.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i === pts.length - 1 ? 4 : 2.8}" fill="var(--accent)" />`).join('');
+    const shortDt = (d) => String(d || '').slice(5);
+    box.innerHTML = `
+      <svg viewBox="0 0 ${W} ${H}" width="100%" height="96" role="img" aria-label="力量趋势折线图">
+        <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="${pts.map(p => p.join(',')).join(' ')}" />
+        ${circles}
+      </svg>
+      <div class="spark-meta num" style="font-size:0.75rem;white-space:nowrap;">
+        <span>${shortDt(first.date)} · ${vals[0]}${unit}</span>
+        <span style="color:var(--accent-text);font-weight:600;">${useE1RM ? '1RM 趋势' : '峰值趋势'}</span>
+        <span>${shortDt(latest.date)} · ${vals[vals.length - 1]}${unit}</span>
+      </div>
+    `;
+    body.appendChild(box);
+  }
+
+  const logBox = document.createElement('div');
+  series.slice().reverse().slice(0, 12).forEach(pt => {
+    const r = document.createElement('div'); r.className = 'chart-log-row num';
+    const l = document.createElement('span'); l.style.color = 'var(--ink-3)'; l.textContent = pt.date;
+    const c = document.createElement('strong'); c.textContent = `${pt.weightLabel} (${pt.repsLabel})`;
+    const rt = document.createElement('span'); rt.style.color = 'var(--accent-text)';
+    rt.textContent = useE1RM && pt.bestE1RM > 0 ? `1RM ${pt.bestE1RM}kg` : `${pt.totalReps}${unit}`;
+    r.append(l, c, rt); logBox.appendChild(r);
+  });
+  body.appendChild(logBox);
+  safeShowModal(document.getElementById('exChartDialog'));
+}
+
+async function exportReportPng(rec, prevTonnageKg) {
+  const dark = state.theme === 'dark';
+  const W = 780, H = 960;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d');
+  const rrect = (x, y, w, h, r) => {
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x, y, w, h, r);
+    else { ctx.rect(x, y, w, h); }
+  };
+  // Background
+  ctx.fillStyle = dark ? '#18121B' : '#FAF8F4';
+  ctx.fillRect(0, 0, W, H);
+  // Outer editorial frame
+  ctx.fillStyle = dark ? '#241B29' : '#FFFFFF';
+  ctx.strokeStyle = dark ? 'rgba(255,255,255,0.14)' : '#E7E3DC';
+  ctx.lineWidth = 2;
+  rrect(40, 40, W - 80, H - 80, 32); ctx.fill(); ctx.stroke();
+
+  const ink = dark ? '#F7F1EB' : '#161614';
+  const ink2 = dark ? '#C4B7C2' : '#57534E';
+  const accent = dark ? '#E28D5C' : '#8A6632';
+  const mutedBg = dark ? '#2D2233' : '#F4F1EB';
+
+  ctx.fillStyle = accent;
+  ctx.font = '700 22px -apple-system, "PingFang SC", sans-serif';
+  ctx.fillText('较劲 · 训练战报', 84, 114);
+
+  ctx.fillStyle = ink;
+  ctx.font = '700 46px -apple-system, "PingFang SC", sans-serif';
+  ctx.fillText(rec.cardTitle || '居家力量训练', 84, 178);
+
+  ctx.fillStyle = ink2;
+  ctx.font = '500 22px -apple-system, "PingFang SC", sans-serif';
+  ctx.fillText(`${rec.date} ${rec.time || ''} · 第 ${rec.round || 1} 轮`, 84, 218);
+
+  // 3 KPI tiles
+  const ton = Number(rec.tonnageKg) || 0;
+  const deltaPct = (ton > 0 && prevTonnageKg > 0) ? Math.round(((ton - prevTonnageKg) / prevTonnageKg) * 100) : null;
+  const kpis = [
+    ['本次总容量', ton > 0 ? `${ton.toLocaleString()} kg` : '自重/有氧', deltaPct !== null ? `${deltaPct >= 0 ? '+' : ''}${deltaPct}% 较上次` : '已入库基线'],
+    ['完成有效组', `${rec.totalSets || 0} 组`, `${(rec.exercises || []).length} 个动作`],
+    ['训练耗时', rec.durationMin ? `${rec.durationMin} 分` : '已记录', '稳扎推进']
+  ];
+  kpis.forEach(([lbl, val, sub], idx) => {
+    const bx = 84 + idx * 212, by = 264, bw = 196, bh = 148;
+    ctx.fillStyle = mutedBg;
+    rrect(bx, by, bw, bh, 20); ctx.fill();
+    ctx.fillStyle = ink2; ctx.font = '500 20px -apple-system, "PingFang SC", sans-serif';
+    ctx.fillText(lbl, bx + 20, by + 40);
+    ctx.fillStyle = ink; ctx.font = '700 30px -apple-system, "PingFang SC", sans-serif';
+    ctx.fillText(val, bx + 20, by + 88);
+    ctx.fillStyle = accent; ctx.font = '600 18px -apple-system, "PingFang SC", sans-serif';
+    ctx.fillText(sub, bx + 20, by + 124);
+  });
+
+  // PR highlight or exercise list
+  let curY = 460;
+  const prs = Array.isArray(rec.prs) ? rec.prs : [];
+  if (prs.length) {
+    ctx.fillStyle = dark ? 'rgba(226,141,92,0.16)' : '#F7EFE2';
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 1.5;
+    const ph = 54 + Math.min(3, prs.length) * 34;
+    rrect(84, curY, W - 168, ph, 18); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = accent; ctx.font = '700 21px -apple-system, "PingFang SC", sans-serif';
+    ctx.fillText(`本次突破 ${prs.length} 项个人新纪录（PR）`, 108, curY + 38);
+    ctx.fillStyle = ink; ctx.font = '500 20px -apple-system, "PingFang SC", sans-serif';
+    prs.slice(0, 3).forEach((p, i) => ctx.fillText(`• ${p}`, 108, curY + 74 + i * 32));
+    curY += ph + 32;
+  }
+
+  ctx.fillStyle = ink2; ctx.font = '700 20px -apple-system, "PingFang SC", sans-serif';
+  ctx.fillText('核心完成明细', 84, curY);
+  curY += 36;
+  (rec.exercises || []).slice(0, 6).forEach(e => {
+    ctx.fillStyle = ink; ctx.font = '600 22px -apple-system, "PingFang SC", sans-serif';
+    ctx.fillText(e.name, 84, curY);
+    const rightTxt = `${formatLastWeightSummary(e.sets)}  (${e.sets.map(s => s.reps).join('/')})`;
+    ctx.fillStyle = ink2; ctx.font = '500 20px -apple-system, "PingFang SC", sans-serif';
+    const tw = ctx.measureText(rightTxt).width;
+    ctx.fillText(rightTxt, W - 84 - tw, curY);
+    curY += 42;
+  });
+
+  ctx.fillStyle = ink2; ctx.font = '500 18px -apple-system, "PingFang SC", sans-serif';
+  ctx.fillText('较劲 · 居家力量与减脂长期主义', 84, H - 76);
+
+  const blob = await new Promise(res => cv.toBlob(res, 'image/png'));
+  if (!blob) return showToast('战报生成失败');
+  const fname = `较劲战报_${rec.date}_${rec.cardTitle.replace(/\s+/g, '')}.png`;
+  try {
+    if (navigator.share && navigator.canShare) {
+      const f = new File([blob], fname, { type: 'image/png' });
+      if (navigator.canShare({ files: [f] })) {
+        await navigator.share({ files: [f], title: '较劲训练战报' });
+        showToast('已调起系统分享保存战报');
+        return;
+      }
+    }
+  } catch (err) {
+    if (err && err.name === 'AbortError') return;
+  }
+  const u = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = u; a.download = fname; a.style.display = 'none';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(u), 30000);
+  showToast('高清战报 PNG 已保存');
+}
+
+function openReportDialog(rec, prevTonnageKg, nextCard) {
+  const body = document.getElementById('reportDialogBody'); body.textContent = '';
+  const hero = document.createElement('div'); hero.className = 'report-hero';
+  const k = document.createElement('div'); k.className = 'rep-kicker'; k.textContent = `第 ${rec.round || 1} 轮归档完成`;
+  const t = document.createElement('div'); t.className = 'rep-title'; t.textContent = rec.cardTitle;
+  const dt = document.createElement('div'); dt.className = 'rep-date num'; dt.textContent = `${rec.date} ${rec.time || ''}`.trim();
+  const kpis = document.createElement('div'); kpis.className = 'rep-kpis num';
+
+  const ton = Number(rec.tonnageKg) || 0;
+  const deltaPct = (ton > 0 && prevTonnageKg > 0) ? Math.round(((ton - prevTonnageKg) / prevTonnageKg) * 100) : null;
+  const items = [
+    ['总容量', ton > 0 ? `${ton.toLocaleString()} kg` : '自重/有氧', deltaPct !== null ? `${deltaPct >= 0 ? '+' : ''}${deltaPct}% 较上次` : '已记入基线', deltaPct !== null && deltaPct < 0],
+    ['完成组数', `${rec.totalSets || 0} 组`, `${(rec.exercises || []).length} 项动作`, false],
+    ['训练耗时', rec.durationMin ? `${rec.durationMin} 分` : '已归档', '状态入库', false]
+  ];
+  items.forEach(([lbl, val, sub, isDown]) => {
+    const c = document.createElement('div'); c.className = 'rep-kpi';
+    const s = document.createElement('span'); s.textContent = lbl;
+    const st = document.createElement('strong'); st.textContent = val;
+    const em = document.createElement('em'); if (isDown) em.className = 'down'; em.textContent = sub;
+    c.append(s, st, em); kpis.appendChild(c);
+  });
+  hero.append(k, t, dt, kpis);
+
+  if (Array.isArray(rec.prs) && rec.prs.length) {
+    const pb = document.createElement('div'); pb.className = 'rep-pr-box';
+    const ph = document.createElement('div'); ph.className = 'rep-pr-head'; ph.textContent = `本次打破 ${rec.prs.length} 项个人纪录（PR）`;
+    pb.appendChild(ph);
+    rec.prs.forEach(txt => {
+      const pi = document.createElement('div'); pi.className = 'rep-pr-item num'; pi.textContent = `• ${txt}`;
+      pb.appendChild(pi);
+    });
+    hero.appendChild(pb);
+  }
+  body.appendChild(hero);
+
+  const acts = document.createElement('div'); acts.className = 'rep-acts';
+  const row = document.createElement('div'); row.className = 'rep-btn-row';
+  const pngBtn = document.createElement('button'); pngBtn.type = 'button'; pngBtn.className = 'sm-ghost'; pngBtn.id = 'saveReportPngBtn';
+  pngBtn.textContent = '保存高清战报图';
+  pngBtn.addEventListener('click', () => exportReportPng(rec, prevTonnageKg));
+  row.appendChild(pngBtn);
+  const doneBtn = document.createElement('button'); doneBtn.type = 'button'; doneBtn.className = 'primary-cta'; doneBtn.id = 'reportNextBtn';
+  doneBtn.style.height = '44px';
+  doneBtn.textContent = nextCard ? `进入下一练「${nextCard.numCn}」` : '关闭战报';
+  doneBtn.addEventListener('click', () => document.getElementById('reportDialog').close());
+  acts.append(row, doneBtn);
+  body.appendChild(acts);
+  safeShowModal(document.getElementById('reportDialog'));
+}
+
 function completeCard(card, btnEl) {
-  const draft = ensureDraft(card), exLogs = []; let doneSets = 0, totalSets = 0;
-  card.exercises.forEach(ex => {
-    const n = ex.sets; totalSets += n;
+  const draft = ensureDraft(card), exLogs = [];
+  const effList = getEffectiveCardExercises(card, draft).filter(e => !e._skipped);
+  const stats = computeSessionStats(card, draft);
+  effList.forEach(ex => {
+    const n = ex.sets;
     const ck = draft.sets[ex.id].slice(0, n).filter(s => s.done);
-    doneSets += ck.length;
     if (ck.length) {
       exLogs.push({
         id: ex.id, name: ex.name,
@@ -2605,11 +3516,11 @@ function completeCard(card, btnEl) {
       });
     }
   });
-  if (!doneSets) return showToast('请先勾选至少一组');
-  if (doneSets < totalSets && btnEl && btnEl.dataset.partialArmed !== '1') {
+  if (!stats.doneSets) return showToast('请先勾选至少一组');
+  if (stats.doneSets < stats.totalSets && btnEl && btnEl.dataset.partialArmed !== '1') {
     btnEl.dataset.partialArmed = '1';
     btnEl.classList.add('confirm-arm');
-    btnEl.textContent = `尚余 ${totalSets - doneSets} 组，再点确认归档`;
+    btnEl.textContent = `尚余 ${stats.totalSets - stats.doneSets} 组，再点确认归档`;
     clearTimeout(btnEl._pT);
     btnEl._pT = setTimeout(() => {
       btnEl.dataset.partialArmed = '0';
@@ -2620,18 +3531,23 @@ function completeCard(card, btnEl) {
   }
   const maxR = state.history.filter(h => h.cardId === card.id).reduce((m, h) => Math.max(m, Number(h.round) || 0), 0);
   const durMin = draft.startedAt > 0 ? Math.max(1, Math.min(180, Math.round((Date.now() - draft.startedAt) / 60000))) : 0;
-  state.history.unshift({
+  const prStrings = stats.prs.map(p => `${p.name} · ${p.detail}`);
+  const rec = {
     id: String(Date.now()), date: getTodayStr(), time: new Date().toTimeString().slice(0, 5),
     round: maxR + 1, cardId: card.id, cardTitle: `${card.numCn} ${card.shortTitle}`,
-    totalSets: doneSets, durationMin: durMin, exercises: exLogs
-  });
+    totalSets: stats.doneSets, durationMin: durMin, tonnageKg: stats.tonnageKg, prs: prStrings,
+    exercises: exLogs
+  };
+  const prevTonnageKg = stats.prevTonnageKg;
+  state.history.unshift(rec);
   const hasEffortAdjust = exLogs.some(e => !!e.effort);
   draft.checks = {}; draft.efforts = {}; draft.startedAt = 0;
+  draft.swaps = {}; draft.skipped = {}; draft.extraExIds = []; draft.setCounts = {};
+  Object.values(draft.sets || {}).forEach(arr => { if (Array.isArray(arr)) arr.forEach(s => { if (s) s.done = false; }); });
   card.exercises.forEach(ex => {
     const prevDraft = draft.sets[ex.id];
     const lg = exLogs.find(e => e.id === ex.id);
     if (lg) draft.sets[ex.id] = buildNextWeekSets(card, ex, lg, prevDraft);
-    else draft.sets[ex.id].forEach(s => s.done = false);
   });
   state.openEx[card.id] = card.exercises[0].id;
   const nextId = getNextCardId(card.id);
@@ -2641,7 +3557,8 @@ function completeCard(card, btnEl) {
   state.tabAutoVer = 1;
   saveState(); syncTabHash(); closeTimer(false); playBeep(1046, 0.11, 2, 0.09); renderAll();
   window.scrollTo({ top: 0 });
-  showToast(`「${card.numCn}」第 ${maxR + 1} 轮已归档${hasEffortAdjust ? '（下轮已按体感微调）' : ''}，已切至下一练「${nextCard.numCn}」`, 3000);
+  openReportDialog(rec, prevTonnageKg, nextCard);
+  showToast(`「${card.numCn}」第 ${maxR + 1} 轮已归档${hasEffortAdjust ? '（下轮已按体感微调）' : ''}`, 2400);
 }
 
 function copyTextReliable(txt) {
@@ -2741,9 +3658,10 @@ function renderWeightSparkline(metrics) {
 
 function renderHistory() {
   document.getElementById('topTitle').textContent = '训练记录';
-  document.getElementById('topSub').textContent = '近七日体征均值、夜睡节律与逐轮力量叠加';
+  document.getElementById('topSub').textContent = '近七日肌群容量、体征节律与力量曲线';
   document.getElementById('topFrac').textContent = `${state.history.length} 轮`;
   document.getElementById('topFill').style.width = '100%';
+  const sb = document.getElementById('sessionBar'); if (sb) sb.hidden = true;
   document.getElementById('appShell').classList.remove('wide-mode');
   const main = document.getElementById('appMain'); main.textContent = '';
 
@@ -2774,6 +3692,34 @@ function renderHistory() {
   const rn = document.createElement('div'); rn.className = 'rhythm-note';
   rn.innerHTML = '<strong>五练二休黄金节奏：</strong>上肢A → 下肢A → 休 → 上肢B → 下肢B → 引体 → 休';
   main.appendChild(rn);
+
+  const deloadMsg = checkDeloadSignal();
+  if (deloadMsg) {
+    const dl = document.createElement('div'); dl.className = 'deload-note'; dl.id = 'deloadBanner';
+    dl.textContent = deloadMsg;
+    main.appendChild(dl);
+  }
+
+  // Weekly Muscle Volume Meters (Pelland fractional sets across last 7 days + today's checked sets)
+  const mv = computeWeeklyMuscleVolume();
+  const mSec = document.createElement('section'); mSec.className = 'sec-panel'; mSec.id = 'muscleVolPanel';
+  const mh2 = document.createElement('h2'); mh2.className = 'sec-h'; mh2.textContent = '本周肌群容量进度（近七日折算）';
+  const mg = document.createElement('div'); mg.className = 'muscle-grid num';
+  mv.forEach(m => {
+    const pct = Math.min(100, Math.round((m.done / Math.max(1, m.target)) * 100));
+    const hit = m.done >= m.target;
+    const row = document.createElement('div'); row.className = 'm-row';
+    const lbl = document.createElement('span'); lbl.className = 'm-lbl'; lbl.textContent = m.key;
+    const trk = document.createElement('div'); trk.className = 'm-track';
+    const fill = document.createElement('div'); fill.className = 'm-fill' + (hit ? ' hit' : ''); fill.style.width = `${pct}%`;
+    trk.appendChild(fill);
+    const val = document.createElement('span'); val.className = 'm-val' + (hit ? ' hit' : '');
+    const dTxt = Number.isInteger(m.done) ? String(m.done) : m.done.toFixed(1);
+    val.textContent = `${dTxt}/${m.target}组`;
+    row.append(lbl, trk, val); mg.appendChild(row);
+  });
+  mSec.append(mh2, mg);
+  main.appendChild(mSec);
 
   const spark = renderWeightSparkline(state.metrics);
   if (spark) main.appendChild(spark);
@@ -2845,36 +3791,39 @@ function renderHistory() {
   });
   main.appendChild(fs);
 
-  // Progression Comparison (Safe DOM creation, ZERO innerHTML XSS, wraps cleanly at 375px!)
+  // Progression Comparison (Safe DOM creation, clickable rows open SVG strength curve!)
   const exMap = new Map();
   for (let i = state.history.length - 1; i >= 0; i--) {
     const h = state.history[i];
     (h.exercises || []).forEach(e => {
       if (!e || !Array.isArray(e.sets) || !e.sets.length) return;
       const snap = `${formatLastWeightSummary(e.sets)} (${e.sets.map(s => s.reps).join('/')})`;
-      if (!exMap.has(e.id)) exMap.set(e.id, { name: e.name, first: snap, latest: snap });
+      if (!exMap.has(e.id)) exMap.set(e.id, { id: e.id, name: e.name, first: snap, latest: snap });
       else exMap.get(e.id).latest = snap;
     });
   }
   if (exMap.size) {
     const ps = document.createElement('section'); ps.className = 'sec-panel';
-    const h2 = document.createElement('h2'); h2.className = 'sec-h'; h2.textContent = '逐轮力量叠加一览';
+    const h2 = document.createElement('h2'); h2.className = 'sec-h';
+    h2.innerHTML = '逐轮力量叠加一览<span class="prog-hint">点任意动作看曲线 ›</span>';
     const tw = document.createElement('div'); tw.className = 'tbl-wrap';
     const tbl = document.createElement('table'); tbl.className = 'ed-tbl prog-tbl num';
     tbl.innerHTML = '<thead><tr><th>动作</th><th>首轮基线</th><th>最新一轮</th></tr></thead>';
     const tb = document.createElement('tbody');
     exMap.forEach(v => {
-      const tr = document.createElement('tr');
+      const tr = document.createElement('tr'); tr.className = 'clickable'; tr.dataset.chartExId = v.id;
       const td1 = document.createElement('td'); const st = document.createElement('strong'); st.textContent = v.name; td1.appendChild(st);
       const td2 = document.createElement('td'); td2.textContent = v.first;
       const td3 = document.createElement('td'); td3.style.color = 'var(--accent-text)'; td3.style.fontWeight = '600'; td3.textContent = v.latest;
-      tr.append(td1, td2, td3); tb.appendChild(tr);
+      tr.append(td1, td2, td3);
+      tr.addEventListener('click', () => openExerciseChart(v.id, v.name));
+      tb.appendChild(tr);
     });
     tbl.appendChild(tb); tw.appendChild(tbl); ps.append(h2, tw);
     main.appendChild(ps);
   }
 
-  // Training Archive (Safe DOM creation, 2-tap delete confirm)
+  // Training Archive (Safe DOM creation, Report Card re-open + 2-tap delete confirm)
   const hs = document.createElement('section'); hs.className = 'sec-panel';
   const hh = document.createElement('h2'); hh.className = 'sec-h'; hh.textContent = `训练存档 (${state.history.length})`;
   hs.appendChild(hh);
@@ -2887,15 +3836,24 @@ function renderHistory() {
       const it = document.createElement('div'); it.className = 'h-item num';
       const hd = document.createElement('div'); hd.className = 'h-head';
       const titleSt = document.createElement('strong');
-      titleSt.textContent = `${h.cardTitle}（第${h.round || 1}轮${h.durationMin ? ` ${h.durationMin}分` : ''}）`;
+      const tonTag = h.tonnageKg > 0 ? ` · ${h.tonnageKg.toLocaleString()}kg` : '';
+      titleSt.textContent = `${h.cardTitle}（第${h.round || 1}轮${h.durationMin ? ` ${h.durationMin}分` : ''}${tonTag}）`;
       const dtSp = document.createElement('span'); dtSp.style.cssText = 'font-size:0.8125rem;color:var(--ink-3);';
       dtSp.textContent = `${h.date} ${h.time || ''}`.trim();
       hd.append(titleSt, dtSp);
       const sub = document.createElement('div'); sub.className = 'h-sub';
       sub.textContent = (h.exercises || []).map(e => `${e.name} ${formatLastWeightSummary(e.sets)} (${e.sets.map(s => s.reps).join('/')})${e.effort && EFFORT_LABELS[e.effort] ? '·' + EFFORT_LABELS[e.effort] : ''}`).join('；');
-      const db = document.createElement('button'); db.type = 'button'; db.className = 'del-btn'; db.style.marginTop = '5px'; db.textContent = '删除此轮';
+      const actRow = document.createElement('div'); actRow.className = 'h-acts';
+      const repB = document.createElement('button'); repB.type = 'button'; repB.className = 'h-rep-btn';
+      repB.textContent = (h.prs && h.prs.length) ? `战报 · PR×${h.prs.length}` : '查看战报';
+      repB.addEventListener('click', () => {
+        const older = state.history.slice(idx + 1).find(x => x.cardId === h.cardId);
+        openReportDialog(h, older ? (Number(older.tonnageKg) || 0) : 0, null);
+      });
+      const db = document.createElement('button'); db.type = 'button'; db.className = 'del-btn'; db.textContent = '删除此轮';
       bindTwoTap(db, '删除此轮', '再点确认删', () => { state.history.splice(idx, 1); saveState(); renderAll(); showToast('已删除此轮存档'); });
-      it.append(hd, sub, db); hs.appendChild(it);
+      actRow.append(repB, db);
+      it.append(hd, sub, actRow); hs.appendChild(it);
     });
   }
   main.appendChild(hs);
@@ -2943,8 +3901,17 @@ const toggleSound = () => {
 document.getElementById('openDietBtn').addEventListener('click', () => safeShowModal(document.getElementById('dietDialog')));
 document.getElementById('closeImgDialog').addEventListener('click', () => document.getElementById('imgDialog').close());
 document.getElementById('closeDietDialog').addEventListener('click', () => document.getElementById('dietDialog').close());
-lightDismiss(document.getElementById('imgDialog'));
-lightDismiss(document.getElementById('dietDialog'));
+document.getElementById('closeSwapDialog').addEventListener('click', () => document.getElementById('swapDialog').close());
+document.getElementById('closeAddExDialog').addEventListener('click', () => document.getElementById('addExDialog').close());
+document.getElementById('closeExChartDialog').addEventListener('click', () => document.getElementById('exChartDialog').close());
+document.getElementById('closeReportDialog').addEventListener('click', () => document.getElementById('reportDialog').close());
+['imgDialog', 'dietDialog', 'swapDialog', 'addExDialog', 'exChartDialog', 'reportDialog'].forEach(id => lightDismiss(document.getElementById(id)));
+setInterval(() => {
+  if (document.visibilityState === 'visible' && state.activeTab !== 'history') {
+    const c = CARDS.find(x => x.id === state.activeTab);
+    if (c && state.drafts && state.drafts[c.id] && state.drafts[c.id].startedAt > 0) syncCardProgress(c);
+  }
+}, 30000);
 function buildIslandShortcutUrl(sec) {
   const s = Math.max(1, Math.round(Number(sec) || 0));
   return `shortcuts://run-shortcut?name=${encodeURIComponent('较劲计时')}&input=text&text=${encodeURIComponent(String(s))}`;
