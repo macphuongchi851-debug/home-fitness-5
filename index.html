@@ -198,7 +198,28 @@
     margin-bottom: 3px; font-size: 0.75rem; line-height: 1.25;
   }
   .cyc-badge { font-weight: 700; color: var(--accent-text); letter-spacing: 0.01em; white-space: nowrap; }
+  .cyc-badge.deload { color: var(--ok); }
   .cyc-meta { color: var(--ink-3); font-weight: 500; white-space: nowrap; }
+  .deload-active-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin-bottom: 10px; padding: 9px 12px; border-radius: 12px;
+    background: var(--ok-soft); border: 1px solid var(--ok);
+    font-size: 0.78rem; line-height: 1.4; color: var(--ok); font-weight: 600;
+  }
+  .deload-exit-btn {
+    flex-shrink: 0; white-space: nowrap; padding: 4px 10px; border-radius: 999px;
+    font-size: 0.75rem; font-weight: 700; color: var(--ok);
+    background: var(--surface-card); border: 1px solid var(--ok);
+  }
+  .cyc-pill.deload { background: var(--ok-soft); color: var(--ok); border-color: var(--ok); }
+  .cyc-deload-btn {
+    padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 600;
+    color: var(--ok); background: var(--ok-soft); border: 1px solid var(--ok); white-space: nowrap;
+  }
+  .deload-banner-cta {
+    margin-top: 8px; padding: 6px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+    color: var(--accent-ink); background: var(--accent); display: inline-flex; align-items: center;
+  }
   .top-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
   .top-h1 {
     margin: 0; font-family: var(--font-display); font-size: 1.15rem; font-weight: 700;
@@ -568,7 +589,7 @@
     border-color: var(--accent); background: var(--accent-soft); color: var(--accent-text);
   }
   .cyc-step.done strong { color: var(--ink); }
-  .cyc-sub-meta { margin-top: 8px; font-size: 0.75rem; color: var(--ink-3); display: flex; justify-content: space-between; }
+  .cyc-sub-meta { margin-top: 8px; font-size: 0.75rem; color: var(--ink-3); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 
   /* History & Almanac */
   .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
@@ -1177,6 +1198,9 @@ const DEFAULT_STATE = {
   autoRest: true,
   autoRestVer: 1,
   soundOn: true,
+  deloadMode: false,
+  deloadDoneIds: [],
+  deloadDrafts: {},
   drafts: {},
   history: [],
   metrics: []
@@ -1387,9 +1411,20 @@ function computeWarmupText(card, item, draft) {
   }
   return item.text;
 }
+function isDeloadActive() {
+  return !!(typeof state !== 'undefined' && state && state.deloadMode);
+}
+function getDraftStore() {
+  if (isDeloadActive()) {
+    if (!state.deloadDrafts || typeof state.deloadDrafts !== 'object') state.deloadDrafts = {};
+    return state.deloadDrafts;
+  }
+  if (!state.drafts || typeof state.drafts !== 'object') state.drafts = {};
+  return state.drafts;
+}
 function getLastExLog(cardId, exId) {
   for (const h of state.history) {
-    if (h && h.cardId === cardId && Array.isArray(h.exercises)) {
+    if (h && !h.deload && h.cardId === cardId && Array.isArray(h.exercises)) {
       const f = h.exercises.find(e => e && e.id === exId && Array.isArray(e.sets) && e.sets.length > 0);
       if (f) return f;
     }
@@ -1742,8 +1777,32 @@ function generateUniversalPlan(cfg) {
   };
 }
 function u_crunch_or(id) { return id || 'u_plank'; }
+function buildDeloadSets(card, ex) {
+  const n = ex.sets;
+  const ws = getExerciseWeights(ex);
+  const defW = pickDefaultWeight(ex);
+  const normDraftArr = (state && state.drafts && state.drafts[card.id] && state.drafts[card.id].sets && state.drafts[card.id].sets[ex.id]) || null;
+  const lastLog = getLastExLog(card.id, ex.id);
+  const refSets = (Array.isArray(normDraftArr) && normDraftArr.length) ? normDraftArr : (lastLog && lastLog.sets);
+  const baseW = (refSets && refSets[0] && typeof refSets[0].weight === 'string' && ws.includes(refSets[0].weight)) ? refSets[0].weight : defW;
+  const baseR = (refSets && refSets[0] && Number(refSets[0].reps) > 0) ? Math.round(Number(refSets[0].reps)) : ex.repMin;
+  if (ex.isDurationCardio) {
+    const easyW = ws[0] || baseW;
+    const easyMin = Math.max(20, Math.min(30, baseR - 5));
+    return [{ weight: easyW, reps: easyMin, done: false }];
+  }
+  if (ex.loadMult !== 0) {
+    const idx = ws.indexOf(baseW);
+    const lightW = (idx > 0) ? ws[idx - 1] : baseW;
+    return Array.from({ length: n }, () => ({ weight: lightW, reps: ex.repMin, done: false }));
+  }
+  const easyR = ex.isHoldCore ? Math.max(20, ex.repMin) : ex.repMin;
+  return Array.from({ length: n }, () => ({ weight: baseW, reps: easyR, done: false }));
+}
 function getEffectiveCardExercises(card, draft) {
-  const d = draft || (state && state.drafts && state.drafts[card.id]) || {};
+  const store = (typeof state !== 'undefined' && state) ? getDraftStore() : null;
+  const d = draft || (store && store[card.id]) || {};
+  const deloadOn = isDeloadActive();
   const swaps = (d.swaps && typeof d.swaps === 'object') ? d.swaps : {};
   const skipped = (d.skipped && typeof d.skipped === 'object') ? d.skipped : {};
   const setCounts = (d.setCounts && typeof d.setCounts === 'object') ? d.setCounts : {};
@@ -1753,7 +1812,8 @@ function getEffectiveCardExercises(card, draft) {
     const swId = swaps[base.id];
     const alt = (swId && swId !== base.id) ? findLibraryEx(swId) : null;
     const src = alt || base;
-    const rawN = src.isDurationCardio ? 1 : Number(setCounts[src.id] || (alt ? base.sets : base.sets));
+    const defN = deloadOn ? (src.isDurationCardio ? 1 : Math.max(1, Math.ceil(base.sets / 2))) : base.sets;
+    const rawN = src.isDurationCardio ? 1 : Number(setCounts[src.id] || defN);
     const nSets = src.isDurationCardio ? 1 : Math.max(1, Math.min(8, Math.round(rawN || src.sets)));
     const clone = Object.assign({}, src, {
       sets: nSets,
@@ -1772,7 +1832,8 @@ function getEffectiveCardExercises(card, draft) {
     if (usedIds.has(exId)) continue;
     const lib = findLibraryEx(exId);
     if (!lib || lib.isDurationCardio) continue;
-    const rawN = Number(setCounts[lib.id] || lib.sets);
+    const defN = deloadOn ? Math.max(1, Math.ceil(lib.sets / 2)) : lib.sets;
+    const rawN = Number(setCounts[lib.id] || defN);
     const nSets = Math.max(1, Math.min(8, Math.round(rawN || lib.sets)));
     const clone = Object.assign({}, lib, {
       sets: nSets,
@@ -1818,6 +1879,7 @@ function getExerciseHistorySeries(exId) {
   const hist = (state && Array.isArray(state.history)) ? state.history : [];
   for (let i = hist.length - 1; i >= 0; i--) {
     const h = hist[i];
+    if (h && h.deload) continue;
     const e = (h.exercises || []).find(item => item && (item.id === exId || (matchName && item.name === matchName)));
     if (!e || !Array.isArray(e.sets) || !e.sets.length) continue;
     let maxKg = 0, bestE1RM = 0, maxReps = 0, totalReps = 0, tonnageKg = 0;
@@ -1863,6 +1925,7 @@ function getExerciseHistoricalBest(ex) {
   return { hasBaseline: true, bestE1RM, bestKg, bestReps, bestWIdx, rounds: series.length };
 }
 function detectExercisePR(ex, completedSets) {
+  if (isDeloadActive()) return { isPR: false };
   if (!ex || ex.isDurationCardio || !Array.isArray(completedSets) || !completedSets.length) return { isPR: false };
   const hist = getExerciseHistoricalBest(ex);
   if (!hist.hasBaseline) return { isPR: false };
@@ -1909,7 +1972,7 @@ function computeSessionStats(card, draft) {
   const elapsedMin = (draft && draft.startedAt > 0 && doneSets > 0)
     ? Math.max(1, Math.min(180, Math.round((Date.now() - draft.startedAt) / 60000)))
     : 0;
-  const prevCardLog = (state && Array.isArray(state.history)) ? state.history.find(h => h.cardId === card.id) : null;
+  const prevCardLog = (state && Array.isArray(state.history)) ? state.history.find(h => h.cardId === card.id && !h.deload) : null;
   let prevTonnageKg = 0;
   if (prevCardLog) {
     if (Number(prevCardLog.tonnageKg) > 0) prevTonnageKg = Number(prevCardLog.tonnageKg);
@@ -1948,8 +2011,9 @@ function computeWeeklyMuscleVolume() {
     for (const e of (h.exercises || [])) addExSets(e.id, e.name, Array.isArray(e.sets) ? e.sets.length : 0);
   }
   // Include live checked sets from current in-progress drafts so the meter responds immediately!
+  const curStore = (state) ? getDraftStore() : null;
   for (const c of getActiveCards()) {
-    const d = state && state.drafts && state.drafts[c.id];
+    const d = curStore && curStore[c.id];
     if (!d) continue;
     for (const ex of getEffectiveCardExercises(c, d)) {
       if (ex._skipped || ex.isDurationCardio) continue;
@@ -1965,24 +2029,30 @@ function computeWeeklyMuscleVolume() {
   }));
 }
 function checkDeloadSignal() {
+  if (isDeloadActive()) return null;
   if (!state || !Array.isArray(state.history) || state.history.length < 3) return null;
   const todayStr = getTodayStr();
   const cut7 = new Date(); cut7.setDate(cut7.getDate() - 6);
   const cut7Str = `${cut7.getFullYear()}-${String(cut7.getMonth()+1).padStart(2,'0')}-${String(cut7.getDate()).padStart(2,'0')}`;
   let hardCount = 0;
   for (const h of state.history) {
+    if (h && h.deload) break;
     if (h.date >= cut7Str && h.date <= todayStr) {
       for (const e of (h.exercises || [])) if (e.effort === 'hard') hardCount++;
     }
   }
   if (hardCount >= 3) {
-    return `近七天已有 ${hardCount} 项体感标为「困难」，建议下轮安排一次轻重量减载恢复（重量打七折或组数减半）。`;
+    return `近七天已有 ${hardCount} 项体感标为「困难」，建议下轮安排一次轻重量减载恢复（组数减半、重量降1档）。`;
   }
   const cut42 = new Date(); cut42.setDate(cut42.getDate() - 41);
   const cut42Str = `${cut42.getFullYear()}-${String(cut42.getMonth()+1).padStart(2,'0')}-${String(cut42.getDate()).padStart(2,'0')}`;
-  const recent6w = state.history.filter(h => h.date >= cut42Str && h.date <= todayStr);
-  if (recent6w.length >= 24) {
-    return `近六周已持续高强度完成 ${recent6w.length} 练，建议下周插入一次减载周（保留动作质量、总组数减半）以刷新力量平台。`;
+  let streak6w = 0;
+  for (const h of state.history) {
+    if (h && h.deload) break;
+    if (h.date >= cut42Str && h.date <= todayStr) streak6w++;
+  }
+  if (streak6w >= 24) {
+    return `近六周已持续高强度完成 ${streak6w} 练，建议插入一次减载周期（组数减半、轻推保状态）刷新力量平台。`;
   }
   return null;
 }
@@ -2093,9 +2163,15 @@ function sanitizeState(raw, defaults) {
       if (typeof val === 'string' && allLib.some(e => e.id === val)) out.openEx[c.id] = val;
     }
   }
-  if (raw.drafts && typeof raw.drafts === 'object') {
+  out.deloadMode = !!raw.deloadMode;
+  out.deloadDoneIds = Array.isArray(raw.deloadDoneIds)
+    ? [...new Set(raw.deloadDoneIds.filter(id => typeof id === 'string' && allCards.some(c => c.id === id)))]
+    : [];
+  const cleanDraftMap = (rawMap) => {
+    const dest = {};
+    if (!rawMap || typeof rawMap !== 'object') return dest;
     for (const c of allCards) {
-      const d = raw.drafts[c.id];
+      const d = rawMap[c.id];
       if (!d || typeof d !== 'object') continue;
       const cleanChecks = {};
       if (d.checks && typeof d.checks === 'object') {
@@ -2143,13 +2219,16 @@ function sanitizeState(raw, defaults) {
       const cleanExtras = Array.isArray(d.extraExIds)
         ? [...new Set(d.extraExIds.filter(id => typeof id === 'string' && allLib.some(e => e.id === id && !e.isDurationCardio)))].slice(0, 3)
         : [];
-      out.drafts[c.id] = {
+      dest[c.id] = {
         checks: cleanChecks, sets: cleanSets, efforts: cleanEfforts,
         setCounts: cleanSetCounts, swaps: cleanSwaps, skipped: cleanSkipped, extraExIds: cleanExtras,
         startedAt: Number(d.startedAt) || 0
       };
     }
-  }
+    return dest;
+  };
+  out.drafts = cleanDraftMap(raw.drafts);
+  out.deloadDrafts = cleanDraftMap(raw.deloadDrafts);
   if (Array.isArray(raw.history)) {
     out.history = raw.history
       .filter(h => h && typeof h === 'object' && typeof h.cardId === 'string')
@@ -2174,6 +2253,7 @@ function sanitizeState(raw, defaults) {
           time: String(h.time || '').slice(0, 5),
           round: Math.max(1, Math.round(Number(h.round) || 1)),
           cycle: Math.max(0, Math.round(Number(h.cycle) || 0)),
+          deload: !!h.deload,
           cardId: h.cardId,
           cardTitle: card ? `${card.numCn} ${card.shortTitle}` : String(h.cardTitle || h.cardId).slice(0, 24),
           totalSets: Math.max(0, Math.round(Number(h.totalSets) || 0)),
@@ -2202,11 +2282,11 @@ function sanitizeState(raw, defaults) {
   return out;
 }
 function ensureDraft(card) {
-  if (!state.drafts || typeof state.drafts !== 'object') state.drafts = {};
-  if (!state.drafts[card.id] || typeof state.drafts[card.id] !== 'object') {
-    state.drafts[card.id] = { checks: {}, sets: {}, efforts: {}, setCounts: {}, swaps: {}, skipped: {}, extraExIds: [], startedAt: 0 };
+  const store = getDraftStore();
+  if (!store[card.id] || typeof store[card.id] !== 'object') {
+    store[card.id] = { checks: {}, sets: {}, efforts: {}, setCounts: {}, swaps: {}, skipped: {}, extraExIds: [], startedAt: 0 };
   }
-  const draft = state.drafts[card.id];
+  const draft = store[card.id];
   if (!draft.checks || typeof draft.checks !== 'object') draft.checks = {};
   if (!draft.sets || typeof draft.sets !== 'object') draft.sets = {};
   if (!draft.efforts || typeof draft.efforts !== 'object') draft.efforts = {};
@@ -2218,12 +2298,14 @@ function ensureDraft(card) {
   for (const ex of effList) {
     const n = ex.sets;
     if (!Array.isArray(draft.sets[ex.id]) || draft.sets[ex.id].length === 0) {
-      draft.sets[ex.id] = buildNextWeekSets(card, ex, getLastExLog(card.id, ex.id));
+      draft.sets[ex.id] = isDeloadActive()
+        ? buildDeloadSets(card, ex)
+        : buildNextWeekSets(card, ex, getLastExLog(card.id, ex.id));
     }
     const arr = draft.sets[ex.id];
     while (arr.length < n) {
       const prev = arr[arr.length - 1] || arr[0];
-      arr.push({ weight: prev ? prev.weight : ex.defaultWeight, reps: prev ? prev.reps : ex.repMin, done: false });
+      arr.push({ weight: prev ? prev.weight : pickDefaultWeight(ex), reps: prev ? prev.reps : ex.repMin, done: false });
     }
   }
   return draft;
@@ -2636,7 +2718,8 @@ function getNextCardId(cardId) {
   return idx >= 0 ? cards[(idx + 1) % cards.length].id : cards[0].id;
 }
 function cardHasProgress(card) {
-  const d = state.drafts && state.drafts[card.id];
+  const store = getDraftStore();
+  const d = store && store[card.id];
   if (!d) return false;
   if (d.checks && Object.values(d.checks).some(Boolean)) return true;
   if (d.sets) {
@@ -2655,7 +2738,8 @@ function findInProgressCard() {
   return cards.find(c => cardHasProgress(c)) || null;
 }
 function firstUnfinishedExId(card) {
-  const d = state.drafts && state.drafts[card.id];
+  const store = getDraftStore();
+  const d = store && store[card.id];
   const eff = getEffectiveCardExercises(card, d).filter(e => !e._skipped);
   if (!eff.length) return card.exercises[0].id;
   if (!d || !d.sets) return eff[0].id;
@@ -3152,15 +3236,36 @@ function syncChrome() {
   document.getElementById('appShell').classList.toggle('wide-mode', !!state.expandAll && state.activeTab !== 'history');
 }
 
+function toggleDeloadMode(enable) {
+  const on = !!enable;
+  if (on) {
+    state.deloadMode = true;
+    state.deloadDoneIds = [];
+    state.deloadDrafts = {};
+    if (state.activeTab === 'history') state.activeTab = getActiveCards()[0].id;
+    saveState(); syncTabHash(); renderAll(); window.scrollTo({ top: 0 });
+    showToast('已开启减载恢复周期：组数减半、重量降 1 档，不覆盖正常记录', 2800);
+  } else {
+    state.deloadMode = false;
+    state.deloadDoneIds = [];
+    state.deloadDrafts = {};
+    saveState(); renderAll();
+    showToast('已退出减载模式，已恢复正常周期与原重量', 2400);
+  }
+}
+
 function renderTabs() {
   const bar = document.getElementById('bottomDock'); bar.textContent = '';
   const cyc = computeCycleProgress();
+  const deloadOn = isDeloadActive();
+  const dlSet = new Set(Array.isArray(state.deloadDoneIds) ? state.deloadDoneIds : []);
   const activeCards = getActiveCards();
   bar.style.gridTemplateColumns = `repeat(${activeCards.length + 1}, 1fr)`;
   activeCards.forEach(c => {
     const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab');
     const act = state.activeTab === c.id; b.setAttribute('aria-selected', String(act));
-    b.className = 'ftab' + (act ? ' active' : '') + (cyc.inCycleDoneIds.has(c.id) ? ' done-cycle' : '');
+    const isDoneDot = deloadOn ? dlSet.has(c.id) : cyc.inCycleDoneIds.has(c.id);
+    b.className = 'ftab' + (act ? ' active' : '') + (isDoneDot ? ' done-cycle' : '');
     b.dataset.tab = c.id;
     b.innerHTML = `<span class="fv">${escHtml(c.numCn)}</span><span>${escHtml(c.shortTab)}</span>`;
     b.addEventListener('click', () => { state.activeTab = c.id; state.manualTab = true; state.tabAutoVer = 1; saveState(); syncTabHash(); renderAll(); window.scrollTo({ top: 0 }); });
@@ -3170,7 +3275,7 @@ function renderTabs() {
   const hAct = state.activeTab === 'history'; hb.setAttribute('aria-selected', String(hAct));
   hb.className = 'ftab' + (hAct ? ' active' : '');
   hb.dataset.tab = 'history';
-  hb.innerHTML = `<span class="fv">记录</span><span class="num">第${cyc.currentCycle}周期</span>`;
+  hb.innerHTML = `<span class="fv">记录</span><span class="num">${deloadOn ? '减载中' : `第${cyc.currentCycle}周期`}</span>`;
   hb.addEventListener('click', () => { state.activeTab = 'history'; state.manualTab = true; state.tabAutoVer = 1; saveState(); syncTabHash(); renderAll(); window.scrollTo({ top: 0 }); });
   bar.appendChild(hb);
 }
@@ -3337,16 +3442,36 @@ function isExerciseExpanded(card, ex, activeExId) {
 
 function renderCardView(card) {
   const cyc = computeCycleProgress();
+  const deloadOn = isDeloadActive();
+  const dlDone = Array.isArray(state.deloadDoneIds) ? state.deloadDoneIds.length : 0;
   const cardRound = (cyc.perCardCount[card.id] || 0) + 1;
-  document.getElementById('topCycleMain').textContent = `第 ${cyc.currentCycle} 周期（${cyc.inCycleDoneCount}/${cyc.totalCards} 练）`;
-  document.getElementById('topCycleMeta').textContent = cyc.completedCycles > 0
-    ? `已完 ${cyc.completedCycles} 周期，本卡第 ${cardRound} 轮`
-    : `本卡第 ${cardRound} 轮`;
+  const cMain = document.getElementById('topCycleMain');
+  cMain.classList.toggle('deload', deloadOn);
+  if (deloadOn) {
+    cMain.textContent = `减载恢复中（${dlDone}/${cyc.totalCards} 练）`;
+    document.getElementById('topCycleMeta').textContent = '组数减半降1档，完后自动恢复';
+  } else {
+    cMain.textContent = `第 ${cyc.currentCycle} 周期（${cyc.inCycleDoneCount}/${cyc.totalCards} 练）`;
+    document.getElementById('topCycleMeta').textContent = cyc.completedCycles > 0
+      ? `已完 ${cyc.completedCycles} 周期，本卡第 ${cardRound} 轮`
+      : `本卡第 ${cardRound} 轮`;
+  }
   document.getElementById('topTitle').textContent = `${card.numCn} ${card.shortTitle}`;
   document.getElementById('topSub').textContent = card.subtitle;
   document.getElementById('appShell').classList.toggle('wide-mode', !!state.expandAll);
   const main = document.getElementById('appMain'); main.textContent = '';
   const draft = ensureDraft(card);
+
+  if (deloadOn) {
+    const dBar = document.createElement('div'); dBar.className = 'deload-active-bar'; dBar.id = 'deloadActiveBar';
+    const dTxt = document.createElement('span');
+    dTxt.textContent = '减载恢复：组数减半、降 1 档轻推（留余力，原重已保护）';
+    const dExit = document.createElement('button'); dExit.type = 'button'; dExit.className = 'deload-exit-btn'; dExit.id = 'exitDeloadCardBtn';
+    dExit.textContent = '退出减载';
+    dExit.addEventListener('click', () => toggleDeloadMode(false));
+    dBar.append(dTxt, dExit);
+    main.appendChild(dBar);
+  }
 
   main.appendChild(renderFold(card.warmupTitle || '练前热身', card.warmup, card, 'warm', draft));
 
@@ -3498,15 +3623,21 @@ function renderCardView(card) {
 
     const last = getLastExLog(card.id, ex.id);
     if (last && Array.isArray(last.sets) && last.sets.length) {
-      const exWs = getExerciseWeights(ex);
-      const prevWi = exWs.indexOf(last.sets[0].weight);
-      const nextW = (prevWi >= 0 && prevWi + 1 < exWs.length) ? exWs[prevWi + 1] : null;
-      const d = computeDeltaInfo(card, ex, rows, last, nSets, nextW);
       const ll = document.createElement('div'); ll.className = 'last-line num';
       const lSpan = document.createElement('span');
-      const effTxt = last.effort && EFFORT_LABELS[last.effort] ? ` · 上轮${EFFORT_LABELS[last.effort]}` : '';
-      lSpan.textContent = `上轮 ${formatLastWeightSummary(last.sets)}（${last.sets.map(s => s.reps).join('/')}）${effTxt}`;
-      const dSpan = document.createElement('span'); dSpan.className = d.cls; dSpan.textContent = d.text;
+      const dSpan = document.createElement('span');
+      if (isDeloadActive()) {
+        lSpan.textContent = `正常基线 ${formatLastWeightSummary(last.sets)}（${last.sets.map(s => s.reps).join('/')}）`;
+        dSpan.className = 'delta-tag'; dSpan.style.color = 'var(--ok)'; dSpan.textContent = '原重已保护';
+      } else {
+        const exWs = getExerciseWeights(ex);
+        const prevWi = exWs.indexOf(last.sets[0].weight);
+        const nextW = (prevWi >= 0 && prevWi + 1 < exWs.length) ? exWs[prevWi + 1] : null;
+        const d = computeDeltaInfo(card, ex, rows, last, nSets, nextW);
+        const effTxt = last.effort && EFFORT_LABELS[last.effort] ? ` · 上轮${EFFORT_LABELS[last.effort]}` : '';
+        lSpan.textContent = `上轮 ${formatLastWeightSummary(last.sets)}（${last.sets.map(s => s.reps).join('/')}）${effTxt}`;
+        dSpan.className = d.cls; dSpan.textContent = d.text;
+      }
       ll.append(lSpan, dSpan); body.appendChild(ll);
     }
 
@@ -4116,33 +4247,53 @@ function completeCard(card, btnEl) {
     }, 3500);
     return;
   }
+  const wasDeload = isDeloadActive();
   const cycBefore = computeCycleProgress();
   const maxR = state.history.filter(h => h.cardId === card.id).reduce((m, h) => Math.max(m, Number(h.round) || 0), 0);
   const durMin = draft.startedAt > 0 ? Math.max(1, Math.min(180, Math.round((Date.now() - draft.startedAt) / 60000))) : 0;
   const prStrings = stats.prs.map(p => `${p.name} · ${p.detail}`);
   const rec = {
     id: String(Date.now()), date: getTodayStr(), time: new Date().toTimeString().slice(0, 5),
-    round: maxR + 1, cycle: cycBefore.currentCycle, cardId: card.id, cardTitle: `${card.numCn} ${card.shortTitle}`,
+    round: maxR + 1, cycle: cycBefore.currentCycle, deload: wasDeload, cardId: card.id, cardTitle: `${card.numCn} ${card.shortTitle}`,
     totalSets: stats.doneSets, durationMin: durMin, tonnageKg: stats.tonnageKg, prs: prStrings,
     exercises: exLogs
   };
-  const prevTonnageKg = stats.prevTonnageKg;
+  const prevTonnageKg = wasDeload ? 0 : stats.prevTonnageKg;
   state.history.unshift(rec);
-  const cycAfter = computeCycleProgress();
-  const finishedCyc = cycAfter.completedCycles > cycBefore.completedCycles ? cycAfter.completedCycles : 0;
-  const cycleNote = finishedCyc > 0 ? `第 ${finishedCyc} 周期圆满收官 · 下一练开启第 ${finishedCyc + 1} 周期` : '';
-  const hasEffortAdjust = exLogs.some(e => !!e.effort);
-  draft.checks = {}; draft.efforts = {}; draft.startedAt = 0;
-  draft.swaps = {}; draft.skipped = {}; draft.extraExIds = []; draft.setCounts = {};
-  Object.values(draft.sets || {}).forEach(arr => { if (Array.isArray(arr)) arr.forEach(s => { if (s) s.done = false; }); });
-  card.exercises.forEach(ex => {
-    const prevDraft = draft.sets[ex.id];
-    const lg = exLogs.find(e => e.id === ex.id);
-    if (lg) draft.sets[ex.id] = buildNextWeekSets(card, ex, lg, prevDraft);
-  });
+  const actCards = getActiveCards();
+  let cycleNote = '';
+  let finishedCyc = 0;
+  let deloadAutoFinished = false;
+  const hasEffortAdjust = !wasDeload && exLogs.some(e => !!e.effort);
+
+  if (wasDeload) {
+    if (!Array.isArray(state.deloadDoneIds)) state.deloadDoneIds = [];
+    if (!state.deloadDoneIds.includes(card.id)) state.deloadDoneIds.push(card.id);
+    if (state.deloadDrafts) delete state.deloadDrafts[card.id];
+    if (actCards.every(c => state.deloadDoneIds.includes(c.id))) {
+      deloadAutoFinished = true;
+      state.deloadMode = false;
+      state.deloadDoneIds = [];
+      state.deloadDrafts = {};
+      cycleNote = '减载周期圆满收官 · 已自动恢复正常训练与原重量';
+    } else {
+      cycleNote = `减载恢复（${state.deloadDoneIds.length}/${actCards.length} 练）· 轻推归档完成`;
+    }
+  } else {
+    const cycAfter = computeCycleProgress();
+    finishedCyc = cycAfter.completedCycles > cycBefore.completedCycles ? cycAfter.completedCycles : 0;
+    cycleNote = finishedCyc > 0 ? `第 ${finishedCyc} 周期圆满收官 · 下一练开启第 ${finishedCyc + 1} 周期` : '';
+    draft.checks = {}; draft.efforts = {}; draft.startedAt = 0;
+    draft.swaps = {}; draft.skipped = {}; draft.extraExIds = []; draft.setCounts = {};
+    Object.values(draft.sets || {}).forEach(arr => { if (Array.isArray(arr)) arr.forEach(s => { if (s) s.done = false; }); });
+    card.exercises.forEach(ex => {
+      const prevDraft = draft.sets[ex.id];
+      const lg = exLogs.find(e => e.id === ex.id);
+      if (lg) draft.sets[ex.id] = buildNextWeekSets(card, ex, lg, prevDraft);
+    });
+  }
   state.openEx[card.id] = card.exercises[0].id;
   const nextId = getNextCardId(card.id);
-  const actCards = getActiveCards();
   const nextCard = actCards.find(c => c.id === nextId) || actCards[0];
   state.activeTab = nextId;
   state.manualTab = false;
@@ -4150,9 +4301,13 @@ function completeCard(card, btnEl) {
   saveState(); syncTabHash(); closeTimer(false); playBeep(1046, 0.11, 2, 0.09); renderAll();
   window.scrollTo({ top: 0 });
   openReportDialog(rec, prevTonnageKg, nextCard, cycleNote);
-  showToast(finishedCyc > 0
-    ? `第 ${finishedCyc} 周期全部完成！下一次开启第 ${finishedCyc + 1} 周期`
-    : `第 ${rec.cycle} 周期「${card.numCn}」已归档${hasEffortAdjust ? '（下轮已按体感微调）' : ''}`, 2600);
+  showToast(deloadAutoFinished
+    ? '减载周期完成！已自动切回正常周期并恢复原重量'
+    : (wasDeload
+      ? `减载「${card.numCn}」已轻推归档（正常重量未受影响）`
+      : (finishedCyc > 0
+        ? `第 ${finishedCyc} 周期全部完成！下一次开启第 ${finishedCyc + 1} 周期`
+        : `第 ${rec.cycle} 周期「${card.numCn}」已归档${hasEffortAdjust ? '（下轮已按体感微调）' : ''}`)), 2600);
 }
 
 function copyTextReliable(txt) {
@@ -4256,32 +4411,43 @@ function renderHistory() {
   const actPlan = getActivePlan();
   const actCards = getActiveCards();
   const cyc = computeCycleProgress();
-  document.getElementById('topCycleMain').textContent = `已完整完成 ${cyc.completedCycles} 个周期`;
-  document.getElementById('topCycleMeta').textContent = `当前第 ${cyc.currentCycle} 周期（${cyc.inCycleDoneCount}/${cyc.totalCards}）`;
+  const deloadOn = isDeloadActive();
+  const dlSet = new Set(Array.isArray(state.deloadDoneIds) ? state.deloadDoneIds : []);
+  const hMain = document.getElementById('topCycleMain');
+  hMain.classList.toggle('deload', deloadOn);
+  hMain.textContent = deloadOn ? `减载恢复中（${dlSet.size}/${cyc.totalCards} 练）` : `已完整完成 ${cyc.completedCycles} 个周期`;
+  document.getElementById('topCycleMeta').textContent = deloadOn
+    ? `累计已完 ${cyc.completedCycles} 周期`
+    : `当前第 ${cyc.currentCycle} 周期（${cyc.inCycleDoneCount}/${cyc.totalCards}）`;
   document.getElementById('topTitle').textContent = '训练记录';
   document.getElementById('topSub').textContent = `${actPlan.name}，累计 ${cyc.totalSessions} 练`;
-  document.getElementById('topFrac').textContent = `第 ${cyc.currentCycle} 周期`;
-  document.getElementById('topFill').style.width = `${Math.round((cyc.inCycleDoneCount / cyc.totalCards) * 100)}%`;
+  document.getElementById('topFrac').textContent = deloadOn ? '减载恢复' : `第 ${cyc.currentCycle} 周期`;
+  document.getElementById('topFill').style.width = `${Math.round(((deloadOn ? dlSet.size : cyc.inCycleDoneCount) / cyc.totalCards) * 100)}%`;
   const sb = document.getElementById('sessionBar'); if (sb) sb.hidden = true;
   document.getElementById('appShell').classList.remove('wide-mode');
   const main = document.getElementById('appMain'); main.textContent = '';
 
-  // Cycle Overview Panel (Instantly shows completed cycles + current cycle card checklist!)
+  // Cycle Overview Panel (Instantly shows completed cycles + current cycle / deload checklist + 1-tap Deload Switch!)
   const cp = document.createElement('section'); cp.className = 'cycle-panel num'; cp.id = 'cyclePanel';
   const ch = document.createElement('div'); ch.className = 'cyc-head';
   const ct = document.createElement('div'); ct.className = 'cyc-title';
-  ct.innerHTML = `已完整完成 <strong>${cyc.completedCycles}</strong> 个周期`;
-  const cpill = document.createElement('span'); cpill.className = 'cyc-pill';
-  cpill.textContent = `第 ${cyc.currentCycle} 周期 · ${cyc.inCycleDoneCount}/${cyc.totalCards}`;
+  ct.innerHTML = deloadOn
+    ? `减载恢复周期进行中`
+    : `已完整完成 <strong>${cyc.completedCycles}</strong> 个周期`;
+  const cpill = document.createElement('span'); cpill.className = 'cyc-pill' + (deloadOn ? ' deload' : '');
+  cpill.textContent = deloadOn
+    ? `已轻推 ${dlSet.size}/${cyc.totalCards} 练`
+    : `第 ${cyc.currentCycle} 周期 · ${cyc.inCycleDoneCount}/${cyc.totalCards}`;
   ch.append(ct, cpill);
   const strip = document.createElement('div'); strip.className = 'cyc-strip';
   strip.style.gridTemplateColumns = `repeat(${cyc.totalCards}, 1fr)`;
   cyc.cards.forEach(cc => {
+    const isStepDone = deloadOn ? dlSet.has(cc.id) : cc.doneInCycle;
     const sbBtn = document.createElement('button'); sbBtn.type = 'button';
-    sbBtn.className = 'cyc-step' + (cc.doneInCycle ? ' done' : '');
+    sbBtn.className = 'cyc-step' + (isStepDone ? ' done' : '');
     sbBtn.dataset.cycCard = cc.id;
     const nm = document.createElement('strong'); nm.textContent = cc.numCn;
-    const st = document.createElement('span'); st.textContent = cc.doneInCycle ? '✓ 已练' : '待练';
+    const st = document.createElement('span'); st.textContent = isStepDone ? (deloadOn ? '✓ 减载' : '✓ 已练') : '待练';
     sbBtn.append(nm, st);
     sbBtn.addEventListener('click', () => {
       state.activeTab = cc.id; state.manualTab = true; state.tabAutoVer = 1;
@@ -4290,7 +4456,14 @@ function renderHistory() {
     strip.appendChild(sbBtn);
   });
   const cMeta = document.createElement('div'); cMeta.className = 'cyc-sub-meta';
-  cMeta.innerHTML = `<span>当前方案累计 <strong>${cyc.totalSessions}</strong> 练</span><span>每完成 ${cyc.totalCards} 练 = 1 个完整周期</span>`;
+  const cLeft = document.createElement('span');
+  cLeft.innerHTML = deloadOn
+    ? '组数减半降 1 档，不覆盖正常重量'
+    : `累计 <strong>${cyc.totalSessions}</strong> 练（每 ${cyc.totalCards} 练 = 1 周期）`;
+  const dlBtn = document.createElement('button'); dlBtn.type = 'button'; dlBtn.className = 'cyc-deload-btn'; dlBtn.id = 'toggleDeloadBtn';
+  dlBtn.textContent = deloadOn ? '退出减载' : '开启减载周期';
+  dlBtn.addEventListener('click', () => toggleDeloadMode(!deloadOn));
+  cMeta.append(cLeft, dlBtn);
   cp.append(ch, strip, cMeta);
   main.appendChild(cp);
 
@@ -4333,7 +4506,11 @@ function renderHistory() {
   const deloadMsg = checkDeloadSignal();
   if (deloadMsg) {
     const dl = document.createElement('div'); dl.className = 'deload-note'; dl.id = 'deloadBanner';
-    dl.textContent = deloadMsg;
+    const dt = document.createElement('div'); dt.textContent = deloadMsg;
+    const db = document.createElement('button'); db.type = 'button'; db.className = 'deload-banner-cta'; db.id = 'bannerStartDeloadBtn';
+    db.textContent = '一键开启减载周期';
+    db.addEventListener('click', () => toggleDeloadMode(true));
+    dl.append(dt, db);
     main.appendChild(dl);
   }
 
@@ -4428,10 +4605,11 @@ function renderHistory() {
   });
   main.appendChild(fs);
 
-  // Progression Comparison (Safe DOM creation, clickable rows open SVG strength curve!)
+  // Progression Comparison (Safe DOM creation, skips deload records so baselines stay pure!)
   const exMap = new Map();
   for (let i = state.history.length - 1; i >= 0; i--) {
     const h = state.history[i];
+    if (h && h.deload) continue;
     (h.exercises || []).forEach(e => {
       if (!e || !Array.isArray(e.sets) || !e.sets.length) return;
       const snap = `${formatLastWeightSummary(e.sets)} (${e.sets.map(s => s.reps).join('/')})`;
@@ -4474,7 +4652,8 @@ function renderHistory() {
       const hd = document.createElement('div'); hd.className = 'h-head';
       const titleSt = document.createElement('strong');
       const tonTag = h.tonnageKg > 0 ? ` · ${h.tonnageKg.toLocaleString()}kg` : '';
-      titleSt.textContent = `${h.cardTitle}（第${h.cycle || h.round || 1}周期${h.durationMin ? ` ${h.durationMin}分` : ''}${tonTag}）`;
+      const dlTag = h.deload ? '·减载' : '';
+      titleSt.textContent = `${h.cardTitle}（第${h.cycle || h.round || 1}周期${dlTag}${h.durationMin ? ` ${h.durationMin}分` : ''}${tonTag}）`;
       const dtSp = document.createElement('span'); dtSp.style.cssText = 'font-size:0.8125rem;color:var(--ink-3);';
       dtSp.textContent = `${h.date} ${h.time || ''}`.trim();
       hd.append(titleSt, dtSp);
@@ -4519,29 +4698,32 @@ function renderHistory() {
 }
 
 function reconcileDraftsForEquipment() {
-  for (const card of getAllPlanCards()) {
-    const d = state.drafts && state.drafts[card.id];
-    if (!d || !d.sets) continue;
-    for (const ex of getEffectiveCardExercises(card, d)) {
-      if (!ex.equipType) continue;
-      const arr = d.sets[ex.id];
-      if (!Array.isArray(arr)) continue;
-      const ws = getExerciseWeights(ex);
-      if (!ws.length) continue;
-      arr.forEach(s => {
-        if (!s || s.done || ws.includes(s.weight)) return;
-        const curKg = parseKg(s.weight);
-        if (curKg > 0) {
-          let best = ws[0], diff = Infinity;
-          for (const w of ws) {
-            const k = parseKg(w);
-            if (k > 0 && Math.abs(k - curKg) < diff) { diff = Math.abs(k - curKg); best = w; }
+  for (const map of [state.drafts, state.deloadDrafts]) {
+    if (!map || typeof map !== 'object') continue;
+    for (const card of getAllPlanCards()) {
+      const d = map[card.id];
+      if (!d || !d.sets) continue;
+      for (const ex of getEffectiveCardExercises(card, d)) {
+        if (!ex.equipType) continue;
+        const arr = d.sets[ex.id];
+        if (!Array.isArray(arr)) continue;
+        const ws = getExerciseWeights(ex);
+        if (!ws.length) continue;
+        arr.forEach(s => {
+          if (!s || s.done || ws.includes(s.weight)) return;
+          const curKg = parseKg(s.weight);
+          if (curKg > 0) {
+            let best = ws[0], diff = Infinity;
+            for (const w of ws) {
+              const k = parseKg(w);
+              if (k > 0 && Math.abs(k - curKg) < diff) { diff = Math.abs(k - curKg); best = w; }
+            }
+            s.weight = best;
+          } else {
+            s.weight = pickDefaultWeight(ex);
           }
-          s.weight = best;
-        } else {
-          s.weight = pickDefaultWeight(ex);
-        }
-      });
+        });
+      }
     }
   }
 }
@@ -4647,6 +4829,20 @@ function openSetupDialog(initialTab = 'plans') {
       addP.textContent = '+ 30 秒智能生成新计划';
       addP.addEventListener('click', () => { curTab = 'create'; renderSetup(); });
       body.appendChild(addP);
+
+      const dlCard = document.createElement('div'); dlCard.className = 'plan-card' + (isDeloadActive() ? ' active' : '');
+      dlCard.style.marginTop = '12px';
+      const dlInfo = document.createElement('div'); dlInfo.className = 'plan-info';
+      const dlN = document.createElement('div'); dlN.className = 'plan-name'; dlN.textContent = '周期恢复 · 减载模式';
+      const dlM = document.createElement('div'); dlM.className = 'plan-meta';
+      dlM.textContent = '组数减半降1档轻推，不污染原重量，满1周期自动恢复';
+      dlInfo.append(dlN, dlM);
+      const dlAct = document.createElement('button'); dlAct.type = 'button'; dlAct.id = 'setupDeloadBtn';
+      dlAct.className = 'cyc-deload-btn';
+      dlAct.textContent = isDeloadActive() ? '退出减载' : '开启减载';
+      dlAct.addEventListener('click', () => { dlg.close(); toggleDeloadMode(!isDeloadActive()); });
+      dlCard.append(dlInfo, dlAct);
+      body.appendChild(dlCard);
 
       const inst = document.createElement('div'); inst.className = 'install-card';
       const ih = document.createElement('strong'); ih.textContent = '安装到手机桌面（iOS & 安卓 100% 离线可用）';
@@ -4847,7 +5043,8 @@ document.getElementById('closeSetupDialog').addEventListener('click', () => docu
 setInterval(() => {
   if (document.visibilityState === 'visible' && state.activeTab !== 'history') {
     const c = getActiveCards().find(x => x.id === state.activeTab);
-    if (c && state.drafts && state.drafts[c.id] && state.drafts[c.id].startedAt > 0) syncCardProgress(c);
+    const store = getDraftStore();
+    if (c && store && store[c.id] && store[c.id].startedAt > 0) syncCardProgress(c);
   }
 }, 30000);
 function buildIslandShortcutUrl(sec) {
