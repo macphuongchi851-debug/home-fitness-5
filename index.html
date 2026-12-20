@@ -7,11 +7,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" id="metaStatusStyle" content="default" />
 <meta name="apple-mobile-web-app-title" content="较劲" />
-<link rel="manifest" href="./manifest.webmanifest?v=jiaojin15" />
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=jiaojin15" />
-<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=jiaojin15" />
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=jiaojin15" />
-<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=jiaojin15" />
+<link rel="manifest" href="./manifest.webmanifest?v=jiaojin16" />
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=jiaojin16" />
+<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=jiaojin16" />
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=jiaojin16" />
+<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=jiaojin16" />
 <title>较劲</title>
 <script>
 /* Zero-FOUC synchronous pre-paint theme bootstrap */
@@ -598,31 +598,94 @@
   [data-theme="dark"] .ghost-btn { border-radius: 999px; color: var(--ink); }
   .confirm-arm { border-color: var(--warn) !important; color: var(--warn) !important; background: var(--warn-bg) !important; }
 
-  /* Floating iOS 26 Capsule Bottom Dock */
+  /* Flush Native iOS/Android 4-Tab Frosted Bottom Bar (Zero bottom gap leak!) */
   .floating-dock {
-    position: fixed; left: 50%; transform: translateX(-50%);
-    bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 50;
-    width: min(calc(100% - 20px), 492px);
-    padding: 5px; border-radius: 999px;
-    background: var(--surface-dock);
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+    background: rgba(255, 255, 255, 0.96);
     backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
-    border: 1px solid var(--dock-border);
-    box-shadow: var(--shadow-dock);
-    display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px;
+    border-top: 1px solid var(--rule);
+    padding: 5px 8px calc(6px + env(safe-area-inset-bottom));
   }
-  .ftab {
-    display: flex; flex-direction: column; align-items: center; padding: 6px 2px;
-    border-radius: 999px; font-size: 0.75rem; color: var(--ink-2); line-height: 1.2; position: relative;
+  [data-theme="dark"] .floating-dock {
+    background: rgba(22, 16, 26, 0.96);
+    border-top-color: var(--rule-strong);
+    box-shadow: 0 -10px 30px rgba(6, 3, 8, 0.48);
   }
-  .ftab .fv { font-family: var(--font-display); font-size: 0.875rem; font-weight: 700; }
-  .ftab.active { background: var(--tab-active-bg); color: var(--tab-active-ink); box-shadow: var(--tab-active-shadow); }
-  .ftab.done-today::after,
-  .ftab.done-cycle::after {
-    content: ""; position: absolute; right: 8px; top: 6px;
-    width: 5px; height: 5px; border-radius: 50%; background: var(--accent);
+  .dock-inner {
+    max-width: 540px; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
   }
-  .ftab.active.done-today::after,
-  .ftab.active.done-cycle::after { background: #FFFFFF; }
+  .ntab {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    padding: 4px 2px; border-radius: 12px; color: var(--ink-3);
+    font-size: 0.75rem; font-weight: 600; line-height: 1.1; position: relative;
+  }
+  .ntab-ico {
+    width: 40px; height: 26px; border-radius: 999px;
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: background-color 160ms ease, color 160ms ease;
+  }
+  .ntab.active { color: var(--ink); font-weight: 700; }
+  .ntab.active .ntab-ico { background: var(--accent-soft); color: var(--accent-text); }
+  [data-theme="dark"] .ntab.active { color: #FBF4EC; }
+  [data-theme="dark"] .ntab.active .ntab-ico { background: rgba(224, 139, 91, 0.22); color: #EA9B6E; }
+
+  /* v9.0 Iconic 7-Column Rolling Vertical Rhythm Strip (Zero Expiry, Zero Dot Overlap!) */
+  .rhythm-strip {
+    display: grid; gap: 3px; padding: 5px 4px; margin-bottom: 12px;
+    border-radius: 16px; background: var(--surface-muted); border: 1px solid var(--rule);
+  }
+  [data-theme="dark"] .rhythm-strip {
+    background: rgba(255, 240, 228, 0.06); border-color: var(--rule-strong);
+  }
+  .rday {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    padding: 7px 2px 6px; border-radius: 12px; min-width: 0;
+    color: var(--ink-2); background: transparent; border: 1px solid transparent;
+  }
+  .rday.is-rest { color: var(--ink-3); }
+  .rday.active {
+    background: #FFFFFF; color: var(--ink);
+    box-shadow: 0 3px 10px rgba(17, 17, 17, 0.08), 0 1px 2px rgba(17, 17, 17, 0.04);
+    border-color: rgba(17, 17, 17, 0.05);
+  }
+  [data-theme="dark"] .rday.active {
+    background: rgba(255, 244, 236, 0.14); color: #FBF4EC;
+    border-color: var(--accent);
+    box-shadow: 0 6px 16px rgba(6, 3, 8, 0.42), inset 0 1px 0 rgba(255, 244, 236, 0.22);
+  }
+  .rd-top { font-size: 0.75rem; line-height: 1.1; color: var(--ink-3); font-weight: 500; letter-spacing: -0.02em; white-space: nowrap; }
+  .rday.active .rd-top { color: var(--accent-text); font-weight: 600; }
+  .rd-mid { font-family: var(--font-display); font-size: 0.9375rem; font-weight: 700; line-height: 1.15; white-space: nowrap; }
+  .rd-bot { height: 14px; display: inline-flex; align-items: center; justify-content: center; }
+  .rd-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--rule-strong); }
+  .rday.active .rd-dot { background: var(--accent); }
+  .rd-chk { color: var(--ok); display: inline-flex; align-items: center; }
+  .rd-rest-lbl { font-size: 0.75rem; color: var(--ink-3); line-height: 1; opacity: 0.75; }
+
+  /* Recovery Day Card & First-Class Plan / Diet Pages */
+  .rest-card {
+    padding: 18px 16px; border-radius: 18px; border: 1px solid var(--rule);
+    background: var(--surface-card);
+  }
+  [data-theme="dark"] .rest-card {
+    border-radius: 24px; border-color: var(--rule-strong); box-shadow: var(--shadow-elev);
+  }
+  .rest-kicker { font-size: 0.75rem; font-weight: 700; color: var(--ok); letter-spacing: 0.03em; }
+  .rest-title { font-family: var(--font-display); font-size: 1.2rem; font-weight: 700; color: var(--ink); margin: 4px 0 6px; }
+  .rest-sub { font-size: 0.875rem; color: var(--ink-2); line-height: 1.55; margin: 0 0 14px; }
+  .rest-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 16px; }
+  .rest-pill-card {
+    padding: 10px 11px; border-radius: 12px; background: var(--surface-muted); border: 1px solid var(--rule);
+  }
+  .rest-pill-card strong { display: block; font-size: 0.8125rem; color: var(--ink); margin-bottom: 2px; }
+  .rest-pill-card span { font-size: 0.75rem; color: var(--ink-3); line-height: 1.4; }
+  .diet-page-card {
+    padding: 16px; border-radius: 18px; border: 1px solid var(--rule); background: var(--surface-card);
+  }
+  [data-theme="dark"] .diet-page-card {
+    border-radius: 24px; border-color: var(--rule-strong); box-shadow: var(--shadow-elev);
+  }
 
   /* Cycle Overview Panel (History Tab) */
   .cycle-panel {
@@ -811,9 +874,9 @@
   .tm-island-tip[hidden] { display: none; }
   .tm-island-tip b { color: var(--ink); font-weight: 700; }
 
-  /* Floating Minimized Timer Mini-Player Bar (Req 5: live background countdown while browsing) */
+  /* Floating Minimized Timer Mini-Player Bar (sits cleanly above flush 4-Tab Bar) */
   .timer-dock {
-    position: fixed; left: 50%; bottom: calc(82px + env(safe-area-inset-bottom));
+    position: fixed; left: 50%; bottom: calc(68px + env(safe-area-inset-bottom));
     transform: translateX(-50%) translateY(150%); width: min(calc(100% - 20px), 480px);
     background: rgba(20, 20, 20, 0.96); color: #FFFFFF; border-radius: 20px; padding: 10px 14px;
     border: 1px solid rgba(255, 255, 255, 0.16); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.34);
@@ -1038,14 +1101,14 @@
 
   /* Wrapped, Dock-Aware Toast */
   .toast {
-    position: fixed; bottom: calc(82px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%) translateY(8px);
+    position: fixed; bottom: calc(74px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%) translateY(8px);
     max-width: min(calc(100vw - 32px), 420px); text-align: center;
     background: var(--ink); color: var(--bg-base); padding: 9px 18px; border-radius: 14px;
     font-size: 0.8125rem; font-weight: 600; line-height: 1.45; opacity: 0; pointer-events: none; z-index: 95;
     box-shadow: 0 8px 24px rgba(0,0,0,0.22);
     transition: opacity 180ms ease, transform 180ms ease, bottom 180ms ease;
   }
-  body.dock-open .toast { bottom: calc(150px + env(safe-area-inset-bottom)); }
+  body.dock-open .toast { bottom: calc(142px + env(safe-area-inset-bottom)); }
   [data-theme="dark"] .toast { background: var(--accent); color: #18121B; }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
@@ -1065,8 +1128,6 @@
         <h1 class="top-h1" id="topTitle">上肢A 胸背肩臂</h1>
         <div class="top-tools">
           <button class="tool-pill" id="themeBtn" type="button" aria-label="切换浅色白纸与深色琉璃"></button>
-          <button class="tool-pill" id="openDietBtn" type="button" aria-label="膳食与补剂白皮书"></button>
-          <button class="tool-pill icon-only" id="openSetupBtn" type="button" aria-label="方案与器械设置"></button>
           <button class="tool-pill icon-only" id="soundBtn" type="button" aria-label="提示音开关"></button>
         </div>
       </div>
@@ -1085,7 +1146,7 @@
     <main class="main-body" id="appMain"></main>
   </div>
 
-  <nav class="floating-dock" id="bottomDock" role="tablist" aria-label="训练日与记录切换"></nav>
+  <nav class="floating-dock" id="bottomDock" role="tablist" aria-label="主导航栏"></nav>
   <div id="srAnnounce" class="sr-only" aria-live="assertive"></div>
 
   <div id="timerModal" role="dialog" aria-modal="true" aria-labelledby="tmLabel" hidden>
@@ -1161,27 +1222,6 @@
     <div class="dlg-b"><div class="dlg-pic-wrap"><img id="imgDialogPic" alt="" /></div></div>
   </dialog>
 
-  <dialog id="dietDialog" class="app-dlg">
-    <div class="dlg-h"><span>膳食与补剂白皮书</span><button id="closeDietDialog" type="button" aria-label="关闭"></button></div>
-    <div class="dlg-b">
-<table class="ed-tbl diet-tbl">
-  <thead><tr><th>肉类</th><th>去骨生净重与吃法</th><th>主食与蛋白补丁</th></tr></thead>
-  <tbody>
-    <tr><td><strong>五花肉</strong></td><td>控三至四块，避开纯白肥油</td><td>当顿米饭减半；补一勺蛋白粉（24g）或一全蛋加三蛋白</td></tr>
-    <tr><td><strong>排骨</strong></td><td>控三至四块（带骨出肉率低，勿当足量瘦肉）</td><td>当顿米饭减半；补一勺蛋白粉（24g）或一全蛋加三蛋白</td></tr>
-    <tr><td><strong>鸡与鸭</strong></td><td>撕皮，吃一掌半至两满掌生净瘦肉（约 180–200g）</td><td>正常吃主食，白米掺三分之一杂粮补膳食纤维</td></tr>
-    <tr><td><strong>炒瘦肉</strong></td><td>素菜先焯水，夹菜控油三秒，绝不碰盘底油汤</td><td>正常吃杂粮混饭（温水轻涮仅去表油约一成）</td></tr>
-    <tr><td><strong>鱼与虾</strong></td><td>清蒸白灼去骨去壳生净重约 200g 放开吃</td><td>全天极低脂日补 15–20g 原味坚果，稳守脂肪下限 48g</td></tr>
-  </tbody>
-</table>
-<div class="ed-notes">
-  <p><strong>每日热量与蛋白基线（1,780–1,850 kcal，蛋白 145–155g）</strong>：早 07:30 两全蛋加一蛋白、300ml 低脂奶与 60g 干燕麦（或一根中等鲜玉米）；午 12:00 净瘦肉 180–200g 配一平碗杂粮饭（180–200g 熟重）与大盘时蔬，饭后走十五分；晚 17:30 净瘦肉 180–200g（素食日用豆干千张 180g，若吃北豆腐 200g 须另补一勺蛋白粉）配大半碗杂粮饭（100–120g 熟重）与时蔬，饭后走二十五分。</p>
-  <p><strong>睡前缓释蛋白补丁（21:30–22:00）</strong>：35–40g 胶束酪蛋白粉（仅用 150ml 少水防起夜，约 28–31g 蛋白）或 200g 脱脂希腊酸奶配半勺乳清（约 30g 蛋白），终结十四小时隔夜分解并安神助眠。</p>
-  <p><strong>四十岁高回报补剂与周期</strong>：一水肌酸每日 5g（前三星期间细胞储水涨重 1–1.5kg 属正常，盯腰围莫砍饭）；先查 25(OH)D 后随含脂餐补维 D3（1,000–2,000 IU）；非吃深海鱼日补 Omega-3（EPA 加 DHA 1.5–2g）。保留三十分钟午睡并尽量将夜睡前移至 23:30–06:00（≥6.5h）；连续两周体重腰围双停滞时，可晚饭省去主食或午晚合计减 120g 熟饭（真净减 ~150 kcal）；连减十至十二周后插十至十四天真维持期（每日净加 400–500 kcal 纯碳水）。</p>
-</div>
-</div>
-  </dialog>
-
   <dialog id="swapDialog" class="app-dlg">
     <div class="dlg-h"><span id="swapDialogTitle">替换或跳过</span><button id="closeSwapDialog" type="button" aria-label="关闭"></button></div>
     <div class="dlg-b" id="swapDialogBody"></div>
@@ -1202,10 +1242,23 @@
     <div class="dlg-b" id="reportDialogBody"></div>
   </dialog>
 
-  <dialog id="setupDialog" class="app-dlg">
-    <div class="dlg-h"><span>方案与器械中心</span><button id="closeSetupDialog" type="button" aria-label="关闭"></button></div>
-    <div class="dlg-b" id="setupDialogBody"></div>
-  </dialog>
+  <template id="dietContentTpl">
+<table class="ed-tbl diet-tbl">
+  <thead><tr><th>肉类</th><th>去骨生净重与吃法</th><th>主食与蛋白补丁</th></tr></thead>
+  <tbody>
+    <tr><td><strong>五花肉</strong></td><td>控三至四块，避开纯白肥油</td><td>当顿米饭减半；补一勺蛋白粉（24g）或一全蛋加三蛋白</td></tr>
+    <tr><td><strong>排骨</strong></td><td>控三至四块（带骨出肉率低，勿当足量瘦肉）</td><td>当顿米饭减半；补一勺蛋白粉（24g）或一全蛋加三蛋白</td></tr>
+    <tr><td><strong>鸡与鸭</strong></td><td>撕皮，吃一掌半至两满掌生净瘦肉（约 180–200g）</td><td>正常吃主食，白米掺三分之一杂粮补膳食纤维</td></tr>
+    <tr><td><strong>炒瘦肉</strong></td><td>素菜先焯水，夹菜控油三秒，绝不碰盘底油汤</td><td>正常吃杂粮混饭（温水轻涮仅去表油约一成）</td></tr>
+    <tr><td><strong>鱼与虾</strong></td><td>清蒸白灼去骨去壳生净重约 200g 放开吃</td><td>全天极低脂日补 15–20g 原味坚果，稳守脂肪下限 48g</td></tr>
+  </tbody>
+</table>
+<div class="ed-notes">
+  <p><strong>每日热量与蛋白基线（1,780–1,850 kcal，蛋白 145–155g）</strong>：早 07:30 两全蛋加一蛋白、300ml 低脂奶与 60g 干燕麦（或一根中等鲜玉米）；午 12:00 净瘦肉 180–200g 配一平碗杂粮饭（180–200g 熟重）与大盘时蔬，饭后走十五分；晚 17:30 净瘦肉 180–200g（素食日用豆干千张 180g，若吃北豆腐 200g 须另补一勺蛋白粉）配大半碗杂粮饭（100–120g 熟重）与时蔬，饭后走二十五分。</p>
+  <p><strong>睡前缓释蛋白补丁（21:30–22:00）</strong>：35–40g 胶束酪蛋白粉（仅用 150ml 少水防起夜，约 28–31g 蛋白）或 200g 脱脂希腊酸奶配半勺乳清（约 30g 蛋白），终结十四小时隔夜分解并安神助眠。</p>
+  <p><strong>四十岁高回报补剂与周期</strong>：一水肌酸每日 5g（前三星期间细胞储水涨重 1–1.5kg 属正常，盯腰围莫砍饭）；先查 25(OH)D 后随含脂餐补维 D3（1,000–2,000 IU）；非吃深海鱼日补 Omega-3（EPA 加 DHA 1.5–2g）。保留三十分钟午睡并尽量将夜睡前移至 23:30–06:00（≥6.5h）；连续两周体重腰围双停滞时，可晚饭省去主食或午晚合计减 120g 熟饭（真净减 ~150 kcal）；连减十至十二周后插十至十四天真维持期（每日净加 400–500 kcal 纯碳水）。</p>
+</div>
+</template>
 
   <div class="toast" id="toast"></div>
   <audio id="sfxPlayer" playsinline preload="auto" x-webkit-airplay="deny" aria-hidden="true"></audio>
@@ -1231,7 +1284,12 @@ const ICONS = {
   swap: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 8 16 13"/><line x1="21" y1="8" x2="7" y2="8"/><polyline points="8 21 3 16 8 11"/><line x1="3" y1="16" x2="17" y2="16"/></svg>',
   chart: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="16 7 21 7 21 12"/></svg>',
   plus: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
-  sliders: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>'
+  sliders: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>',
+  navTrain: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11"/><path d="M17.5 6.5v11"/><path d="M3.5 9v6"/><path d="M20.5 9v6"/><path d="M6.5 12h11"/></svg>',
+  navPlan: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><line x1="3" y1="9.5" x2="21" y2="9.5"/><line x1="8" y1="2.5" x2="8" y2="5.5"/><line x1="16" y1="2.5" x2="16" y2="5.5"/><path d="M8 14h3M8 17.5h8"/></svg>',
+  navDiet: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="9" y1="7.5" x2="16" y2="7.5"/><line x1="9" y1="11.5" x2="14" y2="11.5"/></svg>',
+  navHistory: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="13" width="3.5" height="7" rx="1"/><rect x="10.25" y="9" width="3.5" height="11" rx="1"/><rect x="16.5" y="4" width="3.5" height="16" rx="1"/></svg>',
+  checkSm: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
 };
 
 
@@ -1252,6 +1310,7 @@ const DEFAULT_STATE = {
     cardio: 'stairs'
   },
   activeTab: 'card1',
+  lastTrainCardId: 'card1',
   manualTab: false,
   tabAutoVer: 1,
   openEx: {},
@@ -2284,6 +2343,28 @@ function computePlanCycleStats(scope) {
   };
 }
 
+function shortRhythmLabel(numCn) {
+  const s = String(numCn || '');
+  const m = { '上肢A': '上A', '下肢A': '下A', '上肢B': '上B', '下肢B': '下B', '全身A': '全A', '全身B': '全B', '全身C': '全C' };
+  return m[s] || s.slice(0, 2);
+}
+function buildRhythmSlots(actCards) {
+  const cards = Array.isArray(actCards) ? actCards : getActiveCards();
+  const n = cards.length;
+  const mkW = (c, idx) => ({ type: 'work', id: c.id, card: c, label: shortRhythmLabel(c.numCn), order: idx + 1 });
+  const mkR = (rid, afterIdx, nextCard) => ({ type: 'rest', id: rid, afterCard: cards[afterIdx] || cards[0], nextCard: nextCard || cards[0] });
+  if (n === 5) {
+    return [mkW(cards[0], 0), mkW(cards[1], 1), mkR('rest_1', 1, cards[2]), mkW(cards[2], 2), mkW(cards[3], 3), mkW(cards[4], 4), mkR('rest_2', 4, cards[0])];
+  }
+  if (n === 4) {
+    return [mkW(cards[0], 0), mkW(cards[1], 1), mkR('rest_1', 1, cards[2]), mkW(cards[2], 2), mkW(cards[3], 3), mkR('rest_2', 3, cards[0])];
+  }
+  if (n === 3) {
+    return [mkW(cards[0], 0), mkR('rest_1', 0, cards[1]), mkW(cards[1], 1), mkR('rest_2', 1, cards[2]), mkW(cards[2], 2)];
+  }
+  return cards.map((c, i) => mkW(c, i));
+}
+
 function sanitizeState(raw, defaults) {
   const out = cloneObj(defaults);
   if (!raw || typeof raw !== 'object') return out;
@@ -2322,8 +2403,12 @@ function sanitizeState(raw, defaults) {
   }
   const allCards = getAllPlanCards(out.plans);
   const activeCards = out.activePlanId === 'preset_default' ? CARDS : (out.plans.find(p => p.id === out.activePlanId)?.cards || CARDS);
-  if (raw.activeTab === 'history' || activeCards.some(c => c.id === raw.activeTab)) out.activeTab = raw.activeTab;
+  const specialTabs = ['history', 'plan', 'diet', 'rest_1', 'rest_2'];
+  if (specialTabs.includes(raw.activeTab) || activeCards.some(c => c.id === raw.activeTab)) out.activeTab = raw.activeTab;
   else out.activeTab = activeCards[0].id;
+  out.lastTrainCardId = (typeof raw.lastTrainCardId === 'string' && activeCards.some(c => c.id === raw.lastTrainCardId))
+    ? raw.lastTrainCardId
+    : (activeCards.some(c => c.id === out.activeTab) ? out.activeTab : activeCards[0].id);
   out.expandAll = !!raw.expandAll;
   out.manualTab = !!raw.manualTab;
   out.tabAutoVer = Number(raw.tabAutoVer) || 0;
@@ -2938,14 +3023,15 @@ function resolveStartupPosition() {
     if (targetEx !== inProg.exercises[0].id) resumeExId = targetEx;
   } else if (state.history.length > 0 && (!state.manualTab || state.tabAutoVer < 1)) {
     const lastId = state.history[0].cardId;
-    if (state.activeTab !== 'history' && cards.some(c => c.id === lastId)) {
+    if (!['history', 'plan', 'diet'].includes(state.activeTab) && cards.some(c => c.id === lastId)) {
       state.activeTab = getNextCardId(lastId);
     }
   } else if (state.activeTab === cards[0].id && !state.manualTab && typeof location !== 'undefined' && location.hash) {
     const h = location.hash.slice(1);
-    if (h === 'history' || cards.some(c => c.id === h)) state.activeTab = h;
+    if (['history', 'plan', 'diet', 'rest_1', 'rest_2'].includes(h) || cards.some(c => c.id === h)) state.activeTab = h;
   }
-  if (state.activeTab !== 'history' && !cards.some(c => c.id === state.activeTab)) state.activeTab = cards[0].id;
+  if (!['history', 'plan', 'diet', 'rest_1', 'rest_2'].includes(state.activeTab) && !cards.some(c => c.id === state.activeTab)) state.activeTab = cards[0].id;
+  if (cards.some(c => c.id === state.activeTab)) state.lastTrainCardId = state.activeTab;
   state.tabAutoVer = 1;
   saveState();
   syncTabHash();
@@ -3399,19 +3485,16 @@ document.addEventListener('click', _unlockOnce, { capture: true, passive: true }
 function syncChrome() {
   applyTheme();
   const on = state.soundOn !== false;
-  document.getElementById('openDietBtn').innerHTML = `${ICONS.diet}<span>膳食</span>`;
-  document.getElementById('openSetupBtn').innerHTML = ICONS.sliders;
   document.getElementById('soundBtn').innerHTML = on ? ICONS.soundOn : ICONS.soundOff;
   document.getElementById('tmSoundBtn').textContent = on ? '有声' : '静音';
   document.getElementById('closeImgDialog').innerHTML = ICONS.close;
-  document.getElementById('closeDietDialog').innerHTML = ICONS.close;
   document.getElementById('closeSwapDialog').innerHTML = ICONS.close;
   document.getElementById('closeAddExDialog').innerHTML = ICONS.close;
   document.getElementById('closeExChartDialog').innerHTML = ICONS.close;
   document.getElementById('closeReportDialog').innerHTML = ICONS.close;
-  document.getElementById('closeSetupDialog').innerHTML = ICONS.close;
   document.getElementById('storageNote').classList.toggle('show', !storageWritable);
-  document.getElementById('appShell').classList.toggle('wide-mode', !!state.expandAll && state.activeTab !== 'history');
+  const isTrain = !['history', 'plan', 'diet', 'rest_1', 'rest_2'].includes(state.activeTab);
+  document.getElementById('appShell').classList.toggle('wide-mode', !!state.expandAll && isTrain);
 }
 
 function toggleDeloadMode(enable) {
@@ -3420,7 +3503,10 @@ function toggleDeloadMode(enable) {
     state.deloadMode = true;
     state.deloadDoneIds = [];
     state.deloadDrafts = {};
-    if (state.activeTab === 'history') state.activeTab = getActiveCards()[0].id;
+    if (['history', 'plan', 'diet', 'rest_1', 'rest_2'].includes(state.activeTab)) {
+      const actCards = getActiveCards();
+      state.activeTab = actCards.some(c => c.id === state.lastTrainCardId) ? state.lastTrainCardId : actCards[0].id;
+    }
     saveState(); syncTabHash(); renderAll(); window.scrollTo({ top: 0 });
     showToast('已开启减载恢复周期：组数减半、重量降 1 档，不覆盖正常记录', 2800);
   } else {
@@ -3434,28 +3520,119 @@ function toggleDeloadMode(enable) {
 
 function renderTabs() {
   const bar = document.getElementById('bottomDock'); bar.textContent = '';
+  const inner = document.createElement('div'); inner.className = 'dock-inner';
+  const curNav = (state.activeTab === 'plan' || state.activeTab === 'diet' || state.activeTab === 'history') ? state.activeTab : 'train';
+  const navItems = [
+    ['train', '开练', ICONS.navTrain],
+    ['plan', '计划', ICONS.navPlan],
+    ['diet', '膳食', ICONS.navDiet],
+    ['history', '记录', ICONS.navHistory]
+  ];
+  navItems.forEach(([nid, lbl, ico]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab');
+    const act = curNav === nid; b.setAttribute('aria-selected', String(act));
+    b.className = 'ntab' + (act ? ' active' : '');
+    b.dataset.nav = nid;
+    b.innerHTML = `<span class="ntab-ico">${ico}</span><span>${lbl}</span>`;
+    b.addEventListener('click', () => {
+      if (nid === 'train') {
+        const actCards = getActiveCards();
+        const target = actCards.some(c => c.id === state.lastTrainCardId) ? state.lastTrainCardId : actCards[0].id;
+        state.activeTab = target;
+      } else {
+        state.activeTab = nid;
+      }
+      state.manualTab = true; state.tabAutoVer = 1;
+      saveState(); syncTabHash(); renderAll(); window.scrollTo({ top: 0 });
+    });
+    inner.appendChild(b);
+  });
+  bar.appendChild(inner);
+}
+
+function renderRhythmStrip(activeSlotId) {
+  const actCards = getActiveCards();
+  const slots = buildRhythmSlots(actCards);
   const cyc = computeCycleProgress();
   const deloadOn = isDeloadActive();
   const dlSet = new Set(Array.isArray(state.deloadDoneIds) ? state.deloadDoneIds : []);
-  const activeCards = getActiveCards();
-  bar.style.gridTemplateColumns = `repeat(${activeCards.length + 1}, 1fr)`;
-  activeCards.forEach(c => {
+  const strip = document.createElement('div'); strip.className = 'rhythm-strip num'; strip.id = 'rhythmStrip';
+  strip.setAttribute('role', 'tablist'); strip.setAttribute('aria-label', '本周期训练节律');
+  strip.style.gridTemplateColumns = `repeat(${slots.length}, 1fr)`;
+
+  slots.forEach(sl => {
     const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab');
-    const act = state.activeTab === c.id; b.setAttribute('aria-selected', String(act));
-    const isDoneDot = deloadOn ? dlSet.has(c.id) : cyc.inCycleDoneIds.has(c.id);
-    b.className = 'ftab' + (act ? ' active' : '') + (isDoneDot ? ' done-cycle' : '');
-    b.dataset.tab = c.id;
-    b.innerHTML = `<span class="fv">${escHtml(c.numCn)}</span><span>${escHtml(c.shortTab)}</span>`;
-    b.addEventListener('click', () => { state.activeTab = c.id; state.manualTab = true; state.tabAutoVer = 1; saveState(); syncTabHash(); renderAll(); window.scrollTo({ top: 0 }); });
-    bar.appendChild(b);
+    const isAct = activeSlotId === sl.id;
+    b.setAttribute('aria-selected', String(isAct));
+    b.dataset.tab = sl.id;
+    if (sl.type === 'rest') {
+      b.className = 'rday is-rest' + (isAct ? ' active' : '');
+      b.innerHTML = `<span class="rd-top">恢复</span><span class="rd-mid">休</span><span class="rd-bot"><span class="rd-rest-lbl">养</span></span>`;
+      b.addEventListener('click', () => {
+        state.activeTab = sl.id; state.manualTab = true; state.tabAutoVer = 1;
+        saveState(); syncTabHash(); renderAll(); window.scrollTo({ top: 0 });
+      });
+    } else {
+      const done = deloadOn ? dlSet.has(sl.id) : cyc.inCycleDoneIds.has(sl.id);
+      const dtStr = done && cyc.perCardLastDate[sl.id] ? cyc.perCardLastDate[sl.id].slice(5).replace('-', '/') : `练${sl.order}`;
+      b.className = 'rday' + (isAct ? ' active' : '') + (done ? ' done-cycle' : '');
+      const botHtml = done ? `<span class="rd-chk">${ICONS.checkSm}</span>` : `<span class="rd-dot"></span>`;
+      b.innerHTML = `<span class="rd-top">${escHtml(dtStr)}</span><span class="rd-mid">${escHtml(sl.label)}</span><span class="rd-bot">${botHtml}</span>`;
+      b.addEventListener('click', () => {
+        state.activeTab = sl.id; state.lastTrainCardId = sl.id; state.manualTab = true; state.tabAutoVer = 1;
+        saveState(); syncTabHash(); renderAll(); window.scrollTo({ top: 0 });
+      });
+    }
+    strip.appendChild(b);
   });
-  const hb = document.createElement('button'); hb.type = 'button'; hb.setAttribute('role', 'tab');
-  const hAct = state.activeTab === 'history'; hb.setAttribute('aria-selected', String(hAct));
-  hb.className = 'ftab' + (hAct ? ' active' : '');
-  hb.dataset.tab = 'history';
-  hb.innerHTML = `<span class="fv">记录</span><span class="num">${deloadOn ? '减载中' : `第${cyc.currentCycle}周期`}</span>`;
-  hb.addEventListener('click', () => { state.activeTab = 'history'; state.manualTab = true; state.tabAutoVer = 1; saveState(); syncTabHash(); renderAll(); window.scrollTo({ top: 0 }); });
-  bar.appendChild(hb);
+  return strip;
+}
+
+function renderRestDayView(slot) {
+  const cyc = computeCycleProgress();
+  const deloadOn = isDeloadActive();
+  const cMain = document.getElementById('topCycleMain');
+  cMain.classList.toggle('deload', deloadOn);
+  cMain.textContent = deloadOn ? `减载恢复周期` : `第 ${cyc.currentCycle} 周期（${cyc.inCycleDoneCount}/${cyc.totalCards} 练）`;
+  document.getElementById('topCycleMeta').textContent = `已完 ${cyc.completedCycles} 周期，主动修复日`;
+  document.getElementById('topTitle').textContent = '主动恢复日';
+  document.getElementById('topSub').textContent = '肌腱与中枢充电，肌肉在休息日生长';
+  document.getElementById('topFrac').textContent = '休息日';
+  document.getElementById('topFill').style.width = `${Math.round((cyc.inCycleDoneCount / cyc.totalCards) * 100)}%`;
+  const sb = document.getElementById('sessionBar'); if (sb) sb.hidden = true;
+  document.getElementById('appShell').classList.remove('wide-mode');
+  const main = document.getElementById('appMain'); main.textContent = '';
+
+  main.appendChild(renderRhythmStrip(slot.id));
+
+  const rc = document.createElement('section'); rc.className = 'rest-card'; rc.id = 'restDayCard';
+  rc.innerHTML = `
+    <div class="rest-kicker">永不过期 · 弹性顺延节律</div>
+    <h2 class="rest-title">今天踏实恢复，明天更有劲</h2>
+    <p class="rest-sub">「${escHtml(slot.afterCard.numCn)} ${escHtml(slot.afterCard.shortTitle)}」后安排 1 天修复，让肌腱和神经满血衔接下一练「${escHtml(slot.nextCard.numCn)} ${escHtml(slot.nextCard.shortTitle)}」。</p>
+    <div class="rest-grid">
+      <div class="rest-pill-card"><strong>日步数 8,000+</strong><span>轻松散步促循环排酸</span></div>
+      <div class="rest-pill-card"><strong>蛋白照常吃够</strong><span>休息日是肌纤维合成高峰</span></div>
+      <div class="rest-pill-card"><strong>夜睡 ≥ 6.5h</strong><span>搭配 30 分钟午睡回血</span></div>
+      <div class="rest-pill-card"><strong>轻柔拉伸 5 分</strong><span>松解肩胸、髋屈肌与小腿</span></div>
+    </div>
+  `;
+  const finBar = document.createElement('div'); finBar.className = 'fin-bar'; finBar.style.marginTop = '4px';
+  const nextB = document.createElement('button'); nextB.type = 'button'; nextB.className = 'primary-cta'; nextB.id = 'restNextCardBtn';
+  nextB.textContent = `进入下一练「${slot.nextCard.numCn}」`;
+  nextB.addEventListener('click', () => {
+    state.activeTab = slot.nextCard.id; state.lastTrainCardId = slot.nextCard.id; state.manualTab = true; state.tabAutoVer = 1;
+    saveState(); syncTabHash(); renderAll(); window.scrollTo({ top: 0 });
+  });
+  const logB = document.createElement('button'); logB.type = 'button'; logB.className = 'ghost-btn';
+  logB.textContent = '记体征';
+  logB.addEventListener('click', () => {
+    state.activeTab = 'history'; state.manualTab = true; state.tabAutoVer = 1;
+    saveState(); syncTabHash(); renderAll(); window.scrollTo({ top: 0 });
+  });
+  finBar.append(nextB, logB);
+  rc.appendChild(finBar);
+  main.appendChild(rc);
 }
 
 function syncCardProgress(card) {
@@ -3638,7 +3815,10 @@ function renderCardView(card) {
   document.getElementById('topSub').textContent = card.subtitle;
   document.getElementById('appShell').classList.toggle('wide-mode', !!state.expandAll);
   const main = document.getElementById('appMain'); main.textContent = '';
+  state.lastTrainCardId = card.id;
   const draft = ensureDraft(card);
+
+  main.appendChild(renderRhythmStrip(card.id));
 
   if (deloadOn) {
     const dBar = document.createElement('div'); dBar.className = 'deload-active-bar'; dBar.id = 'deloadActiveBar';
@@ -4477,6 +4657,7 @@ function completeCard(card, btnEl) {
   const nextId = getNextCardId(card.id);
   const nextCard = actCards.find(c => c.id === nextId) || actCards[0];
   state.activeTab = nextId;
+  state.lastTrainCardId = nextId;
   state.manualTab = false;
   state.tabAutoVer = 1;
   saveState(); syncTabHash(); closeTimer(false); playBeep(1046, 0.11, 2, 0.09); renderAll();
@@ -4778,7 +4959,7 @@ function renderHistory() {
     const st = document.createElement('span'); st.textContent = isStepDone ? (deloadOn ? '✓ 减载' : '✓ 已练') : '待练';
     sbBtn.append(nm, st);
     sbBtn.addEventListener('click', () => {
-      state.activeTab = cc.id; state.manualTab = true; state.tabAutoVer = 1;
+      state.activeTab = cc.id; state.lastTrainCardId = cc.id; state.manualTab = true; state.tabAutoVer = 1;
       saveState(); syncTabHash(); renderAll(); window.scrollTo({ top: 0 });
     });
     strip.appendChild(sbBtn);
@@ -5077,12 +5258,46 @@ function describeEquipmentSummary(eq) {
   return parts.join(' · ');
 }
 
-function openSetupDialog(initialTab = 'plans') {
-  let curTab = initialTab;
-  let wizDays = 4, wizGoal = 'fatloss', wizName = '';
-  let eqDraft = cloneObj(getEq());
-  const dlg = document.getElementById('setupDialog');
-  const body = document.getElementById('setupDialogBody');
+let planSubTab = 'plans';
+let planWizDays = 4, planWizGoal = 'fatloss', planWizName = '';
+let planEqDraft = null;
+
+function renderDietPage() {
+  const cyc = computeCycleProgress();
+  document.getElementById('topCycleMain').classList.remove('deload');
+  document.getElementById('topCycleMain').textContent = `减脂保肌膳食与补剂`;
+  document.getElementById('topCycleMeta').textContent = `当前第 ${cyc.currentCycle} 周期`;
+  document.getElementById('topTitle').textContent = '膳食与补剂';
+  document.getElementById('topSub').textContent = '家常吃法、蛋白保底与高回报补剂指南';
+  document.getElementById('topFrac').textContent = '蛋白 140g+';
+  document.getElementById('topFill').style.width = '100%';
+  const sb = document.getElementById('sessionBar'); if (sb) sb.hidden = true;
+  document.getElementById('appShell').classList.remove('wide-mode');
+  const main = document.getElementById('appMain'); main.textContent = '';
+  const card = document.createElement('section'); card.className = 'diet-page-card'; card.id = 'dietPageBody';
+  const tpl = document.getElementById('dietContentTpl');
+  if (tpl) card.appendChild(tpl.content.cloneNode(true));
+  main.appendChild(card);
+}
+
+function renderPlanPage() {
+  const cyc = computeCycleProgress();
+  const actPlan = getActivePlan();
+  const deloadOn = isDeloadActive();
+  const cMain = document.getElementById('topCycleMain');
+  cMain.classList.toggle('deload', deloadOn);
+  cMain.textContent = deloadOn ? '减载恢复模式已开启' : `${actPlan.name}`;
+  document.getElementById('topCycleMeta').textContent = `已完 ${cyc.completedCycles} 周期`;
+  document.getElementById('topTitle').textContent = '计划与器械';
+  document.getElementById('topSub').textContent = '多方案切换、30 秒智能排课与自定义器械';
+  document.getElementById('topFrac').textContent = `${actPlan.cards.length} 天方案`;
+  document.getElementById('topFill').style.width = '100%';
+  const sb = document.getElementById('sessionBar'); if (sb) sb.hidden = true;
+  document.getElementById('appShell').classList.remove('wide-mode');
+  const main = document.getElementById('appMain'); main.textContent = '';
+
+  const body = document.createElement('section'); body.className = 'diet-page-card'; body.id = 'setupDialogBody';
+  if (!planEqDraft) planEqDraft = cloneObj(getEq());
   const GOAL_CN = { fatloss: '减脂塑形', hypertrophy: '增肌强化', joint: '护关节入门' };
 
   const mkPills = (options, curVal, onPick) => {
@@ -5102,14 +5317,18 @@ function openSetupDialog(initialTab = 'plans') {
     const tabs = document.createElement('div'); tabs.className = 'setup-tabs';
     [['plans', '我的方案'], ['create', '新建计划'], ['equip', '我的器械']].forEach(([tid, lbl]) => {
       const tb = document.createElement('button'); tb.type = 'button';
-      tb.className = 'setup-tab' + (curTab === tid ? ' active' : '');
+      tb.className = 'setup-tab' + (planSubTab === tid ? ' active' : '');
       tb.dataset.setupTab = tid; tb.textContent = lbl;
-      tb.addEventListener('click', () => { curTab = tid; renderSetup(); });
+      tb.addEventListener('click', () => {
+        planSubTab = tid;
+        if (tid === 'equip') planEqDraft = cloneObj(getEq());
+        renderSetup();
+      });
       tabs.appendChild(tb);
     });
     body.appendChild(tabs);
 
-    if (curTab === 'plans') {
+    if (planSubTab === 'plans') {
       const allPlans = [
         { id: 'preset_default', name: '我的居家 5 练（默认）', days: 5, goal: 'fatloss', isDefault: true, cards: CARDS },
         ...(Array.isArray(state.plans) ? state.plans : [])
@@ -5135,9 +5354,10 @@ function openSetupDialog(initialTab = 'plans') {
           sw.addEventListener('click', () => {
             state.activePlanId = p.id;
             state.activeTab = p.cards[0].id;
+            state.lastTrainCardId = p.cards[0].id;
             state.manualTab = true; state.tabAutoVer = 1;
             ensureDraft(p.cards[0]);
-            saveState(); syncTabHash(); dlg.close(); renderAll(); window.scrollTo({ top: 0 });
+            saveState(); syncTabHash(); renderAll(); window.scrollTo({ top: 0 });
             showToast(`已切换至「${p.name}」`);
           });
           acts.appendChild(sw);
@@ -5149,9 +5369,9 @@ function openSetupDialog(initialTab = 'plans') {
             state.plans = (state.plans || []).filter(x => x.id !== p.id);
             if (state.activePlanId === p.id) {
               state.activePlanId = 'preset_default';
-              state.activeTab = CARDS[0].id;
+              state.lastTrainCardId = CARDS[0].id;
             }
-            saveState(); syncTabHash(); renderAll(); renderSetup();
+            saveState(); syncTabHash(); renderTabs(); renderSetup();
             showToast(`已删除方案「${p.name}」`);
           });
           acts.appendChild(del);
@@ -5163,7 +5383,7 @@ function openSetupDialog(initialTab = 'plans') {
       const addP = document.createElement('button'); addP.type = 'button'; addP.className = 'primary-cta';
       addP.style.cssText = 'width:100%;height:42px;margin-top:6px;';
       addP.textContent = '+ 30 秒智能生成新计划';
-      addP.addEventListener('click', () => { curTab = 'create'; renderSetup(); });
+      addP.addEventListener('click', () => { planSubTab = 'create'; renderSetup(); });
       body.appendChild(addP);
 
       const dlCard = document.createElement('div'); dlCard.className = 'plan-card' + (isDeloadActive() ? ' active' : '');
@@ -5171,12 +5391,12 @@ function openSetupDialog(initialTab = 'plans') {
       const dlInfo = document.createElement('div'); dlInfo.className = 'plan-info';
       const dlN = document.createElement('div'); dlN.className = 'plan-name'; dlN.textContent = '周期恢复 · 减载模式';
       const dlM = document.createElement('div'); dlM.className = 'plan-meta';
-      dlM.textContent = '组数减半降1档轻推，不污染原重量，满1周期自动恢复';
+      dlM.textContent = '组数减半降1档，不污染原重量，满1周期恢复';
       dlInfo.append(dlN, dlM);
       const dlAct = document.createElement('button'); dlAct.type = 'button'; dlAct.id = 'setupDeloadBtn';
       dlAct.className = 'cyc-deload-btn';
       dlAct.textContent = isDeloadActive() ? '退出减载' : '开启减载';
-      dlAct.addEventListener('click', () => { dlg.close(); toggleDeloadMode(!isDeloadActive()); });
+      dlAct.addEventListener('click', () => { toggleDeloadMode(!isDeloadActive()); });
       dlCard.append(dlInfo, dlAct);
       body.appendChild(dlCard);
 
@@ -5202,31 +5422,31 @@ function openSetupDialog(initialTab = 'plans') {
       return;
     }
 
-    if (curTab === 'create') {
+    if (planSubTab === 'create') {
       const fName = document.createElement('div'); fName.className = 'eq-field';
       const lName = document.createElement('label'); lName.setAttribute('for', 'genPlanName'); lName.textContent = '计划名称（可选，留空自动命名）';
       const iName = document.createElement('input'); iName.id = 'genPlanName'; iName.className = 'eq-inp';
       iName.type = 'text'; iName.maxLength = 24; iName.placeholder = '例如：出差纯哑铃四练 / 徒手唤醒';
-      iName.value = wizName;
-      iName.addEventListener('input', () => { wizName = iName.value; });
+      iName.value = planWizName;
+      iName.addEventListener('input', () => { planWizName = iName.value; });
       fName.append(lName, iName);
       body.appendChild(fName);
 
       const fDays = document.createElement('div'); fDays.className = 'eq-field';
       const lDays = document.createElement('label'); lDays.textContent = '每周训练天数';
-      fDays.append(lDays, mkPills([[3, '3 天全身'], [4, '4 天上下肢'], [5, '5 天分化']], wizDays, v => { wizDays = v; renderSetup(); }));
+      fDays.append(lDays, mkPills([[3, '3 天全身'], [4, '4 天上下肢'], [5, '5 天分化']], planWizDays, v => { planWizDays = v; renderSetup(); }));
       body.appendChild(fDays);
 
       const fGoal = document.createElement('div'); fGoal.className = 'eq-field';
       const lGoal = document.createElement('label'); lGoal.textContent = '核心训练目标';
-      fGoal.append(lGoal, mkPills([['fatloss', '减脂塑形'], ['hypertrophy', '增肌强化'], ['joint', '护关节入门']], wizGoal, v => { wizGoal = v; renderSetup(); }));
+      fGoal.append(lGoal, mkPills([['fatloss', '减脂塑形'], ['hypertrophy', '增肌强化'], ['joint', '护关节入门']], planWizGoal, v => { planWizGoal = v; renderSetup(); }));
       body.appendChild(fGoal);
 
       const eqBox = document.createElement('div'); eqBox.className = 'install-card'; eqBox.style.marginTop = '0'; eqBox.style.marginBottom = '12px';
       const eqTop = document.createElement('div'); eqTop.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;';
       const eqT = document.createElement('strong'); eqT.style.marginBottom = '0'; eqT.textContent = '按当前器械严格配课（零不可做）';
       const eqGo = document.createElement('button'); eqGo.type = 'button'; eqGo.className = 'h-rep-btn'; eqGo.style.cssText = 'white-space:nowrap;flex-shrink:0;'; eqGo.textContent = '改器械 ›';
-      eqGo.addEventListener('click', () => { curTab = 'equip'; renderSetup(); });
+      eqGo.addEventListener('click', () => { planSubTab = 'equip'; planEqDraft = cloneObj(getEq()); renderSetup(); });
       eqTop.append(eqT, eqGo);
       const eqDesc = document.createElement('div'); eqDesc.className = 'num'; eqDesc.textContent = describeEquipmentSummary(getEq());
       eqBox.append(eqTop, eqDesc);
@@ -5238,13 +5458,15 @@ function openSetupDialog(initialTab = 'plans') {
       genBtn.addEventListener('click', () => {
         if (!Array.isArray(state.plans)) state.plans = [];
         if (state.plans.length >= 6) return showToast('最多保留 6 个自定义方案，请先在「我的方案」删掉旧的');
-        const plan = generateUniversalPlan({ name: wizName, days: wizDays, goal: wizGoal, equipment: getEq() });
+        const plan = generateUniversalPlan({ name: planWizName, days: planWizDays, goal: planWizGoal, equipment: getEq() });
         state.plans.unshift(plan);
         state.activePlanId = plan.id;
         state.activeTab = plan.cards[0].id;
+        state.lastTrainCardId = plan.cards[0].id;
         state.manualTab = true; state.tabAutoVer = 1;
+        planSubTab = 'plans'; planWizName = '';
         ensureDraft(plan.cards[0]);
-        saveState(); syncTabHash(); dlg.close(); renderAll(); window.scrollTo({ top: 0 });
+        saveState(); syncTabHash(); renderAll(); window.scrollTo({ top: 0 });
         showToast(`已生成并切换至「${plan.name}」`, 2400);
       });
       body.appendChild(genBtn);
@@ -5260,19 +5482,19 @@ function openSetupDialog(initialTab = 'plans') {
       ['std_30', '标准2.5-30'],
       ['none', '无哑铃(徒手)'],
       ['custom', '自定义']
-    ], eqDraft.dbMode, v => {
-      eqDraft.dbMode = v;
-      if (DB_PRESETS[v]) eqDraft.dbNotches = cloneObj(DB_PRESETS[v]);
+    ], planEqDraft.dbMode, v => {
+      planEqDraft.dbMode = v;
+      if (DB_PRESETS[v]) planEqDraft.dbNotches = cloneObj(DB_PRESETS[v]);
       renderSetup();
     }));
-    if (eqDraft.dbMode !== 'none') {
+    if (planEqDraft.dbMode !== 'none') {
       const dbInp = document.createElement('input'); dbInp.id = 'eqDbInput'; dbInp.className = 'eq-inp num';
       dbInp.type = 'text'; dbInp.placeholder = '例如: 2.5, 5, 7.5, 10, 12.5, 15, 20';
-      dbInp.value = (eqDraft.dbNotches || []).join(', ');
+      dbInp.value = (planEqDraft.dbNotches || []).join(', ');
       dbInp.addEventListener('input', () => {
         const nums = [...new Set(dbInp.value.split(/[,，\s]+/).map(Number).filter(n => Number.isFinite(n) && n > 0 && n <= 60))].sort((a, b) => a - b);
-        if (nums.length) eqDraft.dbNotches = nums;
-        eqDraft.dbMode = 'custom';
+        if (nums.length) planEqDraft.dbNotches = nums;
+        planEqDraft.dbMode = 'custom';
       });
       fDb.appendChild(dbInp);
     }
@@ -5280,16 +5502,16 @@ function openSetupDialog(initialTab = 'plans') {
 
     const fBb = document.createElement('div'); fBb.className = 'eq-field';
     const lBb = document.createElement('label'); lBb.textContent = '杠铃配置';
-    fBb.append(lBb, mkPills([[true, '有杠铃'], [false, '无杠铃']], eqDraft.hasBarbell, v => { eqDraft.hasBarbell = v; renderSetup(); }));
-    if (eqDraft.hasBarbell) {
+    fBb.append(lBb, mkPills([[true, '有杠铃'], [false, '无杠铃']], planEqDraft.hasBarbell, v => { planEqDraft.hasBarbell = v; renderSetup(); }));
+    if (planEqDraft.hasBarbell) {
       const lBar = document.createElement('label'); lBar.textContent = '空杆重量';
-      fBb.append(lBar, mkPills([[10, '10 kg 短杆'], [15, '15 kg 女杆'], [20, '20 kg 奥杆']], eqDraft.barKg, v => { eqDraft.barKg = v; renderSetup(); }));
+      fBb.append(lBar, mkPills([[10, '10 kg 短杆'], [15, '15 kg 女杆'], [20, '20 kg 奥杆']], planEqDraft.barKg, v => { planEqDraft.barKg = v; renderSetup(); }));
       const lPl = document.createElement('label'); lPl.setAttribute('for', 'eqPlatesInput'); lPl.textContent = '单边杠铃片清单（kg，逗号分隔）';
       const pInp = document.createElement('input'); pInp.id = 'eqPlatesInput'; pInp.className = 'eq-inp num';
-      pInp.type = 'text'; pInp.value = (eqDraft.platesPerSide || []).join(', ');
+      pInp.type = 'text'; pInp.value = (planEqDraft.platesPerSide || []).join(', ');
       pInp.addEventListener('input', () => {
         const nums = pInp.value.split(/[,，\s]+/).map(Number).filter(n => Number.isFinite(n) && n > 0 && n <= 30).sort((a, b) => b - a);
-        if (nums.length) eqDraft.platesPerSide = nums;
+        if (nums.length) planEqDraft.platesPerSide = nums;
       });
       fBb.append(lPl, pInp);
     }
@@ -5297,17 +5519,17 @@ function openSetupDialog(initialTab = 'plans') {
 
     const fBn = document.createElement('div'); fBn.className = 'eq-field';
     const lBn = document.createElement('label'); lBn.textContent = '卧推凳';
-    fBn.append(lBn, mkPills([['adjustable', '可调凳(平+上斜)'], ['flat', '仅平凳'], ['none', '无凳(地面)']], eqDraft.bench, v => { eqDraft.bench = v; renderSetup(); }));
+    fBn.append(lBn, mkPills([['adjustable', '可调凳(平+上斜)'], ['flat', '仅平凳'], ['none', '无凳(地面)']], planEqDraft.bench, v => { planEqDraft.bench = v; renderSetup(); }));
     body.appendChild(fBn);
 
     const fPull = document.createElement('div'); fPull.className = 'eq-field';
     const lPull = document.createElement('label'); lPull.textContent = '单杠与有氧';
     const pRow = document.createElement('div'); pRow.className = 'seg-row';
     [
-      [eqDraft.hasPullupBar, '有单杠', () => { eqDraft.hasPullupBar = true; renderSetup(); }],
-      [!eqDraft.hasPullupBar, '无单杠', () => { eqDraft.hasPullupBar = false; renderSetup(); }],
-      [eqDraft.cardio !== 'none', '有爬楼', () => { eqDraft.cardio = 'stairs'; renderSetup(); }],
-      [eqDraft.cardio === 'none', '无爬楼', () => { eqDraft.cardio = 'none'; renderSetup(); }]
+      [planEqDraft.hasPullupBar, '有单杠', () => { planEqDraft.hasPullupBar = true; renderSetup(); }],
+      [!planEqDraft.hasPullupBar, '无单杠', () => { planEqDraft.hasPullupBar = false; renderSetup(); }],
+      [planEqDraft.cardio !== 'none', '有爬楼', () => { planEqDraft.cardio = 'stairs'; renderSetup(); }],
+      [planEqDraft.cardio === 'none', '无爬楼', () => { planEqDraft.cardio = 'none'; renderSetup(); }]
     ].forEach(([act, txt, fn]) => {
       const b = document.createElement('button'); b.type = 'button';
       b.className = 'seg-pill' + (act ? ' active' : ''); b.textContent = txt;
@@ -5321,34 +5543,41 @@ function openSetupDialog(initialTab = 'plans') {
     saveBtn.textContent = '保存器械并重算重量与热身';
     saveBtn.addEventListener('click', () => {
       const dbInp = document.getElementById('eqDbInput');
-      if (eqDraft.dbMode !== 'none' && dbInp) {
+      if (planEqDraft.dbMode !== 'none' && dbInp) {
         const parsed = [...new Set(dbInp.value.split(/[,，\s]+/).map(Number).filter(n => Number.isFinite(n) && n > 0 && n <= 60))].sort((a, b) => a - b);
         if (!parsed.length) return showToast('请输入至少一个有效哑铃重量（如 5, 10, 15）');
-        eqDraft.dbNotches = parsed;
-      } else if (eqDraft.dbMode === 'none') {
-        eqDraft.dbNotches = [];
+        planEqDraft.dbNotches = parsed;
+      } else if (planEqDraft.dbMode === 'none') {
+        planEqDraft.dbNotches = [];
       }
       const pInp = document.getElementById('eqPlatesInput');
-      if (eqDraft.hasBarbell && pInp) {
+      if (planEqDraft.hasBarbell && pInp) {
         const parsedP = pInp.value.split(/[,，\s]+/).map(Number).filter(n => Number.isFinite(n) && n > 0 && n <= 30).sort((a, b) => b - a);
         if (!parsedP.length) return showToast('请输入至少一片有效杠铃片（如 10, 5, 2.5）');
-        eqDraft.platesPerSide = parsedP;
+        planEqDraft.platesPerSide = parsedP;
       }
-      state.equipment = cloneObj(eqDraft);
+      state.equipment = cloneObj(planEqDraft);
       reconcileDraftsForEquipment();
-      saveState(); dlg.close(); renderAll();
+      saveState(); renderAll();
       showToast('器械已保存，重量档位与装片参考已重算', 2200);
     });
     body.appendChild(saveBtn);
   };
 
   renderSetup();
-  safeShowModal(dlg);
+  main.appendChild(body);
 }
 
 function renderMain() {
   if (state.activeTab === 'history') renderHistory();
-  else {
+  else if (state.activeTab === 'plan') renderPlanPage();
+  else if (state.activeTab === 'diet') renderDietPage();
+  else if (state.activeTab === 'rest_1' || state.activeTab === 'rest_2') {
+    const slots = buildRhythmSlots(getActiveCards());
+    const sl = slots.find(s => s.id === state.activeTab) || slots.find(s => s.type === 'rest');
+    if (sl) renderRestDayView(sl);
+    else renderCardView(getActiveCards()[0]);
+  } else {
     const actCards = getActiveCards();
     renderCardView(actCards.find(c => c.id === state.activeTab) || actCards[0]);
   }
@@ -5366,18 +5595,14 @@ const toggleSound = () => {
   else showToast('已静音', 1600);
 };
 ['soundBtn', 'tmSoundBtn'].forEach(id => document.getElementById(id).addEventListener('click', toggleSound));
-document.getElementById('openDietBtn').addEventListener('click', () => safeShowModal(document.getElementById('dietDialog')));
-document.getElementById('openSetupBtn').addEventListener('click', () => openSetupDialog('plans'));
 document.getElementById('closeImgDialog').addEventListener('click', () => document.getElementById('imgDialog').close());
-document.getElementById('closeDietDialog').addEventListener('click', () => document.getElementById('dietDialog').close());
 document.getElementById('closeSwapDialog').addEventListener('click', () => document.getElementById('swapDialog').close());
 document.getElementById('closeAddExDialog').addEventListener('click', () => document.getElementById('addExDialog').close());
 document.getElementById('closeExChartDialog').addEventListener('click', () => document.getElementById('exChartDialog').close());
 document.getElementById('closeReportDialog').addEventListener('click', () => document.getElementById('reportDialog').close());
-document.getElementById('closeSetupDialog').addEventListener('click', () => document.getElementById('setupDialog').close());
-['imgDialog', 'dietDialog', 'swapDialog', 'addExDialog', 'exChartDialog', 'reportDialog', 'setupDialog'].forEach(id => lightDismiss(document.getElementById(id)));
+['imgDialog', 'swapDialog', 'addExDialog', 'exChartDialog', 'reportDialog'].forEach(id => lightDismiss(document.getElementById(id)));
 setInterval(() => {
-  if (document.visibilityState === 'visible' && state.activeTab !== 'history') {
+  if (document.visibilityState === 'visible' && !['history', 'plan', 'diet', 'rest_1', 'rest_2'].includes(state.activeTab)) {
     const c = getActiveCards().find(x => x.id === state.activeTab);
     const store = getDraftStore();
     if (c && store && store[c.id] && store[c.id].startedAt > 0) syncCardProgress(c);
