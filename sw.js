@@ -1,5 +1,5 @@
-// Hardened Offline-First Service Worker for 较劲 (白纸与琉璃 v7.0 Pro: Session+PR+ReportPNG+FlexEdit+MuscleVolume+Charts)
-const CACHE_NAME = 'jiaojin-dual-f951ade9f4';
+// Hardened Offline-First Service Worker for 较劲 (白纸与琉璃 v8.0 Universal MVP: CustomEquip+PlanGen+42WebPs+Unilateral+AndroidPWA)
+const CACHE_NAME = 'jiaojin-dual-47b7c221a9';
 const CORE_ASSETS = [
   "./index.html",
   "./manifest.webmanifest",
@@ -54,6 +54,26 @@ const CORE_ASSETS = [
   "./assets/s_lat.jpg",
   "./assets/s_quad.jpg",
   "./assets/s_rear_delt.jpg",
+  "./assets/u_bent_row.jpg",
+  "./assets/u_bent_row.webp",
+  "./assets/u_crunch.jpg",
+  "./assets/u_crunch.webp",
+  "./assets/u_db_rdl.jpg",
+  "./assets/u_db_rdl.webp",
+  "./assets/u_floor_press.jpg",
+  "./assets/u_floor_press.webp",
+  "./assets/u_goblet_squat.jpg",
+  "./assets/u_goblet_squat.webp",
+  "./assets/u_hammer_curl.jpg",
+  "./assets/u_hammer_curl.webp",
+  "./assets/u_lunge.jpg",
+  "./assets/u_lunge.webp",
+  "./assets/u_plank.jpg",
+  "./assets/u_plank.webp",
+  "./assets/u_pushup.jpg",
+  "./assets/u_pushup.webp",
+  "./assets/u_stand_ohp.jpg",
+  "./assets/u_stand_ohp.webp",
   "./assets/w_arm_chest.jpg",
   "./assets/w_arm_chest.webp",
   "./assets/w_arm_circles.jpg",
