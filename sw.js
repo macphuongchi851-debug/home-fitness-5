@@ -1,5 +1,5 @@
 // Hardened Offline-First Service Worker for 较劲 (白纸与琉璃 v8.0 Universal MVP: CustomEquip+PlanGen+42WebPs+Unilateral+AndroidPWA)
-const CACHE_NAME = 'jiaojin-dual-e8b60c3bf1';
+const CACHE_NAME = 'jiaojin-dual-a26061dd22';
 const CORE_ASSETS = [
   "./index.html",
   "./manifest.webmanifest",
