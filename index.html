@@ -7,11 +7,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" id="metaStatusStyle" content="default" />
 <meta name="apple-mobile-web-app-title" content="较劲" />
-<link rel="manifest" href="./manifest.webmanifest?v=jiaojin16" />
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=jiaojin16" />
-<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=jiaojin16" />
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=jiaojin16" />
-<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=jiaojin16" />
+<link rel="manifest" href="./manifest.webmanifest?v=jiaojin17" />
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=jiaojin17" />
+<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=jiaojin17" />
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=jiaojin17" />
+<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=jiaojin17" />
 <title>较劲</title>
 <script>
 /* Zero-FOUC synchronous pre-paint theme bootstrap */
@@ -630,18 +630,48 @@
   [data-theme="dark"] .ntab.active { color: #FBF4EC; }
   [data-theme="dark"] .ntab.active .ntab-ico { background: rgba(224, 139, 91, 0.22); color: #EA9B6E; }
 
-  /* v9.0 Iconic 7-Column Rolling Vertical Rhythm Strip (Zero Expiry, Zero Dot Overlap!) */
+  /* v9.1 Iconic 7-Column Drag-to-Reorder Rolling Vertical Rhythm Strip (Zero Expiry, Zero Dot Overlap!) */
+  .rhythm-wrap { margin-bottom: 12px; }
+  .rhythm-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-bottom: 5px; padding: 0 2px;
+  }
+  .rhythm-cap { font-size: 0.75rem; color: var(--ink-3); font-weight: 500; }
+  .rhythm-cap.editing { color: var(--accent-text); font-weight: 600; }
+  .rhythm-acts { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .rhythm-act-btn {
+    display: inline-flex; align-items: center; gap: 3px;
+    height: 24px; padding: 0 8px; border-radius: 999px;
+    font-size: 0.75rem; font-weight: 600; color: var(--ink-2);
+    background: var(--surface-muted); border: 1px solid var(--rule);
+    white-space: nowrap;
+  }
+  .rhythm-act-btn.done {
+    background: var(--accent); color: var(--accent-ink); border-color: var(--accent);
+  }
+  [data-theme="dark"] .rhythm-act-btn { border-color: var(--rule-strong); }
   .rhythm-strip {
-    display: grid; gap: 3px; padding: 5px 4px; margin-bottom: 12px;
+    display: grid; gap: 3px; padding: 5px 4px; position: relative;
     border-radius: 16px; background: var(--surface-muted); border: 1px solid var(--rule);
+    transition: border-color 160ms ease, background-color 160ms ease;
   }
   [data-theme="dark"] .rhythm-strip {
     background: rgba(255, 240, 228, 0.06); border-color: var(--rule-strong);
   }
+  .rhythm-strip.editing {
+    border-color: var(--accent); touch-action: none;
+    background: var(--accent-soft);
+  }
+  [data-theme="dark"] .rhythm-strip.editing {
+    background: rgba(224, 139, 91, 0.10); border-color: var(--accent);
+  }
+  .rhythm-strip.is-dragging { touch-action: none; }
   .rday {
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
     padding: 7px 2px 6px; border-radius: 12px; min-width: 0;
     color: var(--ink-2); background: transparent; border: 1px solid transparent;
+    touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+    transition: opacity 140ms ease, border-color 140ms ease, background-color 140ms ease;
   }
   .rday.is-rest { color: var(--ink-3); }
   .rday.active {
@@ -654,14 +684,35 @@
     border-color: var(--accent);
     box-shadow: 0 6px 16px rgba(6, 3, 8, 0.42), inset 0 1px 0 rgba(255, 244, 236, 0.22);
   }
-  .rd-top { font-size: 0.75rem; line-height: 1.1; color: var(--ink-3); font-weight: 500; letter-spacing: -0.02em; white-space: nowrap; }
+  .rhythm-strip.editing .rday {
+    touch-action: none; cursor: grab;
+    background: var(--surface-card); border-style: dashed; border-color: var(--rule-strong);
+  }
+  .rhythm-strip.editing .rday.active { border-style: solid; border-color: var(--accent); }
+  .rhythm-strip.is-dragging .rday:not(.dragging) { opacity: 0.68; }
+  .rday.dragging {
+    position: relative; z-index: 12; cursor: grabbing; touch-action: none;
+    background: #FFFFFF !important; border-style: solid !important; border-color: var(--accent) !important;
+    box-shadow: 0 12px 26px rgba(17, 17, 17, 0.22) !important;
+    transition: none;
+  }
+  [data-theme="dark"] .rday.dragging {
+    background: rgba(48, 36, 54, 0.96) !important; color: #FBF4EC !important;
+    box-shadow: 0 14px 30px rgba(4, 2, 6, 0.62) !important;
+  }
+  .rd-top { font-size: 0.75rem; line-height: 1.1; color: var(--ink-3); font-weight: 500; letter-spacing: -0.02em; white-space: nowrap; pointer-events: none; }
   .rday.active .rd-top { color: var(--accent-text); font-weight: 600; }
-  .rd-mid { font-family: var(--font-display); font-size: 0.9375rem; font-weight: 700; line-height: 1.15; white-space: nowrap; }
-  .rd-bot { height: 14px; display: inline-flex; align-items: center; justify-content: center; }
+  .rd-mid { font-family: var(--font-display); font-size: 0.9375rem; font-weight: 700; line-height: 1.15; white-space: nowrap; pointer-events: none; }
+  .rd-bot { height: 14px; display: inline-flex; align-items: center; justify-content: center; pointer-events: none; }
   .rd-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--rule-strong); }
   .rday.active .rd-dot { background: var(--accent); }
   .rd-chk { color: var(--ok); display: inline-flex; align-items: center; }
   .rd-rest-lbl { font-size: 0.75rem; color: var(--ink-3); line-height: 1; opacity: 0.75; }
+  .rhythm-warn {
+    margin-top: 6px; padding: 6px 10px; border-radius: 10px;
+    font-size: 0.75rem; line-height: 1.45; color: var(--accent-text);
+    background: var(--accent-soft); border: 1px solid var(--rule-strong);
+  }
 
   /* Recovery Day Card & First-Class Plan / Diet Pages */
   .rest-card {
@@ -1299,6 +1350,7 @@ const DEFAULT_STATE = {
   theme: 'light',
   activePlanId: 'preset_default',
   plans: [],
+  planOrders: {},
   equipment: {
     dbMode: 'custom_20',
     dbNotches: [2.5, 3.5, 5.5, 6.5, 8, 9, 10, 11.5, 13.5, 16, 18, 20],
@@ -2178,7 +2230,7 @@ function checkDeloadSignal() {
   return null;
 }
 function computeCycleProgress() {
-  const actCards = getActiveCards();
+  const actCards = getOrderedActiveCards();
   const n = Math.max(1, actCards.length);
   const cardSet = new Set(actCards.map(c => c.id));
   const counts = {};
@@ -2348,21 +2400,93 @@ function shortRhythmLabel(numCn) {
   const m = { '上肢A': '上A', '下肢A': '下A', '上肢B': '上B', '下肢B': '下B', '全身A': '全A', '全身B': '全B', '全身C': '全C' };
   return m[s] || s.slice(0, 2);
 }
-function buildRhythmSlots(actCards) {
+function getDefaultRhythmOrder(actCards) {
   const cards = Array.isArray(actCards) ? actCards : getActiveCards();
   const n = cards.length;
-  const mkW = (c, idx) => ({ type: 'work', id: c.id, card: c, label: shortRhythmLabel(c.numCn), order: idx + 1 });
-  const mkR = (rid, afterIdx, nextCard) => ({ type: 'rest', id: rid, afterCard: cards[afterIdx] || cards[0], nextCard: nextCard || cards[0] });
-  if (n === 5) {
-    return [mkW(cards[0], 0), mkW(cards[1], 1), mkR('rest_1', 1, cards[2]), mkW(cards[2], 2), mkW(cards[3], 3), mkW(cards[4], 4), mkR('rest_2', 4, cards[0])];
+  if (n === 5) return [cards[0].id, cards[1].id, 'rest_1', cards[2].id, cards[3].id, cards[4].id, 'rest_2'];
+  if (n === 4) return [cards[0].id, cards[1].id, 'rest_1', cards[2].id, cards[3].id, 'rest_2'];
+  if (n === 3) return [cards[0].id, 'rest_1', cards[1].id, 'rest_2', cards[2].id];
+  return cards.map(c => c.id);
+}
+function isValidRhythmPerm(order, defOrder) {
+  if (!Array.isArray(order) || order.length !== defOrder.length) return false;
+  const s = new Set(order);
+  return s.size === defOrder.length && defOrder.every(id => s.has(id));
+}
+function getEffectiveRhythmOrder(planId, actCards) {
+  const cards = Array.isArray(actCards) ? actCards : getActiveCards();
+  const pid = planId || (typeof state !== 'undefined' && state && state.activePlanId) || 'preset_default';
+  const defOrder = getDefaultRhythmOrder(cards);
+  const custom = (typeof state !== 'undefined' && state && state.planOrders && state.planOrders[pid]);
+  return isValidRhythmPerm(custom, defOrder) ? custom.slice() : defOrder;
+}
+function hasCustomRhythmOrder(planId, actCards) {
+  const cards = Array.isArray(actCards) ? actCards : getActiveCards();
+  const defOrder = getDefaultRhythmOrder(cards);
+  const eff = getEffectiveRhythmOrder(planId, cards);
+  return eff.some((id, i) => id !== defOrder[i]);
+}
+function buildRhythmSlots(actCards, planId) {
+  const cards = Array.isArray(actCards) ? actCards : getActiveCards();
+  const cardMap = new Map(cards.map(c => [c.id, c]));
+  const order = getEffectiveRhythmOrder(planId, cards);
+  const slots = [];
+  let workOrd = 0;
+  for (const id of order) {
+    if (id === 'rest_1' || id === 'rest_2') {
+      slots.push({ type: 'rest', id, afterCard: cards[0], nextCard: cards[0] });
+    } else if (cardMap.has(id)) {
+      const c = cardMap.get(id);
+      workOrd++;
+      slots.push({ type: 'work', id: c.id, card: c, label: shortRhythmLabel(c.numCn), order: workOrd });
+    }
   }
-  if (n === 4) {
-    return [mkW(cards[0], 0), mkW(cards[1], 1), mkR('rest_1', 1, cards[2]), mkW(cards[2], 2), mkW(cards[3], 3), mkR('rest_2', 3, cards[0])];
+  const len = slots.length;
+  for (let i = 0; i < len; i++) {
+    if (slots[i].type !== 'rest') continue;
+    for (let step = 1; step <= len; step++) {
+      const prev = slots[(i - step + len) % len];
+      if (prev.type === 'work') { slots[i].afterCard = prev.card; break; }
+    }
+    for (let step = 1; step <= len; step++) {
+      const nxt = slots[(i + step) % len];
+      if (nxt.type === 'work') { slots[i].nextCard = nxt.card; break; }
+    }
   }
-  if (n === 3) {
-    return [mkW(cards[0], 0), mkR('rest_1', 0, cards[1]), mkW(cards[1], 1), mkR('rest_2', 1, cards[2]), mkW(cards[2], 2)];
+  return slots;
+}
+function getOrderedActiveCards(planId) {
+  const actCards = getActiveCards();
+  const slots = buildRhythmSlots(actCards, planId);
+  const ordered = slots.filter(s => s.type === 'work').map(s => s.card);
+  return ordered.length === actCards.length ? ordered : actCards;
+}
+function classifyCardRegion(card) {
+  if (!card) return 'other';
+  const s = `${card.numCn || ''} ${card.shortTitle || ''}`;
+  if (/全身/.test(s)) return 'full';
+  if (/上肢/.test(s)) return 'upper';
+  if (/下肢/.test(s)) return 'lower';
+  return 'other';
+}
+function checkRhythmOrderAdvice(slots) {
+  if (!Array.isArray(slots) || slots.length < 2) return '';
+  const n = slots.length;
+  for (let i = 0; i < n - 1; i++) {
+    const a = slots[i], b = slots[i + 1];
+    if (a.type !== 'work' || b.type !== 'work') continue;
+    const ra = classifyCardRegion(a.card), rb = classifyCardRegion(b.card);
+    if (ra === 'upper' && rb === 'upper') {
+      return `提醒：${a.card.numCn} 与 ${b.card.numCn} 紧挨，建议中间隔开下肢或休息日`;
+    }
+    if (ra === 'lower' && rb === 'lower') {
+      return `提醒：${a.card.numCn} 与 ${b.card.numCn} 紧挨，建议中间隔开上肢或休息日`;
+    }
+    if (ra === 'full' && rb === 'full') {
+      return `提醒：${a.card.numCn} 与 ${b.card.numCn} 连续全身负荷偏高，建议中间插休息日`;
+    }
   }
-  return cards.map((c, i) => mkW(c, i));
+  return '';
 }
 
 function sanitizeState(raw, defaults) {
@@ -2400,6 +2524,15 @@ function sanitizeState(raw, defaults) {
   }
   if (typeof raw.activePlanId === 'string' && (raw.activePlanId === 'preset_default' || out.plans.some(p => p.id === raw.activePlanId))) {
     out.activePlanId = raw.activePlanId;
+  }
+  out.planOrders = {};
+  if (raw.planOrders && typeof raw.planOrders === 'object') {
+    const planList = [{ id: 'preset_default', cards: CARDS }, ...out.plans];
+    for (const pl of planList) {
+      const cand = raw.planOrders[pl.id];
+      const defOrd = getDefaultRhythmOrder(pl.cards);
+      if (isValidRhythmPerm(cand, defOrd)) out.planOrders[pl.id] = cand.slice();
+    }
   }
   const allCards = getAllPlanCards(out.plans);
   const activeCards = out.activePlanId === 'preset_default' ? CARDS : (out.plans.find(p => p.id === out.activePlanId)?.cards || CARDS);
@@ -2976,7 +3109,7 @@ function syncTabHash() {
   } catch {}
 }
 function getNextCardId(cardId) {
-  const cards = getActiveCards();
+  const cards = getOrderedActiveCards();
   const idx = cards.findIndex(c => c.id === cardId);
   return idx >= 0 ? cards[(idx + 1) % cards.length].id : cards[0].id;
 }
@@ -3535,8 +3668,9 @@ function renderTabs() {
     b.dataset.nav = nid;
     b.innerHTML = `<span class="ntab-ico">${ico}</span><span>${lbl}</span>`;
     b.addEventListener('click', () => {
+      rhythmEditMode = false;
       if (nid === 'train') {
-        const actCards = getActiveCards();
+        const actCards = getOrderedActiveCards();
         const target = actCards.some(c => c.id === state.lastTrainCardId) ? state.lastTrainCardId : actCards[0].id;
         state.activeTab = target;
       } else {
@@ -3550,42 +3684,213 @@ function renderTabs() {
   bar.appendChild(inner);
 }
 
+let rhythmEditMode = false;
+let suppressRhythmClickUntil = 0;
+
+function saveCustomRhythmOrder(planId, newOrder, actCards) {
+  if (!state.planOrders || typeof state.planOrders !== 'object') state.planOrders = {};
+  const defOrder = getDefaultRhythmOrder(actCards);
+  const sameAsDef = newOrder.length === defOrder.length && newOrder.every((id, i) => id === defOrder[i]);
+  if (sameAsDef) delete state.planOrders[planId];
+  else state.planOrders[planId] = newOrder.slice();
+  saveState();
+}
+
 function renderRhythmStrip(activeSlotId) {
+  const planId = state.activePlanId || 'preset_default';
   const actCards = getActiveCards();
-  const slots = buildRhythmSlots(actCards);
+  const slots = buildRhythmSlots(actCards, planId);
+  const isCustom = hasCustomRhythmOrder(planId, actCards);
+  const advice = checkRhythmOrderAdvice(slots);
   const cyc = computeCycleProgress();
   const deloadOn = isDeloadActive();
   const dlSet = new Set(Array.isArray(state.deloadDoneIds) ? state.deloadDoneIds : []);
-  const strip = document.createElement('div'); strip.className = 'rhythm-strip num'; strip.id = 'rhythmStrip';
+
+  const wrap = document.createElement('div'); wrap.className = 'rhythm-wrap'; wrap.id = 'rhythmWrap';
+
+  const head = document.createElement('div'); head.className = 'rhythm-head';
+  const cap = document.createElement('span'); cap.className = 'rhythm-cap' + (rhythmEditMode ? ' editing' : '');
+  cap.textContent = rhythmEditMode ? '按住卡片左右拖动调序' : (isCustom ? '自定义周期节律（长按可拖）' : '本周期节律（长按可拖）');
+  const acts = document.createElement('div'); acts.className = 'rhythm-acts';
+  if (rhythmEditMode && isCustom) {
+    const rst = document.createElement('button'); rst.type = 'button'; rst.id = 'rhythmResetBtn'; rst.className = 'rhythm-act-btn';
+    rst.textContent = '恢复默认';
+    rst.addEventListener('click', () => {
+      if (state.planOrders) delete state.planOrders[planId];
+      saveState(); triggerHaptic(18, true); renderAll();
+      showToast('已恢复默认科学节律');
+    });
+    acts.appendChild(rst);
+  }
+  const edBtn = document.createElement('button'); edBtn.type = 'button'; edBtn.id = 'rhythmEditBtn';
+  edBtn.className = 'rhythm-act-btn' + (rhythmEditMode ? ' done' : '');
+  edBtn.innerHTML = rhythmEditMode ? '完成' : `${ICONS.swap}<span>调顺序</span>`;
+  edBtn.addEventListener('click', () => {
+    rhythmEditMode = !rhythmEditMode;
+    triggerHaptic(16, true);
+    renderMain();
+  });
+  acts.appendChild(edBtn);
+  head.append(cap, acts);
+  wrap.appendChild(head);
+
+  const strip = document.createElement('div');
+  strip.className = 'rhythm-strip num' + (rhythmEditMode ? ' editing' : '');
+  strip.id = 'rhythmStrip';
   strip.setAttribute('role', 'tablist'); strip.setAttribute('aria-label', '本周期训练节律');
   strip.style.gridTemplateColumns = `repeat(${slots.length}, 1fr)`;
+
+  let drag = null;
+  strip.addEventListener('touchmove', (ev) => {
+    if (drag && drag.active) ev.preventDefault();
+  }, { passive: false });
+
+  const syncLiveOrderLabels = () => {
+    let wOrd = 0;
+    Array.from(strip.children).forEach(node => {
+      if (node.dataset.slotType === 'work') {
+        wOrd++;
+        if (node.dataset.hasDate !== '1') {
+          const topEl = node.querySelector('.rd-top');
+          if (topEl) topEl.textContent = `练${wOrd}`;
+        }
+      }
+    });
+  };
+
+  const onWinMove = (e) => {
+    if (!drag || e.pointerId !== drag.pointerId) return;
+    if (!drag.active) {
+      const dx = e.clientX - drag.startX;
+      const dy = e.clientY - drag.startY;
+      if (rhythmEditMode) {
+        if (Math.abs(dx) > 5) activateDrag();
+        else if (Math.abs(dy) > 16) cleanupDrag(false);
+      } else {
+        if (Math.hypot(dx, dy) > 8) cleanupDrag(false);
+      }
+      if (!drag || !drag.active) return;
+    }
+    e.preventDefault();
+    const rawIdx = Math.floor((e.clientX - drag.stripLeft) / Math.max(1, drag.colW));
+    const targetIdx = Math.max(0, Math.min(drag.liveOrder.length - 1, rawIdx));
+    if (targetIdx !== drag.curIdx) {
+      const movedId = drag.liveOrder.splice(drag.curIdx, 1)[0];
+      drag.liveOrder.splice(targetIdx, 0, movedId);
+      const kids = Array.from(strip.children);
+      const refNode = targetIdx > drag.curIdx ? kids[targetIdx].nextSibling : kids[targetIdx];
+      strip.insertBefore(drag.el, refNode);
+      drag.curIdx = targetIdx;
+      drag.slotCenterX = drag.stripLeft + (targetIdx + 0.5) * drag.colW;
+      drag.moved = true;
+      syncLiveOrderLabels();
+      triggerHaptic(12, false);
+    }
+    const offX = e.clientX - drag.slotCenterX;
+    drag.el.style.transform = `translate3d(${offX}px, -4px, 0) scale(1.06)`;
+  };
+
+  const cleanupDrag = (commit) => {
+    if (!drag) return;
+    clearTimeout(drag.lpTimer);
+    window.removeEventListener('pointermove', onWinMove);
+    window.removeEventListener('pointerup', onWinEnd);
+    window.removeEventListener('pointercancel', onWinCancel);
+    const wasActive = drag.active;
+    const wasMoved = drag.moved;
+    const finalOrder = drag.liveOrder;
+    const el = drag.el;
+    const pid = drag.pointerId;
+    drag = null;
+    if (wasActive) {
+      try { el.releasePointerCapture(pid); } catch {}
+      strip.classList.remove('is-dragging');
+      el.classList.remove('dragging');
+      el.style.transform = '';
+      suppressRhythmClickUntil = Date.now() + 300;
+      if (commit && wasMoved) {
+        saveCustomRhythmOrder(planId, finalOrder, actCards);
+        const adv = checkRhythmOrderAdvice(buildRhythmSlots(actCards, planId));
+        renderAll();
+        showToast(adv || '已更新本周期训练顺序', adv ? 3400 : 2000);
+      }
+    }
+  };
+  const onWinEnd = (e) => { if (drag && e.pointerId === drag.pointerId) cleanupDrag(true); };
+  const onWinCancel = (e) => { if (drag && e.pointerId === drag.pointerId) cleanupDrag(false); };
+
+  const activateDrag = () => {
+    if (!drag || drag.active) return;
+    drag.active = true;
+    const sr = strip.getBoundingClientRect();
+    drag.stripLeft = sr.left;
+    drag.colW = sr.width / Math.max(1, drag.liveOrder.length);
+    drag.slotCenterX = drag.stripLeft + (drag.curIdx + 0.5) * drag.colW;
+    strip.classList.add('is-dragging');
+    drag.el.classList.add('dragging');
+    drag.el.style.transform = 'translate3d(0px, -4px, 0) scale(1.06)';
+    try { drag.el.setPointerCapture(drag.pointerId); } catch {}
+    triggerHaptic(22, false);
+  };
 
   slots.forEach(sl => {
     const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab');
     const isAct = activeSlotId === sl.id;
     b.setAttribute('aria-selected', String(isAct));
     b.dataset.tab = sl.id;
+    b.dataset.slotType = sl.type;
     if (sl.type === 'rest') {
       b.className = 'rday is-rest' + (isAct ? ' active' : '');
       b.innerHTML = `<span class="rd-top">恢复</span><span class="rd-mid">休</span><span class="rd-bot"><span class="rd-rest-lbl">养</span></span>`;
       b.addEventListener('click', () => {
+        if (Date.now() < suppressRhythmClickUntil || rhythmEditMode) return;
         state.activeTab = sl.id; state.manualTab = true; state.tabAutoVer = 1;
         saveState(); syncTabHash(); renderAll(); window.scrollTo({ top: 0 });
       });
     } else {
       const done = deloadOn ? dlSet.has(sl.id) : cyc.inCycleDoneIds.has(sl.id);
-      const dtStr = done && cyc.perCardLastDate[sl.id] ? cyc.perCardLastDate[sl.id].slice(5).replace('-', '/') : `练${sl.order}`;
+      const hasDate = !!(done && cyc.perCardLastDate[sl.id]);
+      const dtStr = hasDate ? cyc.perCardLastDate[sl.id].slice(5).replace('-', '/') : `练${sl.order}`;
+      b.dataset.hasDate = hasDate ? '1' : '0';
       b.className = 'rday' + (isAct ? ' active' : '') + (done ? ' done-cycle' : '');
       const botHtml = done ? `<span class="rd-chk">${ICONS.checkSm}</span>` : `<span class="rd-dot"></span>`;
       b.innerHTML = `<span class="rd-top">${escHtml(dtStr)}</span><span class="rd-mid">${escHtml(sl.label)}</span><span class="rd-bot">${botHtml}</span>`;
       b.addEventListener('click', () => {
+        if (Date.now() < suppressRhythmClickUntil || rhythmEditMode) return;
         state.activeTab = sl.id; state.lastTrainCardId = sl.id; state.manualTab = true; state.tabAutoVer = 1;
         saveState(); syncTabHash(); renderAll(); window.scrollTo({ top: 0 });
       });
     }
+    b.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (drag) cleanupDrag(false);
+      const kids = Array.from(strip.children);
+      const curIdx = kids.indexOf(b);
+      if (curIdx < 0) return;
+      drag = {
+        id: sl.id, el: b, pointerId: e.pointerId,
+        startX: e.clientX, startY: e.clientY,
+        curIdx, liveOrder: kids.map(k => k.dataset.tab),
+        active: false, moved: false, lpTimer: null,
+        stripLeft: 0, colW: 0, slotCenterX: 0
+      };
+      window.addEventListener('pointermove', onWinMove, { passive: false });
+      window.addEventListener('pointerup', onWinEnd);
+      window.addEventListener('pointercancel', onWinCancel);
+      if (!rhythmEditMode) {
+        drag.lpTimer = setTimeout(() => { if (drag && !drag.active) activateDrag(); }, 340);
+      }
+    });
     strip.appendChild(b);
   });
-  return strip;
+  wrap.appendChild(strip);
+
+  if (advice && (rhythmEditMode || isCustom)) {
+    const w = document.createElement('div'); w.className = 'rhythm-warn'; w.id = 'rhythmWarn';
+    w.textContent = advice;
+    wrap.appendChild(w);
+  }
+  return wrap;
 }
 
 function renderRestDayView(slot) {
@@ -5003,7 +5308,11 @@ function renderHistory() {
   main.appendChild(kg);
 
   const rn = document.createElement('div'); rn.className = 'rhythm-note';
-  if (actPlan.isDefault) {
+  const curSlots = buildRhythmSlots(actCards, actPlan.id);
+  const customOrd = hasCustomRhythmOrder(actPlan.id, actCards);
+  if (customOrd) {
+    rn.innerHTML = `<strong>自定义训练节律：</strong>${curSlots.map(s => s.type === 'rest' ? '休' : escHtml(s.card.numCn)).join(' → ')}`;
+  } else if (actPlan.isDefault) {
     rn.innerHTML = '<strong>五练二休黄金节奏：</strong>上肢A → 下肢A → 休 → 上肢B → 下肢B → 引体 → 休';
   } else if (actCards.length === 3) {
     rn.innerHTML = `<strong>三练四休黄金节奏：</strong>${actCards.map(c => escHtml(c.numCn)).join(' → 休 → ')} → 休两日`;
@@ -5352,11 +5661,13 @@ function renderPlanPage() {
           const sw = document.createElement('button'); sw.type = 'button'; sw.className = 'h-rep-btn plan-switch-btn';
           sw.textContent = '切换';
           sw.addEventListener('click', () => {
+            rhythmEditMode = false;
             state.activePlanId = p.id;
-            state.activeTab = p.cards[0].id;
-            state.lastTrainCardId = p.cards[0].id;
+            const firstC = getOrderedActiveCards(p.id)[0] || p.cards[0];
+            state.activeTab = firstC.id;
+            state.lastTrainCardId = firstC.id;
             state.manualTab = true; state.tabAutoVer = 1;
-            ensureDraft(p.cards[0]);
+            ensureDraft(firstC);
             saveState(); syncTabHash(); renderAll(); window.scrollTo({ top: 0 });
             showToast(`已切换至「${p.name}」`);
           });
@@ -5367,6 +5678,7 @@ function renderPlanPage() {
           del.textContent = '删除';
           bindTwoTap(del, '删除', '确认删', () => {
             state.plans = (state.plans || []).filter(x => x.id !== p.id);
+            if (state.planOrders) delete state.planOrders[p.id];
             if (state.activePlanId === p.id) {
               state.activePlanId = 'preset_default';
               state.lastTrainCardId = CARDS[0].id;

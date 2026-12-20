@@ -1,5 +1,5 @@
-// Hardened Offline-First Service Worker for 较劲 (白纸与琉璃 v9.0 Native 4-Tab + 7-Column Rolling Rhythm Strip)
-const CACHE_NAME = 'jiaojin-dual-f61e440e9f';
+// Hardened Offline-First Service Worker for 较劲 (白纸与琉璃 v9.1 Drag-to-Reorder Rolling Rhythm Strip)
+const CACHE_NAME = 'jiaojin-dual-84677efc8d';
 const CORE_ASSETS = [
   "./index.html",
   "./manifest.webmanifest",
