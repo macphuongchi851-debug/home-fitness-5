@@ -186,13 +186,19 @@
     background: var(--surface-header);
     backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
     border-bottom: 1px solid var(--rule);
-    padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+    padding: calc(9px + env(safe-area-inset-top)) 16px 10px;
   }
   [data-theme="dark"] .top-chrome {
     border-bottom: 1px solid var(--rule-strong);
     border-radius: 0 0 22px 22px;
     box-shadow: 0 10px 28px rgba(8, 4, 10, 0.42);
   }
+  .top-cycle-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    margin-bottom: 3px; font-size: 0.75rem; line-height: 1.25;
+  }
+  .cyc-badge { font-weight: 700; color: var(--accent-text); letter-spacing: 0.01em; white-space: nowrap; }
+  .cyc-meta { color: var(--ink-3); font-weight: 500; white-space: nowrap; }
   .top-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
   .top-h1 {
     margin: 0; font-family: var(--font-display); font-size: 1.15rem; font-weight: 700;
@@ -211,10 +217,10 @@
 
   .top-sub-row {
     display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
-    margin-top: 6px; font-size: 0.875rem; color: var(--ink-3);
+    margin-top: 4px; font-size: 0.875rem; color: var(--ink-3);
   }
   .top-frac { font-weight: 700; color: var(--accent-text); flex-shrink: 0; }
-  .prog-track { height: 3px; border-radius: 999px; background: var(--progress-bg); margin-top: 9px; overflow: hidden; }
+  .prog-track { height: 3px; border-radius: 999px; background: var(--progress-bg); margin-top: 7px; overflow: hidden; }
   [data-theme="dark"] .prog-track { height: 5px; }
   .prog-fill { height: 100%; width: 0%; border-radius: 999px; background: var(--progress-fill); transition: width 250ms cubic-bezier(0.22,1,0.36,1); }
 
@@ -528,11 +534,41 @@
   }
   .ftab .fv { font-family: var(--font-display); font-size: 0.875rem; font-weight: 700; }
   .ftab.active { background: var(--tab-active-bg); color: var(--tab-active-ink); box-shadow: var(--tab-active-shadow); }
-  .ftab.done-today::after {
+  .ftab.done-today::after,
+  .ftab.done-cycle::after {
     content: ""; position: absolute; right: 8px; top: 6px;
     width: 5px; height: 5px; border-radius: 50%; background: var(--accent);
   }
-  .ftab.active.done-today::after { background: #FFFFFF; }
+  .ftab.active.done-today::after,
+  .ftab.active.done-cycle::after { background: #FFFFFF; }
+
+  /* Cycle Overview Panel (History Tab) */
+  .cycle-panel {
+    margin-bottom: 14px; padding: 14px 15px; border-radius: 16px;
+    border: 1px solid var(--rule); background: var(--surface-card);
+  }
+  [data-theme="dark"] .cycle-panel {
+    border-radius: 22px; border-color: var(--rule-strong); box-shadow: var(--shadow-elev);
+  }
+  .cyc-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 10px; }
+  .cyc-title { font-family: var(--font-display); font-size: 1.05rem; font-weight: 700; color: var(--ink); }
+  .cyc-title strong { color: var(--accent-text); }
+  .cyc-pill {
+    padding: 2px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 700;
+    background: var(--accent-soft); color: var(--accent-text); border: 1px solid var(--rule); white-space: nowrap;
+  }
+  .cyc-strip { display: grid; gap: 6px; }
+  .cyc-step {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    padding: 8px 4px; border-radius: 11px; border: 1px solid var(--rule);
+    background: var(--surface-muted); color: var(--ink-3); font-size: 0.75rem; line-height: 1.2;
+  }
+  .cyc-step strong { font-size: 0.8125rem; font-weight: 700; color: var(--ink-2); }
+  .cyc-step.done {
+    border-color: var(--accent); background: var(--accent-soft); color: var(--accent-text);
+  }
+  .cyc-step.done strong { color: var(--ink); }
+  .cyc-sub-meta { margin-top: 8px; font-size: 0.75rem; color: var(--ink-3); display: flex; justify-content: space-between; }
 
   /* History & Almanac */
   .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
@@ -939,6 +975,10 @@
 <body>
   <div class="app-shell" id="appShell">
     <header class="top-chrome">
+      <div class="top-cycle-row num" id="topCycleRow">
+        <span class="cyc-badge" id="topCycleMain">第 1 周期（0/5 练）</span>
+        <span class="cyc-meta" id="topCycleMeta">本卡第 1 轮</span>
+      </div>
       <div class="top-row">
         <h1 class="top-h1" id="topTitle">上肢A 胸背肩臂</h1>
         <div class="top-tools">
@@ -1946,6 +1986,58 @@ function checkDeloadSignal() {
   }
   return null;
 }
+function computeCycleProgress() {
+  const actCards = getActiveCards();
+  const n = Math.max(1, actCards.length);
+  const cardSet = new Set(actCards.map(c => c.id));
+  const counts = {};
+  const lastDate = {};
+  actCards.forEach(c => { counts[c.id] = 0; lastDate[c.id] = ''; });
+  const hist = (state && Array.isArray(state.history)) ? state.history : [];
+  const planHist = hist.filter(h => h && cardSet.has(h.cardId));
+  for (const h of planHist) {
+    counts[h.cardId] = (counts[h.cardId] || 0) + 1;
+    if (!lastDate[h.cardId] && h.date) lastDate[h.cardId] = h.date;
+  }
+  const vals = actCards.map(c => counts[c.id]);
+  const minC = Math.min(...vals);
+  const maxC = Math.max(...vals);
+  const totalSessions = planHist.length;
+  let completedCycles = 0;
+  let currentCycle = 1;
+  const inCycleDoneIds = new Set();
+  if (maxC - minC <= 1) {
+    completedCycles = minC;
+    currentCycle = completedCycles + 1;
+    actCards.forEach(c => { if (counts[c.id] >= currentCycle) inCycleDoneIds.add(c.id); });
+  } else {
+    completedCycles = Math.floor(totalSessions / n);
+    currentCycle = completedCycles + 1;
+    const rem = totalSessions % n;
+    for (let i = 0; i < rem; i++) {
+      if (planHist[i] && planHist[i].cardId) inCycleDoneIds.add(planHist[i].cardId);
+    }
+  }
+  return {
+    totalCards: n,
+    totalSessions,
+    completedCycles,
+    currentCycle,
+    inCycleDoneCount: inCycleDoneIds.size,
+    inCycleDoneIds,
+    perCardCount: counts,
+    perCardLastDate: lastDate,
+    cards: actCards.map(c => ({
+      id: c.id,
+      numCn: c.numCn,
+      shortTab: c.shortTab,
+      count: counts[c.id],
+      nextRound: counts[c.id] + 1,
+      doneInCycle: inCycleDoneIds.has(c.id),
+      lastDate: lastDate[c.id]
+    }))
+  };
+}
 
 function sanitizeState(raw, defaults) {
   const out = cloneObj(defaults);
@@ -2081,6 +2173,7 @@ function sanitizeState(raw, defaults) {
           date: /^\d{4}-\d{2}-\d{2}$/.test(String(h.date || '')) ? String(h.date) : getTodayStr(),
           time: String(h.time || '').slice(0, 5),
           round: Math.max(1, Math.round(Number(h.round) || 1)),
+          cycle: Math.max(0, Math.round(Number(h.cycle) || 0)),
           cardId: h.cardId,
           cardTitle: card ? `${card.numCn} ${card.shortTitle}` : String(h.cardTitle || h.cardId).slice(0, 24),
           totalSets: Math.max(0, Math.round(Number(h.totalSets) || 0)),
@@ -3061,14 +3154,13 @@ function syncChrome() {
 
 function renderTabs() {
   const bar = document.getElementById('bottomDock'); bar.textContent = '';
-  const today = getTodayStr();
-  const doneToday = new Set(state.history.filter(h => h.date === today).map(h => h.cardId));
+  const cyc = computeCycleProgress();
   const activeCards = getActiveCards();
   bar.style.gridTemplateColumns = `repeat(${activeCards.length + 1}, 1fr)`;
   activeCards.forEach(c => {
     const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab');
     const act = state.activeTab === c.id; b.setAttribute('aria-selected', String(act));
-    b.className = 'ftab' + (act ? ' active' : '') + (doneToday.has(c.id) ? ' done-today' : '');
+    b.className = 'ftab' + (act ? ' active' : '') + (cyc.inCycleDoneIds.has(c.id) ? ' done-cycle' : '');
     b.dataset.tab = c.id;
     b.innerHTML = `<span class="fv">${escHtml(c.numCn)}</span><span>${escHtml(c.shortTab)}</span>`;
     b.addEventListener('click', () => { state.activeTab = c.id; state.manualTab = true; state.tabAutoVer = 1; saveState(); syncTabHash(); renderAll(); window.scrollTo({ top: 0 }); });
@@ -3078,7 +3170,7 @@ function renderTabs() {
   const hAct = state.activeTab === 'history'; hb.setAttribute('aria-selected', String(hAct));
   hb.className = 'ftab' + (hAct ? ' active' : '');
   hb.dataset.tab = 'history';
-  hb.innerHTML = `<span class="fv">记录</span><span class="num">${state.history.length}轮</span>`;
+  hb.innerHTML = `<span class="fv">记录</span><span class="num">第${cyc.currentCycle}周期</span>`;
   hb.addEventListener('click', () => { state.activeTab = 'history'; state.manualTab = true; state.tabAutoVer = 1; saveState(); syncTabHash(); renderAll(); window.scrollTo({ top: 0 }); });
   bar.appendChild(hb);
 }
@@ -3244,6 +3336,12 @@ function isExerciseExpanded(card, ex, activeExId) {
 }
 
 function renderCardView(card) {
+  const cyc = computeCycleProgress();
+  const cardRound = (cyc.perCardCount[card.id] || 0) + 1;
+  document.getElementById('topCycleMain').textContent = `第 ${cyc.currentCycle} 周期（${cyc.inCycleDoneCount}/${cyc.totalCards} 练）`;
+  document.getElementById('topCycleMeta').textContent = cyc.completedCycles > 0
+    ? `已完 ${cyc.completedCycles} 周期，本卡第 ${cardRound} 轮`
+    : `本卡第 ${cardRound} 轮`;
   document.getElementById('topTitle').textContent = `${card.numCn} ${card.shortTitle}`;
   document.getElementById('topSub').textContent = card.subtitle;
   document.getElementById('appShell').classList.toggle('wide-mode', !!state.expandAll);
@@ -3862,7 +3960,7 @@ async function exportReportPng(rec, prevTonnageKg) {
 
   ctx.fillStyle = ink2;
   ctx.font = '500 22px -apple-system, "PingFang SC", sans-serif';
-  ctx.fillText(`${rec.date} ${rec.time || ''} · 第 ${rec.round || 1} 轮`, 84, 218);
+  ctx.fillText(`${rec.date} ${rec.time || ''} · 第 ${rec.cycle || rec.round || 1} 周期（第 ${rec.round || 1} 轮）`, 84, 218);
 
   // 3 KPI tiles
   const ton = Number(rec.tonnageKg) || 0;
@@ -3938,10 +4036,11 @@ async function exportReportPng(rec, prevTonnageKg) {
   showToast('高清战报 PNG 已保存');
 }
 
-function openReportDialog(rec, prevTonnageKg, nextCard) {
+function openReportDialog(rec, prevTonnageKg, nextCard, cycleNote = '') {
   const body = document.getElementById('reportDialogBody'); body.textContent = '';
   const hero = document.createElement('div'); hero.className = 'report-hero';
-  const k = document.createElement('div'); k.className = 'rep-kicker'; k.textContent = `第 ${rec.round || 1} 轮归档完成`;
+  const k = document.createElement('div'); k.className = 'rep-kicker';
+  k.textContent = cycleNote || `第 ${rec.cycle || rec.round || 1} 周期 · 第 ${rec.round || 1} 轮归档完成`;
   const t = document.createElement('div'); t.className = 'rep-title'; t.textContent = rec.cardTitle;
   const dt = document.createElement('div'); dt.className = 'rep-date num'; dt.textContent = `${rec.date} ${rec.time || ''}`.trim();
   const kpis = document.createElement('div'); kpis.className = 'rep-kpis num';
@@ -4017,17 +4116,21 @@ function completeCard(card, btnEl) {
     }, 3500);
     return;
   }
+  const cycBefore = computeCycleProgress();
   const maxR = state.history.filter(h => h.cardId === card.id).reduce((m, h) => Math.max(m, Number(h.round) || 0), 0);
   const durMin = draft.startedAt > 0 ? Math.max(1, Math.min(180, Math.round((Date.now() - draft.startedAt) / 60000))) : 0;
   const prStrings = stats.prs.map(p => `${p.name} · ${p.detail}`);
   const rec = {
     id: String(Date.now()), date: getTodayStr(), time: new Date().toTimeString().slice(0, 5),
-    round: maxR + 1, cardId: card.id, cardTitle: `${card.numCn} ${card.shortTitle}`,
+    round: maxR + 1, cycle: cycBefore.currentCycle, cardId: card.id, cardTitle: `${card.numCn} ${card.shortTitle}`,
     totalSets: stats.doneSets, durationMin: durMin, tonnageKg: stats.tonnageKg, prs: prStrings,
     exercises: exLogs
   };
   const prevTonnageKg = stats.prevTonnageKg;
   state.history.unshift(rec);
+  const cycAfter = computeCycleProgress();
+  const finishedCyc = cycAfter.completedCycles > cycBefore.completedCycles ? cycAfter.completedCycles : 0;
+  const cycleNote = finishedCyc > 0 ? `第 ${finishedCyc} 周期圆满收官 · 下一练开启第 ${finishedCyc + 1} 周期` : '';
   const hasEffortAdjust = exLogs.some(e => !!e.effort);
   draft.checks = {}; draft.efforts = {}; draft.startedAt = 0;
   draft.swaps = {}; draft.skipped = {}; draft.extraExIds = []; draft.setCounts = {};
@@ -4046,8 +4149,10 @@ function completeCard(card, btnEl) {
   state.tabAutoVer = 1;
   saveState(); syncTabHash(); closeTimer(false); playBeep(1046, 0.11, 2, 0.09); renderAll();
   window.scrollTo({ top: 0 });
-  openReportDialog(rec, prevTonnageKg, nextCard);
-  showToast(`「${card.numCn}」第 ${maxR + 1} 轮已归档${hasEffortAdjust ? '（下轮已按体感微调）' : ''}`, 2400);
+  openReportDialog(rec, prevTonnageKg, nextCard, cycleNote);
+  showToast(finishedCyc > 0
+    ? `第 ${finishedCyc} 周期全部完成！下一次开启第 ${finishedCyc + 1} 周期`
+    : `第 ${rec.cycle} 周期「${card.numCn}」已归档${hasEffortAdjust ? '（下轮已按体感微调）' : ''}`, 2600);
 }
 
 function copyTextReliable(txt) {
@@ -4095,9 +4200,11 @@ function buildWeeklyReportText() {
   const avg = (k, dec) => { const v = rm.filter(x => Number(x[k]) > 0); return v.length ? (v.reduce((a, b) => a + Number(b[k]), 0) / v.length).toFixed(dec) : '暂无'; };
   const wkH = state.history.filter(h => h.date >= cutStr && h.date <= todayStr);
   const lastWa = state.metrics.find(m => m.date <= todayStr && Number(m.waist) > 0);
+  const cyc = computeCycleProgress();
   const lines = [
     `【较劲 · 近七日复盘 ${todayStr}】`,
-    `训练完成：${wkH.length} / ${getActiveCards().length} 次`,
+    `周期进度：已完整完成 ${cyc.completedCycles} 个周期（当前第 ${cyc.currentCycle} 周期 ${cyc.inCycleDoneCount}/${cyc.totalCards} 练，累计 ${cyc.totalSessions} 练）`,
+    `近七日完成：${wkH.length} / ${getActiveCards().length} 次`,
     `七日晨重均值：${avg('weight', 2)} kg｜最新腰围：${lastWa ? lastWa.waist + ' cm' : '暂无'}`,
     `七日日均步数：${avg('steps', 0)} 步｜七日夜睡均值：${avg('sleep', 1)} 小时`,
   ];
@@ -4148,13 +4255,44 @@ function renderWeightSparkline(metrics) {
 function renderHistory() {
   const actPlan = getActivePlan();
   const actCards = getActiveCards();
+  const cyc = computeCycleProgress();
+  document.getElementById('topCycleMain').textContent = `已完整完成 ${cyc.completedCycles} 个周期`;
+  document.getElementById('topCycleMeta').textContent = `当前第 ${cyc.currentCycle} 周期（${cyc.inCycleDoneCount}/${cyc.totalCards}）`;
   document.getElementById('topTitle').textContent = '训练记录';
-  document.getElementById('topSub').textContent = `${actPlan.name} · 近七日容量、体征与曲线`;
-  document.getElementById('topFrac').textContent = `${state.history.length} 轮`;
-  document.getElementById('topFill').style.width = '100%';
+  document.getElementById('topSub').textContent = `${actPlan.name}，累计 ${cyc.totalSessions} 练`;
+  document.getElementById('topFrac').textContent = `第 ${cyc.currentCycle} 周期`;
+  document.getElementById('topFill').style.width = `${Math.round((cyc.inCycleDoneCount / cyc.totalCards) * 100)}%`;
   const sb = document.getElementById('sessionBar'); if (sb) sb.hidden = true;
   document.getElementById('appShell').classList.remove('wide-mode');
   const main = document.getElementById('appMain'); main.textContent = '';
+
+  // Cycle Overview Panel (Instantly shows completed cycles + current cycle card checklist!)
+  const cp = document.createElement('section'); cp.className = 'cycle-panel num'; cp.id = 'cyclePanel';
+  const ch = document.createElement('div'); ch.className = 'cyc-head';
+  const ct = document.createElement('div'); ct.className = 'cyc-title';
+  ct.innerHTML = `已完整完成 <strong>${cyc.completedCycles}</strong> 个周期`;
+  const cpill = document.createElement('span'); cpill.className = 'cyc-pill';
+  cpill.textContent = `第 ${cyc.currentCycle} 周期 · ${cyc.inCycleDoneCount}/${cyc.totalCards}`;
+  ch.append(ct, cpill);
+  const strip = document.createElement('div'); strip.className = 'cyc-strip';
+  strip.style.gridTemplateColumns = `repeat(${cyc.totalCards}, 1fr)`;
+  cyc.cards.forEach(cc => {
+    const sbBtn = document.createElement('button'); sbBtn.type = 'button';
+    sbBtn.className = 'cyc-step' + (cc.doneInCycle ? ' done' : '');
+    sbBtn.dataset.cycCard = cc.id;
+    const nm = document.createElement('strong'); nm.textContent = cc.numCn;
+    const st = document.createElement('span'); st.textContent = cc.doneInCycle ? '✓ 已练' : '待练';
+    sbBtn.append(nm, st);
+    sbBtn.addEventListener('click', () => {
+      state.activeTab = cc.id; state.manualTab = true; state.tabAutoVer = 1;
+      saveState(); syncTabHash(); renderAll(); window.scrollTo({ top: 0 });
+    });
+    strip.appendChild(sbBtn);
+  });
+  const cMeta = document.createElement('div'); cMeta.className = 'cyc-sub-meta';
+  cMeta.innerHTML = `<span>当前方案累计 <strong>${cyc.totalSessions}</strong> 练</span><span>每完成 ${cyc.totalCards} 练 = 1 个完整周期</span>`;
+  cp.append(ch, strip, cMeta);
+  main.appendChild(cp);
 
   const todayStr = getTodayStr();
   const cut = new Date(); cut.setDate(cut.getDate() - 6);
@@ -4336,7 +4474,7 @@ function renderHistory() {
       const hd = document.createElement('div'); hd.className = 'h-head';
       const titleSt = document.createElement('strong');
       const tonTag = h.tonnageKg > 0 ? ` · ${h.tonnageKg.toLocaleString()}kg` : '';
-      titleSt.textContent = `${h.cardTitle}（第${h.round || 1}轮${h.durationMin ? ` ${h.durationMin}分` : ''}${tonTag}）`;
+      titleSt.textContent = `${h.cardTitle}（第${h.cycle || h.round || 1}周期${h.durationMin ? ` ${h.durationMin}分` : ''}${tonTag}）`;
       const dtSp = document.createElement('span'); dtSp.style.cssText = 'font-size:0.8125rem;color:var(--ink-3);';
       dtSp.textContent = `${h.date} ${h.time || ''}`.trim();
       hd.append(titleSt, dtSp);
