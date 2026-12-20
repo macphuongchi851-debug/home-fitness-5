@@ -7,11 +7,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" id="metaStatusStyle" content="default" />
 <meta name="apple-mobile-web-app-title" content="较劲" />
-<link rel="manifest" href="./manifest.webmanifest?v=jiaojin17" />
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=jiaojin17" />
-<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=jiaojin17" />
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=jiaojin17" />
-<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=jiaojin17" />
+<link rel="manifest" href="./manifest.webmanifest?v=jiaojin18" />
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=jiaojin18" />
+<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=jiaojin18" />
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=jiaojin18" />
+<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=jiaojin18" />
 <title>较劲</title>
 <script>
 /* Zero-FOUC synchronous pre-paint theme bootstrap */
@@ -689,6 +689,11 @@
     background: var(--surface-card); border-style: dashed; border-color: var(--rule-strong);
   }
   .rhythm-strip.editing .rday.active { border-style: solid; border-color: var(--accent); }
+  .rhythm-strip.editing .rday.swap-pick {
+    border-style: solid; border-color: var(--accent);
+    background: var(--accent-soft); box-shadow: 0 0 0 2px var(--accent);
+    transform: translateY(-2px);
+  }
   .rhythm-strip.is-dragging .rday:not(.dragging) { opacity: 0.68; }
   .rday.dragging {
     position: relative; z-index: 12; cursor: grabbing; touch-action: none;
@@ -2102,7 +2107,12 @@ function detectExercisePR(ex, completedSets) {
   if (!ex || ex.isDurationCardio || !Array.isArray(completedSets) || !completedSets.length) return { isPR: false };
   const hist = getExerciseHistoricalBest(ex);
   if (!hist.hasBaseline) return { isPR: false };
-  if (ex.loadMult !== 0) {
+  const hasWeightedLoad = ex.loadMult !== 0 && (
+    ex.loadMult === 'bw' ||
+    completedSets.some(s => getSetTotalKg(ex, s.weight) > 0) ||
+    hist.bestKg > 0
+  );
+  if (hasWeightedLoad) {
     let curE1 = 0, curKg = 0;
     for (const s of completedSets) {
       const kg = getSetTotalKg(ex, s.weight);
@@ -2350,28 +2360,34 @@ function computePlanCycleStats(scope) {
   }
 
   const cycles = Array.from(bucketMap.values()).sort((a, b) => a.cycle - b.cycle);
+  const useSetsMetric = totalTonnageKg <= 0;
   let prevCompletedNormal = null;
   for (const b of cycles) {
     b.targetCards = nCards;
     b.isComplete = (scope === 'plan') ? (b.cardIds.size >= nCards || b.sessions >= nCards) : (b.sessions >= nCards);
     b.isDeload = b.deloadSessions > 0 && b.deloadSessions >= Math.ceil(b.sessions / 2);
     b.avgSessionTon = b.sessions > 0 ? Math.round(b.tonnageKg / b.sessions) : 0;
+    b.avgSessionSets = b.sessions > 0 ? (b.totalSets / b.sessions) : 0;
     b.deltaPct = null;
     b.deltaLabel = '';
     b.deltaCls = '';
+    const metricVal = useSetsMetric ? b.totalSets : b.tonnageKg;
+    const prevMetricVal = prevCompletedNormal ? (useSetsMetric ? prevCompletedNormal.totalSets : prevCompletedNormal.tonnageKg) : 0;
+    const curAvg = useSetsMetric ? b.avgSessionSets : b.avgSessionTon;
+    const prevAvg = prevCompletedNormal ? (useSetsMetric ? prevCompletedNormal.avgSessionSets : prevCompletedNormal.avgSessionTon) : 0;
     if (b.isDeload) {
       b.deltaLabel = '减载恢复';
       b.deltaCls = 'deload';
-    } else if (!prevCompletedNormal || prevCompletedNormal.tonnageKg <= 0) {
+    } else if (!prevCompletedNormal || prevMetricVal <= 0) {
       b.deltaLabel = b.isComplete ? '基线周期' : `进行中 ${b.sessions}/${nCards}`;
       b.deltaCls = 'base';
     } else if (b.isComplete) {
-      const pct = Math.round(((b.tonnageKg - prevCompletedNormal.tonnageKg) / prevCompletedNormal.tonnageKg) * 1000) / 10;
+      const pct = Math.round(((metricVal - prevMetricVal) / prevMetricVal) * 1000) / 10;
       b.deltaPct = pct;
       b.deltaLabel = `${pct >= 0 ? '+' : ''}${pct}%`;
       b.deltaCls = pct >= 0 ? 'up' : 'down';
-    } else if (prevCompletedNormal.avgSessionTon > 0 && b.avgSessionTon > 0) {
-      const pct = Math.round(((b.avgSessionTon - prevCompletedNormal.avgSessionTon) / prevCompletedNormal.avgSessionTon) * 100);
+    } else if (prevAvg > 0 && curAvg > 0) {
+      const pct = Math.round(((curAvg - prevAvg) / prevAvg) * 100);
       b.deltaPct = pct;
       b.deltaLabel = `均次 ${pct >= 0 ? '+' : ''}${pct}%`;
       b.deltaCls = pct >= 0 ? 'up' : 'down';
@@ -2379,12 +2395,13 @@ function computePlanCycleStats(scope) {
       b.deltaLabel = `进行中 ${b.sessions}/${nCards}`;
       b.deltaCls = 'base';
     }
-    if (b.isComplete && !b.isDeload && b.tonnageKg > 0) prevCompletedNormal = b;
+    if (b.isComplete && !b.isDeload && metricVal > 0) prevCompletedNormal = b;
   }
 
   return {
     scope: scope === 'all' ? 'all' : 'plan',
     planName: actPlan.name,
+    useSetsMetric,
     totalSessions: scoped.length,
     totalTonnageKg: Math.round(totalTonnageKg),
     totalSets,
@@ -2393,6 +2410,12 @@ function computePlanCycleStats(scope) {
     totalPRs,
     cycles
   };
+}
+
+function getDeloadDoneCount(actCards) {
+  const cards = Array.isArray(actCards) ? actCards : getActiveCards();
+  const dlSet = new Set((typeof state !== 'undefined' && state && Array.isArray(state.deloadDoneIds)) ? state.deloadDoneIds : []);
+  return cards.filter(c => dlSet.has(c.id)).length;
 }
 
 function shortRhythmLabel(numCn) {
@@ -3147,7 +3170,7 @@ function firstUnfinishedExId(card) {
 }
 function resolveStartupPosition() {
   let resumeExId = null;
-  const cards = getActiveCards();
+  const cards = getOrderedActiveCards();
   const inProg = findInProgressCard();
   if (inProg) {
     state.activeTab = inProg.id;
@@ -3637,7 +3660,7 @@ function toggleDeloadMode(enable) {
     state.deloadDoneIds = [];
     state.deloadDrafts = {};
     if (['history', 'plan', 'diet', 'rest_1', 'rest_2'].includes(state.activeTab)) {
-      const actCards = getActiveCards();
+      const actCards = getOrderedActiveCards();
       state.activeTab = actCards.some(c => c.id === state.lastTrainCardId) ? state.lastTrainCardId : actCards[0].id;
     }
     saveState(); syncTabHash(); renderAll(); window.scrollTo({ top: 0 });
@@ -3668,7 +3691,7 @@ function renderTabs() {
     b.dataset.nav = nid;
     b.innerHTML = `<span class="ntab-ico">${ico}</span><span>${lbl}</span>`;
     b.addEventListener('click', () => {
-      rhythmEditMode = false;
+      rhythmEditMode = false; rhythmPickId = '';
       if (nid === 'train') {
         const actCards = getOrderedActiveCards();
         const target = actCards.some(c => c.id === state.lastTrainCardId) ? state.lastTrainCardId : actCards[0].id;
@@ -3685,6 +3708,7 @@ function renderTabs() {
 }
 
 let rhythmEditMode = false;
+let rhythmPickId = '';
 let suppressRhythmClickUntil = 0;
 
 function saveCustomRhythmOrder(planId, newOrder, actCards) {
@@ -3700,6 +3724,7 @@ function renderRhythmStrip(activeSlotId) {
   const planId = state.activePlanId || 'preset_default';
   const actCards = getActiveCards();
   const slots = buildRhythmSlots(actCards, planId);
+  if (rhythmPickId && !slots.some(s => s.id === rhythmPickId)) rhythmPickId = '';
   const isCustom = hasCustomRhythmOrder(planId, actCards);
   const advice = checkRhythmOrderAdvice(slots);
   const cyc = computeCycleProgress();
@@ -3710,12 +3735,17 @@ function renderRhythmStrip(activeSlotId) {
 
   const head = document.createElement('div'); head.className = 'rhythm-head';
   const cap = document.createElement('span'); cap.className = 'rhythm-cap' + (rhythmEditMode ? ' editing' : '');
-  cap.textContent = rhythmEditMode ? '按住卡片左右拖动调序' : (isCustom ? '自定义周期节律（长按可拖）' : '本周期节律（长按可拖）');
+  const pickSl = rhythmPickId ? slots.find(s => s.id === rhythmPickId) : null;
+  const pickName = pickSl ? (pickSl.type === 'rest' ? '休' : pickSl.label) : '';
+  cap.textContent = rhythmEditMode
+    ? (pickName ? `已选「${pickName}」，点目标卡互换或继续拖` : '拖动或先后点两张卡调序')
+    : (isCustom ? '自定义周期节律（长按可拖）' : '本周期节律（长按可拖）');
   const acts = document.createElement('div'); acts.className = 'rhythm-acts';
   if (rhythmEditMode && isCustom) {
     const rst = document.createElement('button'); rst.type = 'button'; rst.id = 'rhythmResetBtn'; rst.className = 'rhythm-act-btn';
     rst.textContent = '恢复默认';
     rst.addEventListener('click', () => {
+      rhythmPickId = '';
       if (state.planOrders) delete state.planOrders[planId];
       saveState(); triggerHaptic(18, true); renderAll();
       showToast('已恢复默认科学节律');
@@ -3727,6 +3757,7 @@ function renderRhythmStrip(activeSlotId) {
   edBtn.innerHTML = rhythmEditMode ? '完成' : `${ICONS.swap}<span>调顺序</span>`;
   edBtn.addEventListener('click', () => {
     rhythmEditMode = !rhythmEditMode;
+    rhythmPickId = '';
     triggerHaptic(16, true);
     renderMain();
   });
@@ -3796,6 +3827,7 @@ function renderRhythmStrip(activeSlotId) {
     window.removeEventListener('pointermove', onWinMove);
     window.removeEventListener('pointerup', onWinEnd);
     window.removeEventListener('pointercancel', onWinCancel);
+    window.removeEventListener('blur', onWinBlur);
     const wasActive = drag.active;
     const wasMoved = drag.moved;
     const finalOrder = drag.liveOrder;
@@ -3809,6 +3841,7 @@ function renderRhythmStrip(activeSlotId) {
       el.style.transform = '';
       suppressRhythmClickUntil = Date.now() + 300;
       if (commit && wasMoved) {
+        rhythmPickId = '';
         saveCustomRhythmOrder(planId, finalOrder, actCards);
         const adv = checkRhythmOrderAdvice(buildRhythmSlots(actCards, planId));
         renderAll();
@@ -3818,10 +3851,12 @@ function renderRhythmStrip(activeSlotId) {
   };
   const onWinEnd = (e) => { if (drag && e.pointerId === drag.pointerId) cleanupDrag(true); };
   const onWinCancel = (e) => { if (drag && e.pointerId === drag.pointerId) cleanupDrag(false); };
+  const onWinBlur = () => cleanupDrag(false);
 
   const activateDrag = () => {
     if (!drag || drag.active) return;
     drag.active = true;
+    rhythmPickId = '';
     const sr = strip.getBoundingClientRect();
     drag.stripLeft = sr.left;
     drag.colW = sr.width / Math.max(1, drag.liveOrder.length);
@@ -3833,17 +3868,46 @@ function renderRhythmStrip(activeSlotId) {
     triggerHaptic(22, false);
   };
 
+  const handleEditTapSwap = (slotId) => {
+    if (!rhythmPickId) {
+      rhythmPickId = slotId;
+      triggerHaptic(14, true);
+      renderMain();
+      return;
+    }
+    if (rhythmPickId === slotId) {
+      rhythmPickId = '';
+      triggerHaptic(12, true);
+      renderMain();
+      return;
+    }
+    const order = slots.map(s => s.id);
+    const iA = order.indexOf(rhythmPickId), iB = order.indexOf(slotId);
+    if (iA >= 0 && iB >= 0) {
+      [order[iA], order[iB]] = [order[iB], order[iA]];
+      rhythmPickId = '';
+      saveCustomRhythmOrder(planId, order, actCards);
+      const adv = checkRhythmOrderAdvice(buildRhythmSlots(actCards, planId));
+      triggerHaptic(20, true);
+      renderAll();
+      showToast(adv || '已互换两项顺序', adv ? 3400 : 1800);
+    }
+  };
+
   slots.forEach(sl => {
     const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab');
     const isAct = activeSlotId === sl.id;
+    const isPicked = rhythmEditMode && rhythmPickId === sl.id;
     b.setAttribute('aria-selected', String(isAct));
     b.dataset.tab = sl.id;
     b.dataset.slotType = sl.type;
+    b.addEventListener('contextmenu', (e) => e.preventDefault());
     if (sl.type === 'rest') {
-      b.className = 'rday is-rest' + (isAct ? ' active' : '');
+      b.className = 'rday is-rest' + (isAct ? ' active' : '') + (isPicked ? ' swap-pick' : '');
       b.innerHTML = `<span class="rd-top">恢复</span><span class="rd-mid">休</span><span class="rd-bot"><span class="rd-rest-lbl">养</span></span>`;
       b.addEventListener('click', () => {
-        if (Date.now() < suppressRhythmClickUntil || rhythmEditMode) return;
+        if (Date.now() < suppressRhythmClickUntil) return;
+        if (rhythmEditMode) return handleEditTapSwap(sl.id);
         state.activeTab = sl.id; state.manualTab = true; state.tabAutoVer = 1;
         saveState(); syncTabHash(); renderAll(); window.scrollTo({ top: 0 });
       });
@@ -3852,11 +3916,12 @@ function renderRhythmStrip(activeSlotId) {
       const hasDate = !!(done && cyc.perCardLastDate[sl.id]);
       const dtStr = hasDate ? cyc.perCardLastDate[sl.id].slice(5).replace('-', '/') : `练${sl.order}`;
       b.dataset.hasDate = hasDate ? '1' : '0';
-      b.className = 'rday' + (isAct ? ' active' : '') + (done ? ' done-cycle' : '');
+      b.className = 'rday' + (isAct ? ' active' : '') + (done ? ' done-cycle' : '') + (isPicked ? ' swap-pick' : '');
       const botHtml = done ? `<span class="rd-chk">${ICONS.checkSm}</span>` : `<span class="rd-dot"></span>`;
       b.innerHTML = `<span class="rd-top">${escHtml(dtStr)}</span><span class="rd-mid">${escHtml(sl.label)}</span><span class="rd-bot">${botHtml}</span>`;
       b.addEventListener('click', () => {
-        if (Date.now() < suppressRhythmClickUntil || rhythmEditMode) return;
+        if (Date.now() < suppressRhythmClickUntil) return;
+        if (rhythmEditMode) return handleEditTapSwap(sl.id);
         state.activeTab = sl.id; state.lastTrainCardId = sl.id; state.manualTab = true; state.tabAutoVer = 1;
         saveState(); syncTabHash(); renderAll(); window.scrollTo({ top: 0 });
       });
@@ -3877,6 +3942,7 @@ function renderRhythmStrip(activeSlotId) {
       window.addEventListener('pointermove', onWinMove, { passive: false });
       window.addEventListener('pointerup', onWinEnd);
       window.addEventListener('pointercancel', onWinCancel);
+      window.addEventListener('blur', onWinBlur);
       if (!rhythmEditMode) {
         drag.lpTimer = setTimeout(() => { if (drag && !drag.active) activateDrag(); }, 340);
       }
@@ -3894,16 +3960,22 @@ function renderRhythmStrip(activeSlotId) {
 }
 
 function renderRestDayView(slot) {
+  const actCards = getActiveCards();
   const cyc = computeCycleProgress();
   const deloadOn = isDeloadActive();
+  const dlDone = getDeloadDoneCount(actCards);
   const cMain = document.getElementById('topCycleMain');
   cMain.classList.toggle('deload', deloadOn);
-  cMain.textContent = deloadOn ? `减载恢复周期` : `第 ${cyc.currentCycle} 周期（${cyc.inCycleDoneCount}/${cyc.totalCards} 练）`;
-  document.getElementById('topCycleMeta').textContent = `已完 ${cyc.completedCycles} 周期，主动修复日`;
+  cMain.textContent = deloadOn
+    ? `减载恢复中（${dlDone}/${cyc.totalCards} 练）`
+    : `第 ${cyc.currentCycle} 周期（${cyc.inCycleDoneCount}/${cyc.totalCards} 练）`;
+  document.getElementById('topCycleMeta').textContent = deloadOn
+    ? '组数减半降1档，主动修复日'
+    : `已完 ${cyc.completedCycles} 周期，主动修复日`;
   document.getElementById('topTitle').textContent = '主动恢复日';
   document.getElementById('topSub').textContent = '肌腱与中枢充电，肌肉在休息日生长';
-  document.getElementById('topFrac').textContent = '休息日';
-  document.getElementById('topFill').style.width = `${Math.round((cyc.inCycleDoneCount / cyc.totalCards) * 100)}%`;
+  document.getElementById('topFrac').textContent = deloadOn ? '减载休整' : '休息日';
+  document.getElementById('topFill').style.width = `${Math.round(((deloadOn ? dlDone : cyc.inCycleDoneCount) / cyc.totalCards) * 100)}%`;
   const sb = document.getElementById('sessionBar'); if (sb) sb.hidden = true;
   document.getElementById('appShell').classList.remove('wide-mode');
   const main = document.getElementById('appMain'); main.textContent = '';
@@ -3912,9 +3984,9 @@ function renderRestDayView(slot) {
 
   const rc = document.createElement('section'); rc.className = 'rest-card'; rc.id = 'restDayCard';
   rc.innerHTML = `
-    <div class="rest-kicker">永不过期 · 弹性顺延节律</div>
+    <div class="rest-kicker">${deloadOn ? '减载恢复中 · 弹性顺延节律' : '永不过期 · 弹性顺延节律'}</div>
     <h2 class="rest-title">今天踏实恢复，明天更有劲</h2>
-    <p class="rest-sub">「${escHtml(slot.afterCard.numCn)} ${escHtml(slot.afterCard.shortTitle)}」后安排 1 天修复，让肌腱和神经满血衔接下一练「${escHtml(slot.nextCard.numCn)} ${escHtml(slot.nextCard.shortTitle)}」。</p>
+    <p class="rest-sub">「${escHtml(slot.afterCard.numCn)} ${escHtml(slot.afterCard.shortTitle)}」后安排 1 天修复，满血衔接下一练「${escHtml(slot.nextCard.numCn)} ${escHtml(slot.nextCard.shortTitle)}」（${escHtml(slot.nextCard.subtitle)}）。</p>
     <div class="rest-grid">
       <div class="rest-pill-card"><strong>日步数 8,000+</strong><span>轻松散步促循环排酸</span></div>
       <div class="rest-pill-card"><strong>蛋白照常吃够</strong><span>休息日是肌纤维合成高峰</span></div>
@@ -4103,7 +4175,7 @@ function isExerciseExpanded(card, ex, activeExId) {
 function renderCardView(card) {
   const cyc = computeCycleProgress();
   const deloadOn = isDeloadActive();
-  const dlDone = Array.isArray(state.deloadDoneIds) ? state.deloadDoneIds.length : 0;
+  const dlDone = getDeloadDoneCount(getActiveCards());
   const cardRound = (cyc.perCardCount[card.id] || 0) + 1;
   const cMain = document.getElementById('topCycleMain');
   cMain.classList.toggle('deload', deloadOn);
@@ -4653,7 +4725,8 @@ function openAddExDialog(card, draft) {
 function openExerciseChart(exId, exName) {
   const series = getExerciseHistorySeries(exId);
   const lib = findLibraryEx(exId);
-  const useE1RM = !lib || lib.loadMult !== 0;
+  const hasAnyKg = series.some(pt => (pt.bestE1RM || pt.maxKg) > 0);
+  const useE1RM = (!lib || lib.loadMult !== 0) && hasAnyKg;
   document.getElementById('exChartTitle').textContent = `${exName || (lib && lib.name) || '动作'} · 成长曲线`;
   const body = document.getElementById('exChartBody'); body.textContent = '';
   if (!series.length) {
@@ -4834,7 +4907,9 @@ function openReportDialog(rec, prevTonnageKg, nextCard, cycleNote = '') {
   const body = document.getElementById('reportDialogBody'); body.textContent = '';
   const hero = document.createElement('div'); hero.className = 'report-hero';
   const k = document.createElement('div'); k.className = 'rep-kicker';
-  k.textContent = cycleNote || `第 ${rec.cycle || rec.round || 1} 周期 · 第 ${rec.round || 1} 轮归档完成`;
+  k.textContent = cycleNote || (rec.deload
+    ? `第 ${rec.cycle || rec.round || 1} 周期 · 减载恢复轻推`
+    : `第 ${rec.cycle || rec.round || 1} 周期 · 第 ${rec.round || 1} 轮归档完成`);
   const t = document.createElement('div'); t.className = 'rep-title'; t.textContent = rec.cardTitle;
   const dt = document.createElement('div'); dt.className = 'rep-date num'; dt.textContent = `${rec.date} ${rec.time || ''}`.trim();
   const kpis = document.createElement('div'); kpis.className = 'rep-kpis num';
@@ -4943,7 +5018,8 @@ function completeCard(card, btnEl) {
       state.deloadDrafts = {};
       cycleNote = '减载周期圆满收官 · 已自动恢复正常训练与原重量';
     } else {
-      cycleNote = `减载恢复（${state.deloadDoneIds.length}/${actCards.length} 练）· 轻推归档完成`;
+      const dlNow = getDeloadDoneCount(actCards);
+      cycleNote = `减载恢复（${dlNow}/${actCards.length} 练）· 轻推归档完成`;
     }
   } else {
     const cycAfter = computeCycleProgress();
@@ -5015,18 +5091,21 @@ async function exportBackupSafely() {
 }
 
 function buildWeeklyReportText() {
+  const actPlan = getActivePlan();
   const todayStr = getTodayStr();
   const cut = new Date(); cut.setDate(cut.getDate() - 6);
   const cutStr = `${cut.getFullYear()}-${String(cut.getMonth()+1).padStart(2,'0')}-${String(cut.getDate()).padStart(2,'0')}`;
   const rm = state.metrics.filter(m => m.date >= cutStr && m.date <= todayStr);
   const avg = (k, dec) => { const v = rm.filter(x => Number(x[k]) > 0); return v.length ? (v.reduce((a, b) => a + Number(b[k]), 0) / v.length).toFixed(dec) : '暂无'; };
   const wkH = state.history.filter(h => h.date >= cutStr && h.date <= todayStr);
+  const wkTon = wkH.reduce((acc, h) => acc + getRecordTonnageKg(h), 0);
   const lastWa = state.metrics.find(m => m.date <= todayStr && Number(m.waist) > 0);
   const cyc = computeCycleProgress();
   const lines = [
     `【较劲 · 近七日复盘 ${todayStr}】`,
+    `当前方案：${actPlan.name}`,
     `周期进度：已完整完成 ${cyc.completedCycles} 个周期（当前第 ${cyc.currentCycle} 周期 ${cyc.inCycleDoneCount}/${cyc.totalCards} 练，累计 ${cyc.totalSessions} 练）`,
-    `近七日完成：${wkH.length} / ${getActiveCards().length} 次`,
+    `近七日完成：${wkH.length} / ${getActiveCards().length} 次${wkTon > 0 ? `｜七日总容量：${wkTon.toLocaleString()} kg` : ''}`,
     `七日晨重均值：${avg('weight', 2)} kg｜最新腰围：${lastWa ? lastWa.waist + ' cm' : '暂无'}`,
     `七日日均步数：${avg('steps', 0)} 步｜七日夜睡均值：${avg('sleep', 1)} 小时`,
   ];
@@ -5034,7 +5113,7 @@ function buildWeeklyReportText() {
     lines.push('近期训练明细：');
     wkH.slice(0, 7).forEach(h => {
       const exTxt = (h.exercises || []).map(e => `${e.name} ${shortWeightLabel(e.sets[0]?.weight || '')} (${e.sets.map(s => s.reps).join('/')})${e.effort && EFFORT_LABELS[e.effort] ? '[' + EFFORT_LABELS[e.effort] + ']' : ''}`).join('；');
-      lines.push(`- ${h.date} ${h.cardTitle}（第${h.round || 1}轮）：${exTxt}`);
+      lines.push(`- ${h.date} ${h.cardTitle}（第${h.cycle || h.round || 1}周期${h.deload ? '·减载' : ''}）：${exTxt}`);
     });
   }
   return lines.join('\n');
@@ -5118,8 +5197,13 @@ function renderPlanStatsPanel(scope) {
   const hero = document.createElement('div'); hero.className = 'stat-hero-3';
   const hrsTxt = ps.totalMin >= 60 ? `${(ps.totalMin / 60).toFixed(1)} 小时` : (ps.totalMin > 0 ? `${ps.totalMin} 分` : '—');
   const hrsSub = ps.avgMin > 0 ? `均次 ${ps.avgMin} 分` : `共 ${ps.totalSessions} 练`;
+  const tile1Sub = ps.totalPRs > 0
+    ? `累计 ${ps.totalPRs} PR`
+    : (ps.totalTonnageKg > 0
+      ? `均次 ${ps.totalSessions ? Math.round(ps.totalTonnageKg / ps.totalSessions).toLocaleString() : 0}kg`
+      : `均次 ${ps.totalSessions ? (ps.totalSets / ps.totalSessions).toFixed(1).replace(/\.0$/, '') : 0} 组`);
   [
-    ['累计总容量', ps.totalTonnageKg > 0 ? fmtTonShort(ps.totalTonnageKg) : '自重/有氧', ps.totalPRs > 0 ? `累计 ${ps.totalPRs} PR` : `均次 ${ps.totalSessions ? Math.round(ps.totalTonnageKg / ps.totalSessions).toLocaleString() : 0}kg`],
+    ['累计总容量', ps.totalTonnageKg > 0 ? fmtTonShort(ps.totalTonnageKg) : '自重/有氧', tile1Sub],
     ['有效总组数', `${ps.totalSets} 组`, `共 ${ps.totalSessions} 练`],
     ['累计耗时', hrsTxt, hrsSub]
   ].forEach(([k, v, sub]) => {
@@ -5131,10 +5215,11 @@ function renderPlanStatsPanel(scope) {
   });
   sec.appendChild(hero);
 
-  // Minimalist SVG Vertical Cycle Bar Chart (shows last 6 cycles cleanly)
+  // Minimalist SVG Vertical Cycle Bar Chart (Tonnage for weighted plans; auto-falls back to Total Sets for pure bodyweight!)
   const visCycles = ps.cycles.slice(-6);
-  const maxTon = Math.max(1, ...visCycles.map(c => c.tonnageKg));
-  if (visCycles.some(c => c.tonnageKg > 0)) {
+  const bySets = !!ps.useSetsMetric;
+  const maxBarVal = Math.max(1, ...visCycles.map(c => bySets ? c.totalSets : c.tonnageKg));
+  if (visCycles.some(c => (bySets ? c.totalSets : c.tonnageKg) > 0)) {
     const dark = state.theme === 'dark';
     const W = 320, H = 128, topPad = 24, botPad = 24, chartH = H - topPad - botPad;
     const slotW = W / Math.max(1, visCycles.length);
@@ -5142,34 +5227,35 @@ function renderPlanStatsPanel(scope) {
     const barsSvg = visCycles.map((c, idx) => {
       const cx = slotW * idx + slotW / 2;
       const x = (cx - barW / 2).toFixed(1);
-      const bh = Math.max(8, Math.round((c.tonnageKg / maxTon) * chartH));
+      const rawV = bySets ? c.totalSets : c.tonnageKg;
+      const bh = Math.max(8, Math.round((rawV / maxBarVal) * chartH));
       const y = (topPad + chartH - bh).toFixed(1);
-      let fill = dark ? 'url(#cycBarGrad)' : '#8A6632';
+      let fill = dark ? 'url(#cycBarGrad)' : 'var(--accent)';
       let stroke = 'none', dash = '';
       if (c.isDeload) {
-        fill = dark ? 'rgba(122,224,178,0.78)' : '#1E7A56';
+        fill = 'var(--ok)';
       } else if (!c.isComplete) {
-        fill = dark ? 'rgba(224,139,91,0.28)' : 'rgba(138,102,50,0.22)';
-        stroke = dark ? '#E08B5B' : '#8A6632';
+        fill = 'var(--accent-soft)';
+        stroke = 'var(--accent)';
         dash = 'stroke-dasharray="4 3" stroke-width="1.5"';
       }
       const valY = Math.max(13, Number(y) - 6).toFixed(1);
-      const lblColor = dark ? '#FBF4EC' : '#111111';
-      const subColor = dark ? '#C2B4BC' : '#61615D';
+      const valTxt = bySets ? `${c.totalSets}组` : fmtTonBar(c.tonnageKg);
+      const cycLbl = (visCycles.length >= 6 && c.cycle >= 10) ? `第${c.cycle}周` : `第${c.cycle}周期`;
       return `
         <rect x="${x}" y="${y}" width="${barW.toFixed(1)}" height="${bh}" rx="7" fill="${fill}" stroke="${stroke}" ${dash} />
-        <text x="${cx.toFixed(1)}" y="${valY}" text-anchor="middle" font-size="11" font-weight="700" fill="${lblColor}">${fmtTonBar(c.tonnageKg)}</text>
-        <text x="${cx.toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="11" font-weight="600" fill="${subColor}">第${c.cycle}周期</text>
+        <text x="${cx.toFixed(1)}" y="${valY}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">${valTxt}</text>
+        <text x="${cx.toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--ink-3)">${cycLbl}</text>
       `;
     }).join('');
     const midY = (topPad + chartH / 2).toFixed(1);
     const baseY = (topPad + chartH).toFixed(1);
     const box = document.createElement('div'); box.className = 'cyc-chart-box'; box.id = 'cycleBarChart';
     const cap = document.createElement('div'); cap.className = 'cyc-chart-cap';
-    cap.innerHTML = `<span>逐周期总容量走势</span><span class="cyc-legend"><span><i class="cyc-leg-dot" style="background:var(--accent);"></i>完整</span><span><i class="cyc-leg-dot" style="background:var(--accent-soft);border:1px dashed var(--accent);"></i>进行中</span><span><i class="cyc-leg-dot" style="background:var(--ok);"></i>减载</span></span>`;
+    cap.innerHTML = `<span>${bySets ? '逐周期总组数走势' : '逐周期总容量走势'}</span><span class="cyc-legend"><span><i class="cyc-leg-dot" style="background:var(--accent);"></i>完整</span><span><i class="cyc-leg-dot" style="background:var(--accent-soft);border:1px dashed var(--accent);"></i>进行中</span><span><i class="cyc-leg-dot" style="background:var(--ok);"></i>减载</span></span>`;
     const svgWrap = document.createElement('div');
     svgWrap.innerHTML = `
-      <svg viewBox="0 0 ${W} ${H}" width="100%" height="128" role="img" aria-label="逐周期总容量对比柱状图">
+      <svg viewBox="0 0 ${W} ${H}" width="100%" height="128" role="img" aria-label="${bySets ? '逐周期总组数对比柱状图' : '逐周期总容量对比柱状图'}">
         <defs>
           <linearGradient id="cycBarGrad" x1="0%" y1="0%" x2="0%" y2="100%">
             <stop offset="0%" stop-color="#E08B5B"/>
@@ -5227,16 +5313,17 @@ function renderHistory() {
   const cyc = computeCycleProgress();
   const deloadOn = isDeloadActive();
   const dlSet = new Set(Array.isArray(state.deloadDoneIds) ? state.deloadDoneIds : []);
+  const dlDone = getDeloadDoneCount(actCards);
   const hMain = document.getElementById('topCycleMain');
   hMain.classList.toggle('deload', deloadOn);
-  hMain.textContent = deloadOn ? `减载恢复中（${dlSet.size}/${cyc.totalCards} 练）` : `已完整完成 ${cyc.completedCycles} 个周期`;
+  hMain.textContent = deloadOn ? `减载恢复中（${dlDone}/${cyc.totalCards} 练）` : `已完整完成 ${cyc.completedCycles} 个周期`;
   document.getElementById('topCycleMeta').textContent = deloadOn
     ? `累计已完 ${cyc.completedCycles} 周期`
     : `当前第 ${cyc.currentCycle} 周期（${cyc.inCycleDoneCount}/${cyc.totalCards}）`;
   document.getElementById('topTitle').textContent = '训练记录';
   document.getElementById('topSub').textContent = `${actPlan.name}，累计 ${cyc.totalSessions} 练`;
   document.getElementById('topFrac').textContent = deloadOn ? '减载恢复' : `第 ${cyc.currentCycle} 周期`;
-  document.getElementById('topFill').style.width = `${Math.round(((deloadOn ? dlSet.size : cyc.inCycleDoneCount) / cyc.totalCards) * 100)}%`;
+  document.getElementById('topFill').style.width = `${Math.round(((deloadOn ? dlDone : cyc.inCycleDoneCount) / cyc.totalCards) * 100)}%`;
   const sb = document.getElementById('sessionBar'); if (sb) sb.hidden = true;
   document.getElementById('appShell').classList.remove('wide-mode');
   const main = document.getElementById('appMain'); main.textContent = '';
@@ -5250,7 +5337,7 @@ function renderHistory() {
     : `已完整完成 <strong>${cyc.completedCycles}</strong> 个周期`;
   const cpill = document.createElement('span'); cpill.className = 'cyc-pill' + (deloadOn ? ' deload' : '');
   cpill.textContent = deloadOn
-    ? `已轻推 ${dlSet.size}/${cyc.totalCards} 练`
+    ? `已轻推 ${dlDone}/${cyc.totalCards} 练`
     : `第 ${cyc.currentCycle} 周期 · ${cyc.inCycleDoneCount}/${cyc.totalCards}`;
   ch.append(ct, cpill);
   const strip = document.createElement('div'); strip.className = 'cyc-strip';
@@ -5661,7 +5748,8 @@ function renderPlanPage() {
           const sw = document.createElement('button'); sw.type = 'button'; sw.className = 'h-rep-btn plan-switch-btn';
           sw.textContent = '切换';
           sw.addEventListener('click', () => {
-            rhythmEditMode = false;
+            rhythmEditMode = false; rhythmPickId = '';
+            if (state.deloadMode) { state.deloadMode = false; state.deloadDoneIds = []; state.deloadDrafts = {}; }
             state.activePlanId = p.id;
             const firstC = getOrderedActiveCards(p.id)[0] || p.cards[0];
             state.activeTab = firstC.id;
@@ -5771,6 +5859,8 @@ function renderPlanPage() {
         if (!Array.isArray(state.plans)) state.plans = [];
         if (state.plans.length >= 6) return showToast('最多保留 6 个自定义方案，请先在「我的方案」删掉旧的');
         const plan = generateUniversalPlan({ name: planWizName, days: planWizDays, goal: planWizGoal, equipment: getEq() });
+        rhythmEditMode = false; rhythmPickId = '';
+        if (state.deloadMode) { state.deloadMode = false; state.deloadDoneIds = []; state.deloadDrafts = {}; }
         state.plans.unshift(plan);
         state.activePlanId = plan.id;
         state.activeTab = plan.cards[0].id;
@@ -5888,9 +5978,9 @@ function renderMain() {
     const slots = buildRhythmSlots(getActiveCards());
     const sl = slots.find(s => s.id === state.activeTab) || slots.find(s => s.type === 'rest');
     if (sl) renderRestDayView(sl);
-    else renderCardView(getActiveCards()[0]);
+    else renderCardView(getOrderedActiveCards()[0]);
   } else {
-    const actCards = getActiveCards();
+    const actCards = getOrderedActiveCards();
     renderCardView(actCards.find(c => c.id === state.activeTab) || actCards[0]);
   }
 }
@@ -5899,6 +5989,7 @@ function renderAll() { syncChrome(); renderTabs(); renderMain(); }
 document.getElementById('themeBtn').addEventListener('click', () => {
   state.theme = state.theme === 'dark' ? 'light' : 'dark';
   saveState(); applyTheme(); renderTimer();
+  if (state.activeTab === 'history') renderHistory();
   showToast(state.theme === 'dark' ? '已切至深色 · 紫烟琉璃' : '已切至浅色 · 白纸清单', 1600);
 });
 const toggleSound = () => {
