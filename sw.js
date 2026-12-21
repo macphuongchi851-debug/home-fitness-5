@@ -1,5 +1,5 @@
-// Hardened Offline-First Service Worker for 较劲 (白纸与琉璃 v9.3 Rep-Counted Warmups + 2-Stage Split Stretch Timer + Static Side Plank)
-const CACHE_NAME = 'jiaojin-dual-33eff54c92';
+// Hardened Offline-First Service Worker for 较劲 (白纸与琉璃 v9.4 Zero-Clobber Audio Switch Prep + Smart 2-Side Plank Flow + Resilient Timer Chain)
+const CACHE_NAME = 'jiaojin-dual-a2fc93ec86';
 const CORE_ASSETS = [
   "./index.html",
   "./manifest.webmanifest",
