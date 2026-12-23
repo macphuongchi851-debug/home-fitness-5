@@ -991,8 +991,67 @@
     font-size: 0.75rem; color: var(--ink-2);
   }
   .session-bar[hidden] { display: none; }
-  .sess-metrics { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .sess-metrics { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; min-width: 0; }
   .sess-metrics strong { color: var(--ink); font-weight: 700; }
+  .sess-dot {
+    width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0;
+    background: var(--ok); display: inline-block;
+  }
+  .sess-dot.running { animation: sessPulse 1.8s ease-in-out infinite; }
+  .sess-dot.paused { background: var(--accent); animation: none; }
+  .sess-dot.done { background: var(--ink-3); animation: none; }
+  @keyframes sessPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.42; transform: scale(0.84); } }
+  @media (prefers-reduced-motion: reduce) { .sess-dot.running { animation: none; } }
+  .sess-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .sess-clk-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    height: 24px; padding: 0 9px; border-radius: 999px;
+    font-size: 0.6875rem; font-weight: 600; color: var(--ink-2);
+    background: var(--surface-muted); border: 1px solid var(--rule-strong);
+    white-space: nowrap; flex-shrink: 0;
+  }
+  .sess-clk-btn.paused {
+    background: var(--accent-soft); color: var(--accent-text); border-color: var(--accent);
+  }
+  .sess-clk-btn[hidden] { display: none; }
+  .today-dur-card {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 13px 15px; margin-bottom: 14px; border-radius: 16px;
+    background: var(--surface-card); border: 1px solid var(--rule);
+  }
+  [data-theme="dark"] .today-dur-card {
+    border-radius: 22px; border-color: var(--rule-strong); box-shadow: var(--shadow-elev);
+  }
+  .td-left { min-width: 0; flex: 1; }
+  .td-kicker {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 0.75rem; font-weight: 600; color: var(--ink-2);
+  }
+  .td-status {
+    display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 999px;
+    font-size: 0.6875rem; font-weight: 600;
+    background: var(--surface-muted); color: var(--ink-2); border: 1px solid var(--rule);
+  }
+  .td-status.running { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+  .td-status.paused { background: var(--accent-soft); color: var(--accent-text); border-color: var(--accent); }
+  .td-val {
+    margin-top: 4px; font-size: 1.4375rem; font-weight: 700;
+    letter-spacing: -0.02em; color: var(--ink); line-height: 1.2;
+  }
+  .td-sub { margin-top: 3px; font-size: 0.75rem; color: var(--ink-3); }
+  .td-act-btn {
+    height: 32px; padding: 0 12px; border-radius: 999px;
+    font-size: 0.75rem; font-weight: 600; white-space: nowrap; flex-shrink: 0;
+    color: var(--ink); background: var(--surface-muted); border: 1px solid var(--rule-strong);
+  }
+  .td-act-btn.paused, .td-act-btn.primary {
+    background: var(--accent-soft); color: var(--accent-text); border-color: var(--accent);
+  }
+  .h-day-badge {
+    display: inline-flex; align-items: center; padding: 2px 8px; margin-bottom: 6px;
+    border-radius: 999px; font-size: 0.6875rem; font-weight: 600;
+    background: var(--accent-soft); color: var(--accent-text);
+  }
   .pr-badge {
     display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px;
     font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.02em;
@@ -1200,7 +1259,10 @@
       <div class="prog-track"><div class="prog-fill" id="topFill"></div></div>
       <div class="session-bar num" id="sessionBar" hidden>
         <div class="sess-metrics" id="sessionMetrics"></div>
-        <span class="pr-badge" id="sessionPrBadge" hidden></span>
+        <div class="sess-right">
+          <span class="pr-badge" id="sessionPrBadge" hidden></span>
+          <button class="sess-clk-btn" id="dailyClockBtn" type="button" hidden>暂停</button>
+        </div>
       </div>
     </header>
 
@@ -1386,6 +1448,7 @@ const DEFAULT_STATE = {
   deloadDoneIds: [],
   deloadDrafts: {},
   drafts: {},
+  dailyClock: { date: '', accSec: 0, runningSince: 0, paused: false },
   history: [],
   metrics: []
 };
@@ -2179,6 +2242,138 @@ function computeSessionStats(card, draft) {
     elapsedMin, prs
   };
 }
+function getRecordDurationSec(h) {
+  if (!h || typeof h !== 'object') return 0;
+  const sec = Math.round(Number(h.durationSec) || 0);
+  if (sec > 0) return Math.min(14400, sec);
+  const min = Math.round(Number(h.durationMin) || 0);
+  return min > 0 ? Math.min(14400, min * 60) : 0;
+}
+function fmtDurationClock(totalSec) {
+  const s = Math.max(0, Math.floor(Number(totalSec) || 0));
+  const hrs = Math.floor(s / 3600);
+  const mins = Math.floor((s % 3600) / 60);
+  const rem = s % 60;
+  if (hrs > 0) return `${hrs}:${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+  return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+}
+function fmtDurationCn(totalSec, compact = false) {
+  const s = Math.max(0, Math.floor(Number(totalSec) || 0));
+  if (s <= 0) return '0 分钟';
+  if (s < 60) return `${s} 秒`;
+  const hrs = Math.floor(s / 3600);
+  const mins = Math.floor((s % 3600) / 60);
+  const rem = s % 60;
+  if (hrs > 0) return mins > 0 ? `${hrs} 小时 ${mins} 分` : `${hrs} 小时`;
+  if (compact || rem === 0) return `${mins} 分钟`;
+  return `${mins} 分 ${String(rem).padStart(2, '0')} 秒`;
+}
+function ensureDailyClockObj() {
+  if (!state.dailyClock || typeof state.dailyClock !== 'object') {
+    state.dailyClock = { date: '', accSec: 0, runningSince: 0, paused: false };
+  }
+  const today = getTodayStr();
+  if (state.dailyClock.date && state.dailyClock.date !== today) {
+    state.dailyClock = { date: today, accSec: 0, runningSince: 0, paused: false };
+  }
+  return state.dailyClock;
+}
+function getActiveSessionSec(nowMs = Date.now()) {
+  if (typeof state === 'undefined' || !state) return 0;
+  const today = getTodayStr();
+  const dc = state.dailyClock;
+  if (dc && typeof dc === 'object' && dc.date === today) {
+    const base = Math.max(0, Math.round(Number(dc.accSec) || 0));
+    const live = (!dc.paused && Number(dc.runningSince) > 0)
+      ? Math.max(0, Math.floor((nowMs - Number(dc.runningSince)) / 1000))
+      : 0;
+    return Math.min(14400, base + live);
+  }
+  // Smooth upgrade compatibility: pick up an in-progress v9.4 draft started earlier today
+  const store = typeof getDraftStore === 'function' ? getDraftStore() : null;
+  if (store && typeof store === 'object') {
+    let earliest = 0;
+    for (const d of Object.values(store)) {
+      if (d && Number(d.startedAt) > 0) {
+        const dt = new Date(Number(d.startedAt));
+        const ds = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+        if (ds === today && (!earliest || Number(d.startedAt) < earliest)) earliest = Number(d.startedAt);
+      }
+    }
+    if (earliest > 0) return Math.min(14400, Math.max(0, Math.floor((nowMs - earliest) / 1000)));
+  }
+  return 0;
+}
+function touchDailyWorkoutClock(autoResume = true) {
+  if (typeof state === 'undefined' || !state) return false;
+  const today = getTodayStr();
+  const dc = ensureDailyClockObj();
+  const now = Date.now();
+  let resumedFromPause = false;
+  if (!dc.date || dc.date !== today) {
+    dc.date = today; dc.accSec = 0; dc.runningSince = now; dc.paused = false;
+    return false;
+  }
+  if (dc.paused) {
+    if (autoResume) {
+      dc.runningSince = now; dc.paused = false; resumedFromPause = true;
+    }
+  } else if (!dc.runningSince) {
+    dc.runningSince = now;
+  }
+  return resumedFromPause;
+}
+function toggleDailyWorkoutClock() {
+  if (typeof state === 'undefined' || !state) return null;
+  const today = getTodayStr();
+  const dc = ensureDailyClockObj();
+  const now = Date.now();
+  if (dc.date !== today) {
+    dc.date = today; dc.accSec = 0; dc.runningSince = now; dc.paused = false;
+    return 'running';
+  }
+  if (!dc.paused && dc.runningSince > 0) {
+    const delta = Math.max(0, Math.floor((now - dc.runningSince) / 1000));
+    dc.accSec = Math.min(14400, (Number(dc.accSec) || 0) + delta);
+    dc.runningSince = 0;
+    dc.paused = true;
+    return 'paused';
+  }
+  dc.date = today;
+  dc.runningSince = now;
+  dc.paused = false;
+  return 'running';
+}
+function resetDailyWorkoutClock() {
+  if (typeof state === 'undefined' || !state) return;
+  state.dailyClock = { date: getTodayStr(), accSec: 0, runningSince: 0, paused: false };
+}
+function computeDateTotalDurationSec(dateStr) {
+  if (typeof state === 'undefined' || !state || !Array.isArray(state.history) || !dateStr) return 0;
+  return state.history
+    .filter(h => h && h.date === dateStr)
+    .reduce((acc, h) => acc + getRecordDurationSec(h), 0);
+}
+function computeTodayDuration(nowMs = Date.now()) {
+  const todayStr = getTodayStr();
+  const todayRecs = (typeof state !== 'undefined' && state && Array.isArray(state.history))
+    ? state.history.filter(h => h && h.date === todayStr)
+    : [];
+  const archivedSec = todayRecs.reduce((acc, h) => acc + getRecordDurationSec(h), 0);
+  const activeSec = getActiveSessionSec(nowMs);
+  const dc = (typeof state !== 'undefined' && state && state.dailyClock && typeof state.dailyClock === 'object') ? state.dailyClock : null;
+  const isRunning = !!(dc && dc.date === todayStr && Number(dc.runningSince) > 0 && !dc.paused);
+  const isPaused = !!(dc && dc.date === todayStr && dc.paused && (Number(dc.accSec) > 0 || activeSec > 0));
+  return {
+    todayStr,
+    archivedSec,
+    activeSec,
+    totalSec: archivedSec + activeSec,
+    archivedCount: todayRecs.length,
+    isRunning,
+    isPaused
+  };
+}
 function computeWeeklyMuscleVolume() {
   const todayStr = getTodayStr();
   const cut = new Date(); cut.setDate(cut.getDate() - 6);
@@ -2652,6 +2847,13 @@ function sanitizeState(raw, defaults) {
   };
   out.drafts = cleanDraftMap(raw.drafts);
   out.deloadDrafts = cleanDraftMap(raw.deloadDrafts);
+  const rawDc = raw.dailyClock && typeof raw.dailyClock === 'object' ? raw.dailyClock : {};
+  out.dailyClock = {
+    date: /^\d{4}-\d{2}-\d{2}$/.test(String(rawDc.date || '')) ? String(rawDc.date) : '',
+    accSec: Math.max(0, Math.min(14400, Math.round(Number(rawDc.accSec) || 0))),
+    runningSince: Number(rawDc.runningSince) > 0 ? Math.round(Number(rawDc.runningSince)) : 0,
+    paused: !!rawDc.paused
+  };
   if (Array.isArray(raw.history)) {
     out.history = raw.history
       .filter(h => h && typeof h === 'object' && typeof h.cardId === 'string')
@@ -2683,6 +2885,7 @@ function sanitizeState(raw, defaults) {
           cardTitle: card ? `${card.numCn} ${card.shortTitle}` : String(h.cardTitle || h.cardId).slice(0, 24),
           totalSets: Math.max(0, Math.round(Number(h.totalSets) || 0)),
           durationMin: Math.max(0, Math.min(240, Math.round(Number(h.durationMin) || 0))),
+          durationSec: Math.max(0, Math.min(14400, Math.round(Number(h.durationSec) || 0))),
           tonnageKg: Math.max(0, Math.round(Number(h.tonnageKg) || 0)),
           prs,
           exercises: exList
@@ -3350,6 +3553,7 @@ function renderTimerWorkActs() {
       if (!card || !ex) return closeTimer(false);
       const draft = ensureDraft(card);
       if (!draft.startedAt) draft.startedAt = Date.now();
+      touchDailyWorkoutClock(true);
       if (draft.sets[ex.id] && draft.sets[ex.id][act.setIdx]) draft.sets[ex.id][act.setIdx].done = true;
       saveState(); syncExerciseUI(card, ex);
       triggerHaptic(26, true);
@@ -3370,6 +3574,7 @@ function applyTimerCompleteAction(act) {
   if (act.type === 'foldCheck') {
     const ck = `${act.prefix}_${act.idx}`;
     if (!draft.startedAt) draft.startedAt = Date.now();
+    touchDailyWorkoutClock(true);
     if (!draft.checks[ck]) {
       draft.checks[ck] = true;
       state.activeTab = card.id; state.manualTab = true;
@@ -3379,11 +3584,13 @@ function applyTimerCompleteAction(act) {
       const items = act.prefix === 'warm' ? card.warmup : card.cooldown;
       const cntEl = document.getElementById(`fc_${card.id}_${act.prefix}`);
       if (cntEl) cntEl.textContent = `${items.filter((_, i) => draft.checks[`${act.prefix}_${i}`]).length}/${items.length}`;
+      syncCardProgress(card);
     }
   } else if (act.type === 'cardioCheck') {
     const ex = card.exercises.find(e => e.id === act.exId);
     if (!ex) return;
     if (!draft.startedAt) draft.startedAt = Date.now();
+    touchDailyWorkoutClock(true);
     if (draft.sets[ex.id] && draft.sets[ex.id][0] && !draft.sets[ex.id][0].done) {
       draft.sets[ex.id][0].done = true;
       state.activeTab = card.id; state.openEx[card.id] = ex.id; state.manualTab = true;
@@ -3610,6 +3817,17 @@ function tickTimer() {
 }
 function startTimer(sec, label, nextHint = '准备进入下一组', opts = {}) {
   stopTimerLoop();
+  if (!opts.keepBase) {
+    const resumed = touchDailyWorkoutClock(true);
+    saveState();
+    const curC = getActiveCards().find(c => c.id === state.activeTab);
+    if (curC) {
+      const curD = ensureDraft(curC);
+      if (!curD.startedAt) { curD.startedAt = Date.now(); saveState(); }
+      syncCardProgress(curC);
+    }
+    if (resumed) showToast('已自动恢复今日运动计时', 1800);
+  }
   window.__last10Ticks = [];
   window.__audioEvents = [];
   window.__halfSwitchFired = false;
@@ -4121,21 +4339,49 @@ function renderRestDayView(slot) {
   main.appendChild(rc);
 }
 
+function refreshLiveDailyDurationUI() {
+  const td = computeTodayDuration();
+  const clkVal = document.getElementById('dailyClockVal');
+  if (clkVal) clkVal.textContent = fmtDurationClock(td.totalSec);
+  const hVal = document.getElementById('histTodayDurVal');
+  if (hVal) {
+    hVal.textContent = fmtDurationCn(td.totalSec);
+    const hSub = document.getElementById('histTodayDurSub');
+    if (hSub) hSub.textContent = buildTodayDurationSub(td);
+  }
+}
+function buildTodayDurationSub(td) {
+  if (td.totalSec <= 0 && !td.isRunning && !td.isPaused) {
+    return '点开首个热身、计时器或动作组即自动计时';
+  }
+  const bits = [];
+  if (td.archivedCount > 0) bits.push(`已归档 ${td.archivedCount} 练（${fmtDurationCn(td.archivedSec, true)}）`);
+  if (td.isRunning) bits.push(`本节进行中 ${fmtDurationClock(td.activeSec)}`);
+  else if (td.isPaused) bits.push(`本节已暂停 ${fmtDurationClock(td.activeSec)}`);
+  else if (td.activeSec > 0) bits.push(`本节已计 ${fmtDurationClock(td.activeSec)}`);
+  return bits.length ? bits.join(' · ') : '含热身、力量组间与拉伸全程';
+}
 function syncCardProgress(card) {
   const draft = ensureDraft(card);
   const st = computeSessionStats(card, draft);
+  const td = computeTodayDuration();
   document.getElementById('topFrac').textContent = `${st.doneSets} / ${st.totalSets} 组`;
   document.getElementById('topFill').style.width = `${st.totalSets ? Math.round((st.doneSets / st.totalSets) * 100) : 0}%`;
   const sb = document.getElementById('sessionBar');
   const sm = document.getElementById('sessionMetrics');
   const spb = document.getElementById('sessionPrBadge');
+  const clkBtn = document.getElementById('dailyClockBtn');
   if (sb && sm && spb) {
-    if (st.doneSets > 0) {
+    const showBar = st.doneSets > 0 || td.totalSec > 0 || td.isRunning || td.isPaused;
+    if (showBar) {
       sb.hidden = false;
-      const parts = [];
-      if (st.elapsedMin > 0) parts.push(`已练 <strong>${st.elapsedMin} 分</strong>`);
-      if (st.tonnageKg > 0) parts.push(`本次容量 <strong>${st.tonnageKg.toLocaleString()} kg</strong>`);
-      else parts.push(`已完成 <strong>${st.doneSets} 组</strong>`);
+      const dotCls = td.isRunning ? 'sess-dot running' : (td.isPaused ? 'sess-dot paused' : 'sess-dot done');
+      const parts = [
+        `<span style="display:inline-flex;align-items:center;gap:5px;"><i class="${dotCls}"></i>今日运动 <strong id="dailyClockVal">${fmtDurationClock(td.totalSec)}</strong></span>`
+      ];
+      if (st.tonnageKg > 0) parts.push(`容量 <strong>${st.tonnageKg.toLocaleString()} kg</strong>`);
+      else if (st.doneSets > 0) parts.push(`已勾 <strong>${st.doneSets} 组</strong>`);
+      else if (td.archivedCount > 0) parts.push(`今日已完 <strong>${td.archivedCount} 练</strong>`);
       sm.innerHTML = parts.join('<span>·</span>');
       if (st.prs.length > 0) {
         spb.hidden = false;
@@ -4143,8 +4389,19 @@ function syncCardProgress(card) {
       } else {
         spb.hidden = true;
       }
+      if (clkBtn) {
+        if (td.isRunning || td.isPaused) {
+          clkBtn.hidden = false;
+          clkBtn.textContent = td.isPaused ? '继续' : '暂停';
+          clkBtn.classList.toggle('paused', td.isPaused);
+          clkBtn.setAttribute('aria-label', td.isPaused ? '继续今日运动计时' : '暂停今日运动计时');
+        } else {
+          clkBtn.hidden = true;
+        }
+      }
     } else {
       sb.hidden = true;
+      if (clkBtn) clkBtn.hidden = true;
     }
   }
   card.warmup.forEach((it, idx) => {
@@ -4253,13 +4510,16 @@ function renderFold(title, items, card, prefix, draft) {
       const nowChecked = !draft.checks[ck];
       draft.checks[ck] = nowChecked;
       state.activeTab = card.id; state.manualTab = true;
+      const resumed = nowChecked ? touchDailyWorkoutClock(true) : false;
       saveState(); syncTabHash(); cb.classList.toggle('done', nowChecked);
       document.getElementById(`fc_${k}`).textContent = `${items.filter((_, i) => draft.checks[`${prefix}_${i}`]).length}/${items.length}`;
+      syncCardProgress(card);
       if (nowChecked) {
         if (!isReps && state.autoRest && it.timerSec > 0) launchFoldTimer(false);
         else {
           triggerHaptic(22, true); playSfx('tick', true);
-          if (!isReps && !state.autoRest) showToast('勾后自动计时已关，点「勾后自动计时」开启或点右侧按钮', 2400);
+          if (resumed) showToast('已自动恢复今日运动计时', 1800);
+          else if (!isReps && !state.autoRest) showToast('勾后自动计时已关，点「勾后自动计时」开启或点右侧按钮', 2400);
         }
       }
     });
@@ -4659,12 +4919,14 @@ function renderCardView(card) {
         if (!draft.startedAt) draft.startedAt = Date.now();
         const next = !draft.sets[ex.id][sIdx].done; draft.sets[ex.id][sIdx].done = next;
         state.activeTab = card.id; state.openEx[card.id] = ex.id; state.manualTab = true;
+        const resumed = next ? touchDailyWorkoutClock(true) : false;
         saveState(); syncTabHash(); syncExerciseUI(card, ex);
         if (next) {
           if (state.autoRest && !ex.isDurationCardio) triggerSetCheckedTimer(card, ex, sIdx, draft);
           else {
             triggerHaptic(24, true); playSfx('tick', true);
-            if (!state.autoRest && !ex.isDurationCardio) {
+            if (resumed) showToast('已自动恢复今日运动计时', 1800);
+            else if (!state.autoRest && !ex.isDurationCardio) {
               showToast(`勾后自动计时已关，点上方「勾后自动计时」开启或点「休 ${ex.restSec}秒」`, 2600);
             }
           }
@@ -4739,6 +5001,7 @@ function renderCardView(card) {
     getEffectiveCardExercises(card, draft).forEach(ex => {
       if (Array.isArray(draft.sets[ex.id])) draft.sets[ex.id].forEach(s => s.done = false);
     });
+    if (!getActiveCards().some(c => cardHasProgress(c))) resetDailyWorkoutClock();
     saveState(); renderCardView(card); showToast('已清空本节勾选');
   });
   fb.append(fin, clr); main.appendChild(fb);
@@ -4953,10 +5216,13 @@ async function exportReportPng(rec, prevTonnageKg) {
   // 3 KPI tiles
   const ton = Number(rec.tonnageKg) || 0;
   const deltaPct = (ton > 0 && prevTonnageKg > 0) ? Math.round(((ton - prevTonnageKg) / prevTonnageKg) * 100) : null;
+  const dayTotalSec = computeDateTotalDurationSec(rec.date);
+  const recSec = getRecordDurationSec(rec);
+  const daySubPng = dayTotalSec > recSec + 30 ? `当日累计 ${fmtDurationCn(dayTotalSec, true)}` : '含热身与拉伸';
   const kpis = [
     ['本次总容量', ton > 0 ? `${ton.toLocaleString()} kg` : '自重/有氧', deltaPct !== null ? `${deltaPct >= 0 ? '+' : ''}${deltaPct}% 较上次` : '已入库基线'],
     ['完成有效组', `${rec.totalSets || 0} 组`, `${(rec.exercises || []).length} 个动作`],
-    ['训练耗时', rec.durationMin ? `${rec.durationMin} 分` : '已记录', '稳扎推进']
+    ['训练耗时', rec.durationMin ? `${rec.durationMin} 分` : '已记录', daySubPng]
   ];
   kpis.forEach(([lbl, val, sub], idx) => {
     const bx = 84 + idx * 212, by = 264, bw = 196, bh = 148;
@@ -5037,10 +5303,13 @@ function openReportDialog(rec, prevTonnageKg, nextCard, cycleNote = '') {
 
   const ton = Number(rec.tonnageKg) || 0;
   const deltaPct = (ton > 0 && prevTonnageKg > 0) ? Math.round(((ton - prevTonnageKg) / prevTonnageKg) * 100) : null;
+  const dayTotalSec = computeDateTotalDurationSec(rec.date);
+  const recSec = getRecordDurationSec(rec);
+  const daySubDlg = dayTotalSec > recSec + 30 ? `当日累计 ${fmtDurationCn(dayTotalSec, true)}` : '状态入库';
   const items = [
     ['总容量', ton > 0 ? `${ton.toLocaleString()} kg` : '自重/有氧', deltaPct !== null ? `${deltaPct >= 0 ? '+' : ''}${deltaPct}% 较上次` : '已记入基线', deltaPct !== null && deltaPct < 0],
     ['完成组数', `${rec.totalSets || 0} 组`, `${(rec.exercises || []).length} 项动作`, false],
-    ['训练耗时', rec.durationMin ? `${rec.durationMin} 分` : '已归档', '状态入库', false]
+    ['训练耗时', rec.durationMin ? `${rec.durationMin} 分` : '已归档', daySubDlg, false]
   ];
   items.forEach(([lbl, val, sub, isDown]) => {
     const c = document.createElement('div'); c.className = 'rep-kpi';
@@ -5110,18 +5379,22 @@ function completeCard(card, btnEl) {
   const actPlan = getActivePlan();
   const cycBefore = computeCycleProgress();
   const maxR = state.history.filter(h => h.cardId === card.id).reduce((m, h) => Math.max(m, Number(h.round) || 0), 0);
-  const durMin = draft.startedAt > 0 ? Math.max(1, Math.min(180, Math.round((Date.now() - draft.startedAt) / 60000))) : 0;
+  const activeSec = getActiveSessionSec();
+  const fallbackSec = draft.startedAt > 0 ? Math.max(60, Math.min(14400, Math.round((Date.now() - draft.startedAt) / 1000))) : 0;
+  const finalSec = activeSec > 0 ? activeSec : fallbackSec;
+  const durMin = finalSec > 0 ? Math.max(1, Math.min(240, Math.round(finalSec / 60))) : 0;
   const prStrings = stats.prs.map(p => `${p.name} · ${p.detail}`);
   const rec = {
     id: String(Date.now()), date: getTodayStr(), time: new Date().toTimeString().slice(0, 5),
     round: maxR + 1, cycle: cycBefore.currentCycle, deload: wasDeload,
     planId: actPlan.id, planName: actPlan.name,
     cardId: card.id, cardTitle: `${card.numCn} ${card.shortTitle}`,
-    totalSets: stats.doneSets, durationMin: durMin, tonnageKg: stats.tonnageKg, prs: prStrings,
+    totalSets: stats.doneSets, durationMin: durMin, durationSec: finalSec, tonnageKg: stats.tonnageKg, prs: prStrings,
     exercises: exLogs
   };
   const prevTonnageKg = wasDeload ? 0 : stats.prevTonnageKg;
   state.history.unshift(rec);
+  resetDailyWorkoutClock();
   const actCards = getActiveCards();
   let cycleNote = '';
   let finishedCyc = 0;
@@ -5222,9 +5495,11 @@ function buildWeeklyReportText() {
   const wkTon = wkH.reduce((acc, h) => acc + getRecordTonnageKg(h), 0);
   const lastWa = state.metrics.find(m => m.date <= todayStr && Number(m.waist) > 0);
   const cyc = computeCycleProgress();
+  const tdNow = computeTodayDuration();
   const lines = [
     `【较劲 · 近七日复盘 ${todayStr}】`,
     `当前方案：${actPlan.name}`,
+    `今日整体运动：${fmtDurationCn(tdNow.totalSec)}（已归档 ${tdNow.archivedCount} 练）`,
     `周期进度：已完整完成 ${cyc.completedCycles} 个周期（当前第 ${cyc.currentCycle} 周期 ${cyc.inCycleDoneCount}/${cyc.totalCards} 练，累计 ${cyc.totalSessions} 练）`,
     `近七日完成：${wkH.length} / ${getActiveCards().length} 次${wkTon > 0 ? `｜七日总容量：${wkTon.toLocaleString()} kg` : ''}`,
     `七日晨重均值：${avg('weight', 2)} kg｜最新腰围：${lastWa ? lastWa.waist + ' cm' : '暂无'}`,
@@ -5448,6 +5723,44 @@ function renderHistory() {
   const sb = document.getElementById('sessionBar'); if (sb) sb.hidden = true;
   document.getElementById('appShell').classList.remove('wide-mode');
   const main = document.getElementById('appMain'); main.textContent = '';
+
+  // Today's Overall Workout Duration Card (Archived Today + Live In-Progress)
+  const td = computeTodayDuration();
+  const tdCard = document.createElement('section'); tdCard.className = 'today-dur-card num'; tdCard.id = 'todayDurationCard';
+  const tdLeft = document.createElement('div'); tdLeft.className = 'td-left';
+  const tdKick = document.createElement('div'); tdKick.className = 'td-kicker';
+  const tdLbl = document.createElement('span'); tdLbl.textContent = '今日整体运动';
+  const tdSt = document.createElement('span');
+  tdSt.className = 'td-status' + (td.isRunning ? ' running' : (td.isPaused ? ' paused' : ''));
+  tdSt.textContent = td.isRunning ? '计时中' : (td.isPaused ? '已暂停' : (td.archivedCount > 0 ? `已完 ${td.archivedCount} 练` : '待开练'));
+  tdKick.append(tdLbl, tdSt);
+  const tdVal = document.createElement('div'); tdVal.className = 'td-val'; tdVal.id = 'histTodayDurVal';
+  tdVal.textContent = fmtDurationCn(td.totalSec);
+  const tdSub = document.createElement('div'); tdSub.className = 'td-sub'; tdSub.id = 'histTodayDurSub';
+  tdSub.textContent = buildTodayDurationSub(td);
+  tdLeft.append(tdKick, tdVal, tdSub);
+  tdCard.appendChild(tdLeft);
+  if (td.isRunning || td.isPaused) {
+    const tBtn = document.createElement('button'); tBtn.type = 'button'; tBtn.id = 'histDailyClockBtn';
+    tBtn.className = 'td-act-btn' + (td.isPaused ? ' paused' : '');
+    tBtn.textContent = td.isPaused ? '继续计时' : '暂停计时';
+    tBtn.addEventListener('click', () => {
+      const mode = toggleDailyWorkoutClock();
+      saveState(); triggerHaptic(18, true); renderHistory();
+      showToast(mode === 'paused' ? '已暂停今日运动计时' : '已继续今日运动计时', 1600);
+    });
+    tdCard.appendChild(tBtn);
+  } else if (td.totalSec <= 0) {
+    const goBtn = document.createElement('button'); goBtn.type = 'button'; goBtn.className = 'td-act-btn primary';
+    goBtn.textContent = '去开练 ›';
+    goBtn.addEventListener('click', () => {
+      const target = actCards.some(c => c.id === state.lastTrainCardId) ? state.lastTrainCardId : actCards[0].id;
+      state.activeTab = target; state.manualTab = true; state.tabAutoVer = 1;
+      saveState(); syncTabHash(); renderAll(); window.scrollTo({ top: 0 });
+    });
+    tdCard.appendChild(goBtn);
+  }
+  main.appendChild(tdCard);
 
   // Cycle Overview Panel (Instantly shows completed cycles + current cycle / deload checklist + 1-tap Deload Switch!)
   const cp = document.createElement('section'); cp.className = 'cycle-panel num'; cp.id = 'cyclePanel';
@@ -5676,8 +5989,23 @@ function renderHistory() {
     em.textContent = '尚无训练存档，完成任意一次训练并归档后，下轮将按本次记录与体感自动衔接。';
     hs.appendChild(em);
   } else {
+    const dayTotals = new Map();
+    scopedHist.forEach(x => {
+      if (!x || !x.date) return;
+      const prev = dayTotals.get(x.date) || { count: 0, sec: 0 };
+      prev.count += 1; prev.sec += getRecordDurationSec(x);
+      dayTotals.set(x.date, prev);
+    });
+    const shownDayBadge = new Set();
     scopedHist.slice(0, 30).forEach((h, idx) => {
       const it = document.createElement('div'); it.className = 'h-item num';
+      const dInfo = dayTotals.get(h.date);
+      if (dInfo && dInfo.count >= 2 && !shownDayBadge.has(h.date)) {
+        shownDayBadge.add(h.date);
+        const dbadge = document.createElement('div'); dbadge.className = 'h-day-badge';
+        dbadge.textContent = `${h.date} 当日合计 ${dInfo.count} 练 · ${fmtDurationCn(dInfo.sec, true)}`;
+        it.appendChild(dbadge);
+      }
       const hd = document.createElement('div'); hd.className = 'h-head';
       const titleSt = document.createElement('strong');
       const tonVal = getRecordTonnageKg(h);
@@ -6125,13 +6453,23 @@ document.getElementById('closeAddExDialog').addEventListener('click', () => docu
 document.getElementById('closeExChartDialog').addEventListener('click', () => document.getElementById('exChartDialog').close());
 document.getElementById('closeReportDialog').addEventListener('click', () => document.getElementById('reportDialog').close());
 ['imgDialog', 'swapDialog', 'addExDialog', 'exChartDialog', 'reportDialog'].forEach(id => lightDismiss(document.getElementById(id)));
+document.getElementById('dailyClockBtn').addEventListener('click', () => {
+  const mode = toggleDailyWorkoutClock();
+  saveState(); triggerHaptic(18, true);
+  const c = getActiveCards().find(x => x.id === state.activeTab);
+  if (c) syncCardProgress(c);
+  showToast(mode === 'paused' ? '已暂停今日运动计时' : '已继续今日运动计时', 1600);
+});
 setInterval(() => {
-  if (document.visibilityState === 'visible' && !['history', 'plan', 'diet', 'rest_1', 'rest_2'].includes(state.activeTab)) {
-    const c = getActiveCards().find(x => x.id === state.activeTab);
-    const store = getDraftStore();
-    if (c && store && store[c.id] && store[c.id].startedAt > 0) syncCardProgress(c);
-  }
-}, 30000);
+  if (document.visibilityState !== 'visible') return;
+  const td = computeTodayDuration();
+  if (td.isRunning) refreshLiveDailyDurationUI();
+}, 1000);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  const td = computeTodayDuration();
+  if (td.isRunning || td.totalSec > 0) refreshLiveDailyDurationUI();
+});
 function buildIslandShortcutUrl(sec) {
   const s = Math.max(1, Math.round(Number(sec) || 0));
   return `shortcuts://run-shortcut?name=${encodeURIComponent('较劲计时')}&input=text&text=${encodeURIComponent(String(s))}`;

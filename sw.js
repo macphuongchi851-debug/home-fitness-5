@@ -1,5 +1,5 @@
-// Hardened Offline-First Service Worker for 较劲 (白纸与琉璃 v9.4 Zero-Clobber Audio Switch Prep + Smart 2-Side Plank Flow + Resilient Timer Chain)
-const CACHE_NAME = 'jiaojin-dual-a2fc93ec86';
+// Hardened Offline-First Service Worker for 较劲 (白纸与琉璃 v9.5 Daily Total Workout Duration Tracker + Live Pause + Multi-Session Rollup)
+const CACHE_NAME = 'jiaojin-dual-4913e4c072';
 const CORE_ASSETS = [
   "./index.html",
   "./manifest.webmanifest",
